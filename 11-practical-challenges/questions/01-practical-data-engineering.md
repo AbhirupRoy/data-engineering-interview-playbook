@@ -19,6 +19,37 @@ You receive customer and transaction datasets. Implement a transformation that:
 
 Ask the candidate to implement the solution in SQL or PySpark, explain the ordering and tie policy, and provide tests with expected output.
 
+**Provided schema and sample data**
+
+~~~sql
+CREATE TABLE customers (
+  customer_id INT PRIMARY KEY,
+  city VARCHAR(40)
+);
+
+CREATE TABLE transactions (
+  transaction_id INT,
+  customer_id INT,
+  event_sequence INT,
+  transaction_ts TIMESTAMP,
+  transaction_amount DECIMAL(10,2)
+);
+
+INSERT INTO customers VALUES
+  (1, 'Kolkata'),
+  (2, 'Kolkata'),
+  (3, 'Pune');
+
+INSERT INTO transactions VALUES
+  (101, 1, 1, TIMESTAMP '2026-01-01 10:00:00', 100.00),
+  (101, 1, 2, TIMESTAMP '2026-01-01 10:05:00', 120.00),
+  (102, 2, 1, TIMESTAMP '2026-01-01 11:00:00', 120.00),
+  (103, 3, 1, TIMESTAMP '2026-01-01 12:00:00',  80.00);
+~~~
+
+For this sample, transaction 101 has two revisions; sequence 2 wins. Expected customer totals are Kolkata/customer 1 = 120.00, Kolkata/customer 2 = 120.00, and Pune/customer 3 = 80.00. The top-two result therefore contains both Kolkata customers and the single Pune customer. Use a stable secondary ordering such as customer_id for ROW_NUMBER ties. If the requirement is to include all ties at the cutoff, use the agreed ranking semantics instead.
+
+
 **Progressive follow-ups**
 
 1. What are the schemas, keys, and assumptions? How do you distinguish duplicate events from two legitimate transactions with equal values?
