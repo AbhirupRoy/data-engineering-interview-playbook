@@ -36,6 +36,12 @@ A source-text audit of the current default branch verified:
 
 This is a repository-content and link-target audit. It does not claim that SQL/Python/Spark examples were executed, that every external platform behavior was tested, or that GitHub's rendered Markdown was browser-tested. No CI run is implied.
 
+## Focused PySpark quality pass
+
+The PySpark collections received an initial technical-depth review and worked-example expansion. Existing question IDs and two-way links were preserved. The answer material now includes deterministic hot-key salting, effective AQE/shuffle configuration inspection, output-layout trade-offs, schema-aware pytest comparisons, replay-safe foreachBatch design, native-expression versus Python-UDF comparison, and closure-capture guidance.
+
+PySpark remains **In progress**. The examples have been reviewed for conceptual consistency but have not been executed against a Spark runtime as part of this repository update. Remaining gaps are listed in the [PySpark topic README](../03-pyspark/README.md).
+
 ## Progress rules
 
 - **Planned:** scope is defined; substantive content has not yet been added.
