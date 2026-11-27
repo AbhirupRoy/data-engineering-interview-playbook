@@ -88,46 +88,9 @@ Expected output:
 
 The customer_id secondary sort makes the two equal Kolkata totals deterministic. ROW_NUMBER returns no more than two customers per city.
 
-### 4. Aggregate and rank
+### 4. Ranking and tie semantics
 
-~~~sql
-WITH ranked_events AS (
-  SELECT t.*,
-         ROW_NUMBER() OVER (
-           PARTITION BY transaction_id
-           ORDER BY event_sequence DESC, transaction_ts DESC
-         ) AS event_rank
-  FROM transactions t
-),
-deduplicated_transactions AS (
-  SELECT transaction_id, customer_id, transaction_amount
-  FROM ranked_events
-  WHERE event_rank = 1
-),
-customer_totals AS (
-  SELECT c.city,
-         c.customer_id,
-         SUM(t.transaction_amount) AS total_amount
-  FROM customers c
-  JOIN deduplicated_transactions t
-    ON t.customer_id = c.customer_id
-  GROUP BY c.city, c.customer_id
-),
-ranked_customers AS (
-  SELECT *,
-         ROW_NUMBER() OVER (
-           PARTITION BY city
-           ORDER BY total_amount DESC, customer_id
-         ) AS city_rank
-  FROM customer_totals
-)
-SELECT city, customer_id, total_amount
-FROM ranked_customers
-WHERE city_rank <= 2
-ORDER BY city, city_rank;
-~~~
-
-ROW_NUMBER returns at most two rows per city. If the business asks to include all ties at the second position, use RANK or DENSE_RANK according to whether gaps in rank are desired. Explain tie semantics to the interviewer.
+The query above uses ROW_NUMBER with customer_id as a stable secondary sort. It returns no more than two rows per city. If the business asks to include all ties at the second position, use RANK or DENSE_RANK according to whether gaps in rank are desired. Explain the tie policy to the interviewer before choosing the function.
 
 ### 5. PySpark implementation outline
 
