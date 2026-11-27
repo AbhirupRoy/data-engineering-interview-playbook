@@ -4,7 +4,7 @@
 
 ## Question collections
 
-- [Advanced Python and testing](questions/01-advanced-python-and-testing.md) — mutable defaults, references/copying, iterators/generators, API ingestion tests, database tests, boto3 mocking, and ingestion-client design.
+- [Advanced Python and testing](questions/01-advanced-python-and-testing.md) — mutable defaults, references/copying, iterators/generators, dependency conflicts and lockfiles, concurrency/GIL, API ingestion tests, database tests, boto3 mocking, ingestion-client design, and production logging.
 
 ## Detailed answer collections
 
