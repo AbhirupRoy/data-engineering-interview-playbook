@@ -9,7 +9,8 @@ Track which interview material has been recovered from Project chat sessions, co
 | Prior chat session | Recoverable material | Repository destination |
 |---|---|---|
 | Current session — Python, SQL, PySpark, ingestion, and observability consolidation | Production JSON logging and correlation IDs; dependency conflicts and reproducible environments; GIL, threads, processes, and asyncio; unit/integration testing and boto3 mocking; SCD Type 2 with out-of-order events; deterministic deduplication; Spark UDF overhead; Structured Streaming replay/checkpoint/sink semantics; S3 publication consistency; API watermarks, retries, idempotency, and recovery | Python (Q-PY-OBS-001, Q-PY-DEP-001, Q-PY-CONC-001); SQL (Q-SQL-SCD-001); PySpark (Q-SPARK-PERF-003, Q-SPARK-STREAM-001); existing ingestion and S3 questions extended |
-| Senior Data Engineer interview framework — PySpark, Python, EMR, Delta Lake, file formats, ingestion, and GenAI/agentic AI | Advanced scenarios covering large-scale Spark processing and skew; metadata-driven ingestion; EMR/EMR Serverless operations and cost; Delta Lake CDC MERGE, optimistic concurrency, small files, compaction, VACUUM/time travel; Parquet internals and format trade-offs; large-scale reconciliation; GenAI-assisted engineering and agent guardrails; practical exercises and evaluation signals | Lakehouse: Q-LAKE-DELTA-001 and Q-LAKE-DELTA-002 (consolidated and extended); remaining EMR, GenAI, practical-exercise, and evaluation material remains a future gap |
+| Senior Data Engineer interview framework — PySpark, Python, EMR, Delta Lake, file formats, ingestion, and GenAI/agentic AI | Large-scale Spark processing and skew; metadata-driven ingestion; EMR/EMR Serverless operations and cost; Delta Lake CDC MERGE, optimistic concurrency, small files, compaction, VACUUM/time travel; Parquet internals and format trade-offs; large-scale reconciliation; GenAI-assisted engineering and agent guardrails; practical exercises; evaluation signals | AWS: Q-AWS-EMR-001; Lakehouse: Q-LAKE-DELTA-001/002 and Q-LAKE-FORMAT-001/002; GenAI: Q-GENAI-DATA-001/002/003; practical challenges: Q-PRACTICAL-DE-001/002; evaluation: Q-EVAL-SENIOR-001. Existing PySpark, ingestion, and AWS questions cover overlapping scenarios |
+| Hive and warehouse engineering discussion | Hive data model design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, query optimization, security, and split-brain diagnosis | SQL: Q-SQL-HIVE-001/002; further security and HA depth remains a gap |
 | Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
 | Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Evaluation approach and Snowflake question development |
@@ -17,20 +18,23 @@ Track which interview material has been recovered from Project chat sessions, co
 
 The accessible context includes summaries of some older chats rather than every complete transcript. Do not claim verbatim recovery where only a summary is available. Preserve exact prompts and follow-ups whenever their original chat content is available; otherwise identify additions as consolidated, reconstructed, or extended.
 
-## First consolidated tranche and current inventory
+## Current inventory
 
-The initial consolidated tranche contained **32 primary questions** across six domains. This lakehouse increment adds two primary questions, bringing the current inventory to **34 primary questions across seven domains**:
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. This session's additional increments add eleven primary questions, bringing the current total to **45 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
 | Python and testing | 10 |
-| SQL | 4 |
+| SQL and Hive | 6 |
 | PySpark | 7 |
 | Snowflake | 5 |
-| AWS/S3 | 2 |
+| AWS/S3 and EMR | 3 |
 | Data ingestion | 4 |
-| Lakehouse / Delta Lake | 2 |
-| **Total** | **34** |
+| Lakehouse / Delta / file formats | 4 |
+| GenAI and agentic engineering | 3 |
+| Practical challenges | 2 |
+| Interview evaluation | 1 |
+| **Total** | **45** |
 
 ## Provenance labels
 
@@ -39,14 +43,17 @@ The initial consolidated tranche contained **32 primary questions** across six d
 - **Extended:** new follow-ups or examples deepen a recovered prompt.
 - **New:** added to fill a documented coverage gap; do not present as historical user content.
 
-## Known chat-history gaps
+## Remaining consolidation and review work
 
-Some Project conversations are currently represented in accessible context only by title or summary. Revisit those sessions when their full content is available, especially:
+The following areas from the interview discussion still need deeper coverage or review; their existence in topic READMEs does not mean all prompts have been fully consolidated:
 
-- The complete Snowflake experienced-level question set and its original progressive answers.
-- The exact PySpark and SQL follow-ups from the Python data engineering questions session.
-- Any additional historical Python, SQL, Snowflake, or system-design questions not represented in the current summaries.
-- The remaining EMR/EMR Serverless, GenAI/agentic engineering, Parquet/file-format, and practical-exercise material from the senior interview framework session.
+- EMR/EMR Serverless: additional detailed scenarios for autoscaling, bootstrap/dependency lifecycle, IAM/networking, and failure recovery.
+- Lakehouse: Iceberg and Hudi architecture comparison, catalogs, metadata/manifest internals, schema and partition evolution, and table-format commit protocols.
+- Hive: authorization/security details and HA/split-brain scenarios tied to a specific service architecture.
+- GenAI: deeper Qdrant/vector retrieval, evaluation datasets, agent workflow orchestration, and security threat models.
+- Practical exercises: complete runnable datasets and executable PySpark/SQL test fixtures for the exercises.
+- The complete Snowflake experienced-level question set and original progressive answers.
+- Any additional historical Python, SQL, Snowflake, or system-design questions not represented in the accessible summaries.
 
 ## Migration integrity
 
