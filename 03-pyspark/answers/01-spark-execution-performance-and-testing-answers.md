@@ -163,3 +163,96 @@ An aggregate to find maximum timestamp followed by a join may reduce or change w
 ### Evaluation
 
 A strong candidate understands the cost of repartitioning and sorting by keys, and does not assume window syntax is a purely local operation.
+
+
+## Q-SPARK-PERF-003 — Diagnose Python UDF Overhead and Choose the Right Expression API
+
+[Back to question](../questions/01-spark-execution-performance-and-testing.md#q-spark-perf-003)
+
+### Where the overhead comes from
+
+Spark SQL expressions can be optimized and executed within Spark's JVM execution engine. A regular Python UDF introduces a Python execution boundary: data must be serialized and transferred to Python worker processes, the Python function runs, and results return to the JVM. This can limit optimizer visibility and add per-batch/per-row processing and serialization costs.
+
+Do not simplistically claim that every row causes a separate Py4J call. Py4J is used for communication between the Python driver and JVM APIs; executor-side Python UDF execution uses Spark's Python worker protocol and data exchange mechanisms.
+
+### Preferred optimization order
+
+1. Replace UDF logic with built-in Spark SQL functions where possible (`when`, `regexp_replace`, `transform`, `element_at`, date functions, and native expressions).
+2. Reduce columns and rows before Python execution.
+3. If Python logic is necessary, evaluate a pandas UDF/vectorized approach for batch processing.
+4. Measure serialization, Python worker CPU, memory, and skew; do not assume Arrow eliminates all overhead.
+5. Keep UDFs deterministic and avoid hidden network calls or mutable external state inside executor functions.
+
+Pandas UDFs use Arrow for columnar data exchange, reducing some serialization overhead compared with conventional row-oriented Python UDF execution. They still incur Python execution, conversion, memory, and worker scheduling costs.
+
+The setting `spark.sql.execution.arrow.pyspark.enabled` is relevant to Arrow-based conversions such as `toPandas()` and creating Spark DataFrames from Pandas. It is not a universal switch required to enable pandas UDFs; pandas UDFs use Arrow as part of their execution model.
+
+### Diagnose with evidence
+
+Use `explain("formatted")` to inspect the plan for Python evaluation nodes and surrounding exchanges. Compare stages and task metrics in the Spark UI: executor CPU, Python worker time where available, input/shuffle volume, spill, garbage collection, and task duration distribution. Benchmark representative data, not only a tiny local sample.
+
+A Python UDF can be justified for specialized libraries or logic that cannot reasonably be expressed with native functions. Isolate it, minimize its input/output columns, and test its semantics carefully.
+
+### Evaluation
+
+- **Weak:** Says “UDFs are slow because of Py4J per row” or assumes Arrow makes Python code free.
+- **Competent:** Knows built-in expressions are preferable and identifies Python/JVM serialization overhead.
+- **Strong:** Distinguishes driver Py4J from executor Python worker execution and explains Arrow/vectorization limits.
+- **Exceptional:** Uses plans and runtime metrics to quantify the bottleneck and chooses the least expensive correct execution model.
+
+## Q-SPARK-STREAM-001 — Explain Exactly-Once Processing in Structured Streaming
+
+[Back to question](../questions/01-spark-execution-performance-and-testing.md#q-spark-stream-001)
+
+### Exactly-once is an end-to-end property
+
+A checkpoint is essential for tracking progress and restoring streaming state, but it does not independently make an arbitrary source-to-sink pipeline exactly-once. Correctness depends on the combination of:
+- A source that can replay the required input consistently.
+- Durable offset/progress tracking and checkpoint state.
+- Deterministic or appropriately managed processing.
+- A sink that commits output transactionally or safely handles replay/idempotent writes.
+- A recovery protocol that coordinates output commits with batch completion.
+
+If a sink writes files and the driver fails before Spark records the batch as complete, Spark may replay the batch. If the sink appends the same logical output again, duplicates can result even though the checkpoint is present.
+
+### Example failure sequence
+
+1. Micro-batch N reads source offsets.
+2. The job writes output objects.
+3. The driver fails before the batch completion is durably recorded.
+4. On restart, the source replays batch N.
+5. A naive append-only sink writes the same logical records again.
+
+A safe design needs a batch identity and sink commit protocol. For example, a sink can use the streaming query identity plus batch ID as an idempotency key, write to a deterministic staging location, validate output, and publish exactly one committed result for that batch. Concurrent writers and partial output still need explicit handling.
+
+### Source and sink distinctions
+
+- Replayable sources can provide records again after failure; an ephemeral or non-replayable source changes the guarantee.
+- Transactional sinks can atomically commit a batch and record its identity.
+- Idempotent sinks can accept a repeated batch without duplicating logical output.
+- A raw object-store append is not automatically transactional merely because objects become visible after upload.
+- Table formats can provide commit protocols when the runtime/catalog/storage combination supports them, but the full integration must be validated.
+
+### Stateful processing, watermarks, and late data
+
+Watermarks help bound state and define how long the engine waits for late events in event-time operations. They are not a universal guarantee that no later event can arrive, nor do they repair downstream sink semantics. Explain the business consequence of dropping data older than the watermark and how late corrections are reconciled.
+
+### Testing recovery
+
+Inject failures:
+- Before any sink write.
+- During partial output.
+- After output is written but before commit metadata.
+- After sink commit but before batch completion is recorded.
+- During restart/replay.
+
+For every case, assert the final logical sink contents, not just that the query restarted. Verify duplicate prevention, state restoration, and checkpoint compatibility.
+
+### Evaluation
+
+- **Weak:** “Checkpointing gives exactly once.”
+- **Competent:** Mentions source offsets and checkpoint recovery.
+- **Strong:** Explains replay and sink idempotency/transactional commit.
+- **Exceptional:** Walks through ambiguous commit failures, batch identity, state/watermark semantics, and failure-injection tests.
+
+**Red flag:** claiming exactly-once output to ordinary append-only files solely because a checkpoint directory exists.
