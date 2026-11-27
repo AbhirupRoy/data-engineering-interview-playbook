@@ -5,10 +5,12 @@
 ## Question collections
 
 - [S3, object storage, and safe publication](questions/01-s3-object-storage-and-safe-publication.md) — rename semantics, incomplete uploads, manifests, commit markers, idempotency, and restartable file ingestion.
+- [EMR and EMR Serverless engineering](questions/02-emr-and-emr-serverless-engineering.md) — deployment-model choice, Spark resource tuning, Spot capacity, diagnostics, security, and cost.
 
 ## Detailed answer collections
 
 - [S3, object storage, and safe publication — detailed answers](answers/01-s3-object-storage-and-safe-publication-answers.md)
+- [EMR and EMR Serverless — detailed answers](answers/02-emr-and-emr-serverless-engineering-answers.md)
 
 ## Planned coverage
 
