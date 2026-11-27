@@ -256,3 +256,19 @@ For every case, assert the final logical sink contents, not just that the query 
 - **Exceptional:** Walks through ambiguous commit failures, batch identity, state/watermark semantics, and failure-injection tests.
 
 **Red flag:** claiming exactly-once output to ordinary append-only files solely because a checkpoint directory exists.
+
+
+### Executor heartbeat timeout: diagnose before increasing the timeout
+
+An executor heartbeat timeout means the driver did not receive expected heartbeat signals within the configured interval. It is a symptom, not a diagnosis. Increasing the timeout may hide the symptom while making failure detection slower.
+
+Investigate:
+- **Long garbage collection or memory pressure:** inspect executor logs, GC time, heap usage, memory overhead, and container kill/OOM events.
+- **Overloaded executor:** inspect active tasks, CPU saturation, thread starvation, large shuffle blocks, and skewed partitions.
+- **Network instability:** inspect driver/executor connectivity, packet loss, DNS, and shuffle/network errors.
+- **Long-running or blocked work:** distinguish a task that is still progressing from an executor process that is unresponsive.
+- **Cluster manager or node loss:** check container/pod exit reason, node health, preemption, and resource allocation events.
+
+Correlate Spark UI task/stage timelines with executor logs and cluster-manager events. Fix skew, memory sizing, Python worker pressure, or network problems where evidence points. Adjust heartbeat/network timeout settings only when the workload's legitimate pause behavior justifies it, and understand the slower detection trade-off.
+
+**Evaluation:** A strong candidate asks what the executor was doing immediately before the timeout and uses logs/metrics to identify the cause. “Increase spark.network.timeout” as the first response is a red flag.
