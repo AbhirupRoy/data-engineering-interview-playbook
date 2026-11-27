@@ -8,7 +8,7 @@ Track which interview material has been recovered from Project chat sessions, co
 
 | Prior chat session | Recoverable material | Repository destination |
 |---|---|---|
-| Current session — production Python logging and correlation IDs | JSON logging, correlation ID validation/propagation, contextvars, redaction, Kubernetes collection, ELK/Splunk troubleshooting, and testing | Python observability (Q-PY-OBS-001) |
+| Current session — Python, SQL, PySpark, ingestion, and observability consolidation | Production JSON logging and correlation IDs; dependency conflicts and reproducible environments; GIL, threads, processes, and asyncio; unit/integration testing and boto3 mocking; SCD Type 2 with out-of-order events; deterministic deduplication; Spark UDF overhead; Structured Streaming replay/checkpoint/sink semantics; S3 publication consistency; API watermarks, retries, idempotency, and recovery | Python (Q-PY-OBS-001, Q-PY-DEP-001, Q-PY-CONC-001); SQL (Q-SQL-SCD-001); PySpark (Q-SPARK-PERF-003, Q-SPARK-STREAM-001); existing ingestion and S3 questions extended |
 | Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
 | Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Evaluation approach and Snowflake question development |
@@ -18,17 +18,17 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## First consolidated tranche
 
-The first tranche contained 26 primary questions; the current repository contains **27 primary questions** after adding Q-PY-OBS-001 from this session:
+The initial tranche contained 26 primary questions; the repository now contains **32 primary questions** after adding Q-PY-OBS-001 and five further questions consolidated from this session:
 
 | Domain | Questions |
 |---|---:|
-| Python and testing | 8 |
-| SQL | 3 |
-| PySpark | 5 |
+| Python and testing | 10 |
+| SQL | 4 |
+| PySpark | 7 |
 | Snowflake | 5 |
 | AWS/S3 | 2 |
 | Data ingestion | 4 |
-| **Total** | **27** |
+| **Total** | **32** |
 
 ## Provenance labels
 
