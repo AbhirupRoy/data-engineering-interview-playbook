@@ -4,7 +4,7 @@
 
 ## Question collections
 
-- [Spark execution, performance, and testing](questions/01-spark-execution-performance-and-testing.md) — job/stage/task execution, skewed joins, partition sizing, PySpark tests, and window execution.
+- [Spark execution, performance, and testing](questions/01-spark-execution-performance-and-testing.md) — job/stage/task execution, skewed joins, partition sizing, PySpark tests, window execution, Python UDF overhead, and streaming recovery semantics.
 
 ## Detailed answer collections
 
