@@ -4,12 +4,12 @@ This is the navigation hub for the interview playbook. Use the topic links below
 
 ## Technical topics
 
-1. [Advanced Python](../01-python/README.md)
-2. [SQL and databases](../02-sql/README.md)
-3. [PySpark and Apache Spark](../03-pyspark/README.md)
-4. [Snowflake](../04-snowflake/README.md)
-5. [AWS and cloud data platforms](../05-aws-cloud/README.md)
-6. [Data ingestion and frameworks](../06-data-ingestion/README.md)
+1. [Advanced Python](../01-python/README.md) — [questions](../01-python/questions/01-advanced-python-and-testing.md) | [answers](../01-python/answers/01-advanced-python-and-testing-answers.md)
+2. [SQL and databases](../02-sql/README.md) — [questions](../02-sql/questions/01-analytical-sql-and-window-functions.md) | [answers](../02-sql/answers/01-analytical-sql-and-window-functions-answers.md)
+3. [PySpark and Apache Spark](../03-pyspark/README.md) — [questions](../03-pyspark/questions/01-spark-execution-performance-and-testing.md) | [answers](../03-pyspark/answers/01-spark-execution-performance-and-testing-answers.md)
+4. [Snowflake](../04-snowflake/README.md) — [questions](../04-snowflake/questions/01-snowflake-architecture-ingestion-and-cdc.md) | [answers](../04-snowflake/answers/01-snowflake-architecture-ingestion-and-cdc-answers.md)
+5. [AWS and cloud data platforms](../05-aws-cloud/README.md) — [questions](../05-aws-cloud/questions/01-s3-object-storage-and-safe-publication.md) | [answers](../05-aws-cloud/answers/01-s3-object-storage-and-safe-publication-answers.md)
+6. [Data ingestion and frameworks](../06-data-ingestion/README.md) — [questions](../06-data-ingestion/questions/01-api-ingestion-reliability-and-framework-design.md) | [answers](../06-data-ingestion/answers/01-api-ingestion-reliability-and-framework-design-answers.md)
 7. [Streaming and messaging](../07-streaming/README.md)
 8. [Data formats and lakehouse](../08-lakehouse/README.md)
 9. [Data architecture and system design](../09-system-design/README.md)
@@ -24,9 +24,10 @@ This is the navigation hub for the interview playbook. Use the topic links below
 
 - [Organization and linking rules](organization-and-linking-rules.md)
 - [Topic coverage map](topic-coverage.md)
+- [Source inventory and migration notes](source-inventory.md)
 
 ## Navigation conventions
 
 Question files are the primary interview navigation surface. Each question entry links to its detailed answer. Every answer section links back to the exact question anchor. Stable question IDs make those links resilient when files are reorganized.
 
-Do not add empty question or answer files simply to make the directory tree look complete. Create a collection when it has useful content to hold.
+Question files contain candidate-facing prompts and grouped follow-ups; answer files contain interviewer expectations, worked examples, edge cases, and evaluation signals. Do not add empty question or answer files simply to make the directory tree look complete.
