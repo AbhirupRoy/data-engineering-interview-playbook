@@ -1,5 +1,7 @@
 # Spark Execution, Performance, and Testing — Interview Questions
 
+<a id="q-spark-arch-001"></a>
+
 ## Q-SPARK-ARCH-001 — Explain a Spark Job from Action to Tasks
 
 **Difficulty:** Advanced  
@@ -19,6 +21,8 @@ A PySpark application reads a Parquet dataset, filters rows, joins another datas
 5. What changes when the join requires a shuffle?
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-arch-001)
+
+<a id="q-spark-perf-001"></a>
 
 ## Q-SPARK-PERF-001 — Diagnose a Slow Join and Data Skew
 
@@ -42,6 +46,8 @@ A PySpark join on a large fact dataset and a smaller dimension dataset runs much
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-perf-001)
 
+<a id="q-spark-perf-002"></a>
+
 ## Q-SPARK-PERF-002 — Partition Sizing and Small Files
 
 **Difficulty:** Senior  
@@ -61,6 +67,8 @@ A Spark pipeline writes millions of small Parquet files to object storage. Expla
 5. How do table formats such as Iceberg address file maintenance, and what do they not solve automatically?
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-perf-002)
+
+<a id="q-spark-test-001"></a>
 
 ## Q-SPARK-TEST-001 — Unit Testing PySpark Transformations
 
@@ -83,6 +91,8 @@ You have a PySpark transformation that joins two DataFrames, applies business ru
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-test-001)
 
+<a id="q-spark-sql-001"></a>
+
 ## Q-SPARK-SQL-001 — Window Functions and Distributed Execution
 
 **Difficulty:** Advanced  
@@ -103,6 +113,8 @@ A pipeline uses `row_number()` over a window partitioned by customer ID and orde
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-sql-001)
 
+
+<a id="q-spark-perf-003"></a>
 
 ## Q-SPARK-PERF-003 — Diagnose Python UDF Overhead and Choose the Right Expression API
 
@@ -125,6 +137,8 @@ A PySpark pipeline applies several Python UDFs to a large DataFrame and becomes 
 7. What configuration controls Arrow-based conversion for toPandas/createDataFrame, and why is that not a general switch that turns pandas UDFs on?
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-perf-003)
+
+<a id="q-spark-stream-001"></a>
 
 ## Q-SPARK-STREAM-001 — Explain Exactly-Once Processing in Structured Streaming
 
