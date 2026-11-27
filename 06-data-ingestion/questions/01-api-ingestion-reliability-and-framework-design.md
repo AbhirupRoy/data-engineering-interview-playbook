@@ -1,5 +1,7 @@
 # API Ingestion and Framework Design — Interview Questions
 
+<a id="q-ing-api-001"></a>
+
 ## Q-ING-API-001 — Build a Reliable Multi-API Extractor
 
 **Difficulty:** Advanced  
@@ -20,6 +22,8 @@ You need to fetch data from five APIs, transform the responses into a common sch
 6. What is the failure contract if four sources succeed and one fails?
 
 **Answer:** [Read the detailed answer](../answers/01-api-ingestion-reliability-and-framework-design-answers.md#q-ing-api-001)
+
+<a id="q-ing-api-002"></a>
 
 ## Q-ING-API-002 — Incremental API Extraction Without Losing or Duplicating Data
 
@@ -42,6 +46,8 @@ An API exposes records with an `updated_at` timestamp and cursor-based paginatio
 
 **Answer:** [Read the detailed answer](../answers/01-api-ingestion-reliability-and-framework-design-answers.md#q-ing-api-002)
 
+<a id="q-ing-fw-001"></a>
+
 ## Q-ING-FW-001 — Design a Metadata-Driven Ingestion Framework
 
 **Difficulty:** Senior  
@@ -62,6 +68,8 @@ Design a metadata-driven Python/PySpark ingestion framework that supports multip
 6. How would you support safe backfills and schema evolution?
 
 **Answer:** [Read the detailed answer](../answers/01-api-ingestion-reliability-and-framework-design-answers.md#q-ing-fw-001)
+
+<a id="q-ing-db-001"></a>
 
 ## Q-ING-DB-001 — Full Load Versus Incremental Load and CDC
 
