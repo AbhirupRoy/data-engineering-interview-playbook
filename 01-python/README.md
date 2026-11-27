@@ -17,7 +17,7 @@
 - Exceptions, typing, dataclasses, and validation.
 - Threading, multiprocessing, asyncio, the GIL, and I/O-bound versus CPU-bound work.
 - API clients, pagination, rate limiting, retries, idempotency, and boto3.
-- Logging, configuration, packaging, dependency management, and maintainability.
+- Structured logging, correlation IDs, sensitive-data handling, configuration, packaging, dependency management, and maintainability.
 
 ## Related topics
 
