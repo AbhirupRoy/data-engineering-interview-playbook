@@ -1,5 +1,7 @@
 # S3, Object Storage, and Safe Publication — Interview Questions
 
+<a id="q-aws-s3-001"></a>
+
 ## Q-AWS-S3-001 — Why Object Storage Does Not Behave Like a POSIX Filesystem
 
 **Difficulty:** Advanced  
@@ -20,6 +22,8 @@ Explain why S3 and many object stores do not provide the same atomic rename sema
 6. What concurrency and stale-writer problems remain?
 
 **Answer:** [Read the detailed answer](../answers/01-s3-object-storage-and-safe-publication-answers.md#q-aws-s3-001)
+
+<a id="q-aws-s3-002"></a>
 
 ## Q-AWS-S3-002 — Design an Idempotent, Restartable File Ingestion
 
