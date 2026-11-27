@@ -5,20 +5,20 @@ This is the navigation hub for the interview playbook. Use the topic links below
 ## Technical topics
 
 1. [Advanced Python](../01-python/README.md) — [questions](../01-python/questions/01-advanced-python-and-testing.md) | [answers](../01-python/answers/01-advanced-python-and-testing-answers.md)
-2. [SQL and databases](../02-sql/README.md) — [questions](../02-sql/questions/01-analytical-sql-and-window-functions.md) | [answers](../02-sql/answers/01-analytical-sql-and-window-functions-answers.md)
+2. [SQL and databases](../02-sql/README.md) — [analytical SQL questions](../02-sql/questions/01-analytical-sql-and-window-functions.md) | [analytical SQL answers](../02-sql/answers/01-analytical-sql-and-window-functions-answers.md) | [Hive questions](../02-sql/questions/02-hive-data-warehouse.md) | [Hive answers](../02-sql/answers/02-hive-data-warehouse-answers.md)
 3. [PySpark and Apache Spark](../03-pyspark/README.md) — [questions](../03-pyspark/questions/01-spark-execution-performance-and-testing.md) | [answers](../03-pyspark/answers/01-spark-execution-performance-and-testing-answers.md)
 4. [Snowflake](../04-snowflake/README.md) — [questions](../04-snowflake/questions/01-snowflake-architecture-ingestion-and-cdc.md) | [answers](../04-snowflake/answers/01-snowflake-architecture-ingestion-and-cdc-answers.md)
-5. [AWS and cloud data platforms](../05-aws-cloud/README.md) — [questions](../05-aws-cloud/questions/01-s3-object-storage-and-safe-publication.md) | [answers](../05-aws-cloud/answers/01-s3-object-storage-and-safe-publication-answers.md)
+5. [AWS and cloud data platforms](../05-aws-cloud/README.md) — [S3 questions](../05-aws-cloud/questions/01-s3-object-storage-and-safe-publication.md) | [S3 answers](../05-aws-cloud/answers/01-s3-object-storage-and-safe-publication-answers.md) | [EMR questions](../05-aws-cloud/questions/02-emr-and-emr-serverless-engineering.md) | [EMR answers](../05-aws-cloud/answers/02-emr-and-emr-serverless-engineering-answers.md)
 6. [Data ingestion and frameworks](../06-data-ingestion/README.md) — [questions](../06-data-ingestion/questions/01-api-ingestion-reliability-and-framework-design.md) | [answers](../06-data-ingestion/answers/01-api-ingestion-reliability-and-framework-design-answers.md)
 7. [Streaming and messaging](../07-streaming/README.md)
-8. [Data formats and lakehouse](../08-lakehouse/README.md) — [questions](../08-lakehouse/questions/01-delta-lake-engineering.md) | [answers](../08-lakehouse/answers/01-delta-lake-engineering-answers.md)
+8. [Data formats and lakehouse](../08-lakehouse/README.md) — [Delta questions](../08-lakehouse/questions/01-delta-lake-engineering.md) | [Delta answers](../08-lakehouse/answers/01-delta-lake-engineering-answers.md) | [file-format questions](../08-lakehouse/questions/02-file-formats-and-interoperability.md) | [file-format answers](../08-lakehouse/answers/02-file-formats-and-interoperability-answers.md)
 9. [Data architecture and system design](../09-system-design/README.md)
-10. [GenAI and agentic data engineering](../10-genai/README.md)
-11. [Practical coding and design challenges](../11-practical-challenges/README.md)
+10. [GenAI and agentic data engineering](../10-genai/README.md) — [questions](../10-genai/questions/01-agentic-data-engineering.md) | [answers](../10-genai/answers/01-agentic-data-engineering-answers.md)
+11. [Practical coding and design challenges](../11-practical-challenges/README.md) — [questions](../11-practical-challenges/questions/01-practical-data-engineering.md) | [answers](../11-practical-challenges/answers/01-practical-data-engineering-answers.md)
 
 ## Interview process
 
-- [Interview evaluation framework](../12-evaluation-framework/README.md)
+- [Interview evaluation framework](../12-evaluation-framework/README.md) — [questions](../12-evaluation-framework/questions/01-senior-engineer-evaluation.md) | [answers](../12-evaluation-framework/answers/01-senior-engineer-evaluation-answers.md)
 
 ## Playbook governance
 
