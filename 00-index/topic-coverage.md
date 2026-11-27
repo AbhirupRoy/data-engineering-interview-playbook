@@ -23,6 +23,19 @@ This map defines intended scope and current content status. Status refers to the
 
 The repository now contains **49 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and fifteen additional questions consolidated from the senior-engineer interview discussion: one EMR, three file-format/XML, three GenAI/agentic, two practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
+## Repository integrity review
+
+A source-text audit of the current default branch verified:
+
+- 49 primary question headings across 16 question files.
+- 49 corresponding answer headings across 16 answer files.
+- No duplicate primary question IDs.
+- Every question has one explicit ID anchor and one answer link using that ID.
+- Every answer has its matching explicit ID anchor and one backlink to the corresponding question file.
+- No missing or orphan answer headings were found in the inventory.
+
+This is a repository-content and link-target audit. It does not claim that SQL/Python/Spark examples were executed, that every external platform behavior was tested, or that GitHub's rendered Markdown was browser-tested. No CI run is implied.
+
 ## Progress rules
 
 - **Planned:** scope is defined; substantive content has not yet been added.
