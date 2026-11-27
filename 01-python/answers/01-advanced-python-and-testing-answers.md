@@ -56,7 +56,8 @@ All instances resolve `records` through the same class-level list unless an inst
 
 ### Testing the defect
 
-```def test_add_record_does_not_leak_between_calls():
+```python
+def test_add_record_does_not_leak_between_calls():
     first = add_record("A")
     second = add_record("B")
     assert first == ["A"]
