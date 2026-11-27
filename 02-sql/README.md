@@ -5,10 +5,12 @@
 ## Question collections
 
 - [Analytical SQL and window functions](questions/01-analytical-sql-and-window-functions.md) — top-N with category thresholds, deterministic deduplication, NULL-safe anti-joins, and late-arriving SCD Type 2 history.
+- [Hive data warehouse engineering](questions/02-hive-data-warehouse.md) — large-table design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, and execution diagnosis.
 
 ## Detailed answer collections
 
 - [Analytical SQL and window functions — detailed answers](answers/01-analytical-sql-and-window-functions-answers.md)
+- [Hive data warehouse engineering — detailed answers](answers/02-hive-data-warehouse-answers.md)
 
 ## Planned coverage
 
