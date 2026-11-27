@@ -2,6 +2,14 @@
 
 **Scope:** Analytical file formats, object-storage data lakes, table formats, catalogs, and lakehouse reliability.
 
+## Question collections
+
+- [Delta Lake engineering](questions/01-delta-lake-engineering.md) — large-scale CDC MERGE, source deduplication, idempotency, concurrent writers, small-file maintenance, and retention safety.
+
+## Detailed answer collections
+
+- [Delta Lake engineering — detailed answers](answers/01-delta-lake-engineering-answers.md)
+
 ## Planned coverage
 
 - CSV, JSON, XML, Avro, Parquet, and ORC; row versus columnar storage.
@@ -11,6 +19,4 @@
 - Schema and partition evolution, time travel, compaction, and concurrent writes.
 - Object-store commit protocols, orphan files, and recovery.
 
-## Content
-
-Question and answer collections will be linked here as they are created. Explain the distinction between a file format, a catalog, and a table format.
+The initial Delta Lake collection is **in progress**, not comprehensive. Future work should add comparative table-format questions and deeper schema/partition evolution scenarios. Explain the distinction between a file format, a catalog, and a table format.
