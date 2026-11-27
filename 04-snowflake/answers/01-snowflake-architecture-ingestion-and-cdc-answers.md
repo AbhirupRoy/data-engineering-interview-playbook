@@ -1,5 +1,7 @@
 # Snowflake Architecture, Ingestion, and CDC — Detailed Answers
 
+<a id="q-sf-arch-001"></a>
+
 ## Q-SF-ARCH-001 — Explain Snowflake Query Execution and Micro-Partition Pruning
 
 [Back to question](../questions/01-snowflake-architecture-ingestion-and-cdc.md#q-sf-arch-001)
@@ -19,6 +21,8 @@ Clustering can improve locality for common filters on large tables, but maintena
 ### Evaluation
 
 A strong candidate reasons from profile evidence and workload patterns rather than proposing clustering keys or larger warehouses by reflex.
+
+<a id="q-sf-ing-001"></a>
 
 ## Q-SF-ING-001 — Ingest Billions of Rows from Snowflake to Oracle
 
@@ -68,6 +72,8 @@ Reconcile at multiple levels: row counts, distinct business keys, null counts, m
 
 Exceptional candidates ask for concrete constraints, propose a measured pilot, define throttle/abort thresholds, and separate framework responsibilities from database administration.
 
+<a id="q-sf-cdc-001"></a>
+
 ## Q-SF-CDC-001 — Design CDC with Streams, Tasks, and MERGE
 
 [Back to question](../questions/01-snowflake-architecture-ingestion-and-cdc.md#q-sf-cdc-001)
@@ -112,6 +118,8 @@ Multiple consumers should use independent streams when each consumer needs its o
 
 A strong candidate explains offset semantics, transaction boundaries, delete handling, deduplication, and reconciliation. “Streams are Kafka topics” is a red flag.
 
+<a id="q-sf-sem-001"></a>
+
 ## Q-SF-SEM-001 — Query Semi-Structured JSON Data
 
 [Back to question](../questions/01-snowflake-architecture-ingestion-and-cdc.md#q-sf-sem-001)
@@ -141,6 +149,8 @@ Frequently filtered/joined fields may deserve typed relational columns or curate
 ### Evaluation
 
 Strong candidates explain row multiplication, optional paths, casting failures, and schema drift—not only path syntax.
+
+<a id="q-sf-ops-001"></a>
 
 ## Q-SF-OPS-001 — Investigate a Slow or Expensive Snowflake Query
 
