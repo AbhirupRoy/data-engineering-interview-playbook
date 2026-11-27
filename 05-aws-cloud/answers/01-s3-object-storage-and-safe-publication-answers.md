@@ -77,3 +77,12 @@ Iceberg, Delta Lake, or Hudi can provide table-level metadata and commit protoco
 ### Evaluation
 
 Exceptional candidates design for crashes at every transition, concurrent retries, reader isolation, and reconciliation. They explain what is durable and what constitutes the commit point.
+
+
+### Important consistency and conditional-write nuance
+
+Do not describe S3 as eventually consistent for ordinary object operations. Amazon S3 provides strong read-after-write consistency for PUT and DELETE operations and for object metadata reads such as HEAD. That does not mean a set of multiple object writes forms one atomic dataset transaction. Readers can still observe a partially written multi-object batch if they list and consume the prefix before the producer has published its commit contract.
+
+For safe pointer/manifest updates, consider conditional requests such as `If-Match` with an expected ETag or `If-None-Match` for create-if-absent, where supported by the operation and client/API version. These help prevent stale writers from silently overwriting a newer pointer. They do not turn a multi-object write into a transaction; the application still needs a reader protocol, stable batch identity, validation, and recovery.
+
+The exact semantics and available preconditions should be checked for the specific API operation and storage provider. Do not generalize S3 behavior to every S3-compatible store.
