@@ -183,3 +183,59 @@ Explain the architecture and show the key Python implementation pieces. State wh
 9. What metrics and alerts would you add beyond logs? How would you avoid logging every record in a high-volume data pipeline?
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-obs-001)
+
+
+## Q-PY-DEP-001 — Diagnose and Prevent Python Dependency Conflicts
+
+**Difficulty:** Senior  
+**Category:** Packaging, dependency resolution, and reproducible deployments  
+**Question type:** Production troubleshooting + implementation
+
+**Primary question**
+
+A production Python ingestion job fails after a deployment with an import or runtime error involving Pydantic. The application directly depends on one Pydantic version, while a newly upgraded library requires an incompatible version. The issue did not appear on the developer's machine.
+
+Explain how you would identify the dependency conflict, resolve it without randomly upgrading or downgrading packages, and prevent the same class of failure from reaching production.
+
+Your answer must cover the dependency graph, version constraints, lockfiles, clean environment reproduction, CI, and the deployed artifact.
+
+**Progressive follow-ups**
+
+1. How do you distinguish a direct dependency conflict from a transitive dependency conflict?
+2. What evidence do you collect before changing versions? How do you inspect which package requires the incompatible version?
+3. What is the difference between a version range in project metadata and a resolved lockfile?
+4. How do Poetry and uv help with resolution and reproducibility? What role does Hatch play, and why should you not assume Hatch itself provides a Poetry-equivalent lockfile workflow?
+5. What does `pip check` detect, and what kinds of runtime/API incompatibility can it miss?
+6. Why is testing only in an already-populated developer virtual environment weak evidence?
+7. How would you ensure the Docker image or deployment artifact contains exactly the dependency set validated by CI?
+8. What would you do if two required libraries genuinely cannot coexist in one environment?
+9. How would you roll back safely if the conflict is discovered after deployment?
+
+**Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-dep-001)
+
+## Q-PY-CONC-001 — Choose the Right Python Concurrency Model for an Ingestion Pipeline
+
+**Difficulty:** Senior  
+**Category:** Concurrency, runtime behavior, and resource management  
+**Question type:** Architecture + code reasoning
+
+**Primary question**
+
+A Python ingestion job must call several external APIs, parse and normalize the responses, perform a CPU-heavy transformation, and write the results to object storage. Explain how you would choose between sequential execution, `ThreadPoolExecutor`, `ProcessPoolExecutor`, and `asyncio`.
+
+Discuss the GIL, blocking I/O, CPU-bound Python code, bounded concurrency, serialization overhead, API rate limits, and failure handling. Do not assume that using more workers always makes the pipeline faster.
+
+**Progressive follow-ups**
+
+1. What does the GIL prevent, and what does it not prevent?
+2. Why can threads improve throughput for blocking network I/O even when Python has a GIL?
+3. When is a process pool justified, and what data-transfer costs does it introduce?
+4. Why might NumPy or Pandas operations behave differently from pure-Python CPU loops?
+5. When is asyncio preferable to threads? What happens if a blocking library call runs directly on the event loop?
+6. How would you combine asynchronous extraction with CPU-bound transformation without creating unbounded queues?
+7. How do you enforce per-host rate limits, connection limits, deadlines, and backpressure?
+8. What happens when one future fails after other tasks have already written output?
+9. How would you benchmark the design and prove that concurrency improves end-to-end throughput rather than only API-call time?
+10. Why would launching a process pool for five short API calls often be a poor design?
+
+**Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-conc-001)
