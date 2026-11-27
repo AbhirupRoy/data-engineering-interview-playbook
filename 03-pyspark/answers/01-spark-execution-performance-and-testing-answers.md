@@ -1,5 +1,7 @@
 # Spark Execution, Performance, and Testing — Detailed Answers
 
+<a id="q-spark-arch-001"></a>
+
 ## Q-SPARK-ARCH-001 — Explain a Spark Job from Action to Tasks
 
 [Back to question](../questions/01-spark-execution-performance-and-testing.md#q-spark-arch-001)
@@ -27,6 +29,8 @@ Use the Spark UI and SQL tab to inspect the physical plan, stage duration, task 
 ### Evaluation
 
 A strong candidate distinguishes logical transformations from physical execution and uses actual plan/UI evidence rather than guessing from source code.
+
+<a id="q-spark-perf-001"></a>
 
 ## Q-SPARK-PERF-001 — Diagnose a Slow Join and Data Skew
 
@@ -58,6 +62,8 @@ Do not broadcast blindly. A relation that expands significantly after decoding c
 
 A strong candidate does not jump straight to “increase executors.” They form a diagnosis from task-level evidence, estimate the relation size in memory, and explain correctness implications of skew workarounds.
 
+<a id="q-spark-perf-002"></a>
+
 ## Q-SPARK-PERF-002 — Partition Sizing and Small Files
 
 [Back to question](../questions/01-spark-execution-performance-and-testing.md#q-spark-perf-002)
@@ -82,6 +88,8 @@ Iceberg and similar table formats maintain metadata and support rewrite/compacti
 ### Evaluation
 
 Strong answers discuss both write throughput and downstream scan behavior. “Set coalesce(1)” is a red flag for large-scale data.
+
+<a id="q-spark-test-001"></a>
 
 ## Q-SPARK-TEST-001 — Unit Testing PySpark Transformations
 
@@ -127,6 +135,8 @@ Do not use `collect()` on large test datasets. For partition-sensitive behavior,
 
 Strong candidates test schema and semantics, understand nondeterministic row order, and avoid treating local Spark as proof of distributed production behavior.
 
+<a id="q-spark-sql-001"></a>
+
 ## Q-SPARK-SQL-001 — Window Functions and Distributed Execution
 
 [Back to question](../questions/01-spark-execution-performance-and-testing.md#q-spark-sql-001)
@@ -165,6 +175,8 @@ An aggregate to find maximum timestamp followed by a join may reduce or change w
 A strong candidate understands the cost of repartitioning and sorting by keys, and does not assume window syntax is a purely local operation.
 
 
+<a id="q-spark-perf-003"></a>
+
 ## Q-SPARK-PERF-003 — Diagnose Python UDF Overhead and Choose the Right Expression API
 
 [Back to question](../questions/01-spark-execution-performance-and-testing.md#q-spark-perf-003)
@@ -199,6 +211,8 @@ A Python UDF can be justified for specialized libraries or logic that cannot rea
 - **Competent:** Knows built-in expressions are preferable and identifies Python/JVM serialization overhead.
 - **Strong:** Distinguishes driver Py4J from executor Python worker execution and explains Arrow/vectorization limits.
 - **Exceptional:** Uses plans and runtime metrics to quantify the bottleneck and chooses the least expensive correct execution model.
+
+<a id="q-spark-stream-001"></a>
 
 ## Q-SPARK-STREAM-001 — Explain Exactly-Once Processing in Structured Streaming
 
