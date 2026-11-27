@@ -11,7 +11,7 @@ This is the navigation hub for the interview playbook. Use the topic links below
 5. [AWS and cloud data platforms](../05-aws-cloud/README.md) — [questions](../05-aws-cloud/questions/01-s3-object-storage-and-safe-publication.md) | [answers](../05-aws-cloud/answers/01-s3-object-storage-and-safe-publication-answers.md)
 6. [Data ingestion and frameworks](../06-data-ingestion/README.md) — [questions](../06-data-ingestion/questions/01-api-ingestion-reliability-and-framework-design.md) | [answers](../06-data-ingestion/answers/01-api-ingestion-reliability-and-framework-design-answers.md)
 7. [Streaming and messaging](../07-streaming/README.md)
-8. [Data formats and lakehouse](../08-lakehouse/README.md)
+8. [Data formats and lakehouse](../08-lakehouse/README.md) — [questions](../08-lakehouse/questions/01-delta-lake-engineering.md) | [answers](../08-lakehouse/answers/01-delta-lake-engineering-answers.md)
 9. [Data architecture and system design](../09-system-design/README.md)
 10. [GenAI and agentic data engineering](../10-genai/README.md)
 11. [Practical coding and design challenges](../11-practical-challenges/README.md)
