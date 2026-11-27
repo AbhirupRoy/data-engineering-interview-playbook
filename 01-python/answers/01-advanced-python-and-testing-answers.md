@@ -479,3 +479,146 @@ For high-volume data pipelines, do not log every row. Emit batch summaries, samp
 - **Exceptional:** Distinguishes correlation from trace/span IDs; addresses untrusted headers, schema evolution, backpressure, privacy, sampling, collector failure, and metrics.
 
 **Red flags:** mutable global request IDs; assuming a correlation ID automatically traces every downstream operation; masking only top-level fields; treating a successful logger call as proof of delivery to ELK/Splunk; logging full API responses or database connection strings.
+
+
+## Q-PY-DEP-001 — Diagnose and Prevent Python Dependency Conflicts
+
+[Back to question](../questions/01-advanced-python-and-testing.md#q-py-dep-001)
+
+### Diagnose the graph, not just the import error
+
+A direct dependency is declared by the application; a transitive dependency is required by another package. For example, the application may use Library A and Library B, while A requires Pydantic 1.x and a newly upgraded B requires Pydantic 2.x. The combined constraints may be unsatisfiable, or a forced installation may satisfy package installation while breaking runtime APIs.
+
+Reproduce in the exact Python version and deployment environment. Capture the traceback, interpreter path, installed versions, and artifact/image digest. Inspect the graph:
+
+~~~bash
+python --version
+python -m pip show pydantic
+python -m pip check
+uv tree
+uv tree --invert pydantic
+poetry show --tree
+~~~
+
+The exact options can vary by tool release; use the installed tool's help. The goal is to identify which dependency path introduces the constraint.
+
+### Understand the tool responsibilities
+
+- **Project metadata** declares acceptable version ranges and extras.
+- **Resolver** finds concrete versions satisfying the declared constraints.
+- **Lockfile** records the concrete resolution for repeatable installation.
+- **Tests** establish whether those packages actually work with the application.
+
+With uv, `uv lock` resolves and updates the lockfile; `uv sync --locked` installs while requiring the lockfile to match project metadata. With Poetry, `poetry lock` resolves and `poetry install` installs the locked environment; `poetry show --tree` helps inspect the graph. Hatch primarily manages project environments and scripts; do not assume it provides a native Poetry-equivalent lockfile workflow. Pair it with a deliberate resolver/lock strategy if required.
+
+### Resolve deliberately
+
+1. Identify the exact conflicting dependency paths and version ranges.
+2. Check release notes and compatibility documentation.
+3. Prefer a compatible release of the library that introduced the conflict, if safe.
+4. Otherwise constrain a dependency to a compatible version and document why.
+5. Regenerate the lockfile and inspect the complete dependency diff.
+6. Test imports, unit behavior, integration behavior, and representative job execution.
+7. Build and smoke-test the actual deployment image/artifact.
+
+If two required components genuinely need incompatible versions of the same package, separate processes/services with independent environments may be safer than forcing both versions into one interpreter. This has operational costs and should be a considered last resort.
+
+### Why pip check is not sufficient
+
+`pip check` checks installed package metadata requirements. It can detect declared version conflicts, but it cannot prove that runtime APIs are compatible, native extensions match the platform, every import path works, or the deployed image matches the tested environment. Treat it as one CI check, not a compatibility guarantee.
+
+### Reproducible delivery and rollback
+
+CI should use the supported Python version, create a clean environment, install from the committed lockfile in locked/frozen mode, run consistency checks and tests, build the deployment artifact, and smoke-test that artifact. Record its digest and dependency metadata. Do not rely on an already-populated developer environment or install unpinned packages later in the Docker build.
+
+If production is failing, stop rollout and return to the last known-good immutable artifact. Do not repair running containers with ad hoc package installs. Preserve evidence, resolve the graph, rebuild, test, and redeploy through the normal pipeline.
+
+### Evaluation
+
+- **Weak:** Randomly upgrades/downgrades packages or treats deleting the virtual environment as a diagnosis.
+- **Competent:** Understands direct/transitive dependencies and uses a resolver and lockfile.
+- **Strong:** Reproduces cleanly, reviews graph changes, knows pip check's limits, and tests the built artifact.
+- **Exceptional:** Addresses markers/extras, native wheels, isolation, rollback, and artifact traceability.
+
+**Red flags:** treating `pip freeze` as the complete project dependency strategy; assuming Hatch automatically supplies a lockfile; trusting a developer environment; or claiming pip check proves runtime compatibility.
+
+## Q-PY-CONC-001 — Choose the Right Python Concurrency Model for an Ingestion Pipeline
+
+[Back to question](../questions/01-advanced-python-and-testing.md#q-py-conc-001)
+
+### Classify the workload first
+
+| Workload | Likely approach | Main consideration |
+|---|---|---|
+| Blocking HTTP/API calls | Threads | Bound workers, connections, and rate |
+| Many nonblocking I/O operations | asyncio | Use async-compatible clients |
+| Pure-Python CPU-heavy transformation | Processes | Serialization and process overhead |
+| NumPy/Pandas/native operations | Benchmark | Native code may release the GIL |
+| A few short requests | Sequential/small pool | Coordination can cost more than it saves |
+
+### GIL and threads
+
+In conventional GIL-enabled CPython builds, the Global Interpreter Lock prevents multiple threads from executing Python bytecode simultaneously within one interpreter at the same instant. It does not prevent I/O overlap: while one thread waits on a socket, another can run. Threads can therefore improve throughput for I/O-bound extraction, but generally do not accelerate pure-Python CPU loops.
+
+Some native extensions release the GIL for selected operations. Do not assume every NumPy/Pandas operation is GIL-free or parallel; profile the actual workload and library build.
+
+### Thread-pool example
+
+~~~python
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+def fetch_one(source):
+    # The client must configure connect/read timeouts.
+    return source.fetch()
+
+def fetch_sources(sources, max_workers=8):
+    results = {}
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futures = {
+            pool.submit(fetch_one, source): source.name
+            for source in sources
+        }
+        for future in as_completed(futures):
+            results[futures[future]] = future.result()
+    return results
+~~~
+
+This is illustrative. Production code must define partial-failure behavior, cancellation, per-source quotas, bounded submission for very large inputs, and safe writes. A thread pool does not provide rate limiting or backpressure automatically.
+
+### Process pools for CPU-bound Python
+
+Separate processes can execute pure-Python CPU work in parallel across cores, but add startup, memory, serialization, inter-process communication, and failure costs.
+
+~~~python
+from concurrent.futures import ProcessPoolExecutor
+
+def transform_batch(records):
+    # Keep worker functions top-level/picklable for portability.
+    return [expensive_python_transform(row) for row in records]
+
+with ProcessPoolExecutor(max_workers=4) as pool:
+    outputs = list(pool.map(transform_batch, batches))
+~~~
+
+Send batches rather than millions of tiny tasks. Avoid passing large Spark DataFrames or huge object graphs through process pools. For only a few short API calls, process startup and serialization will usually outweigh any benefit.
+
+### asyncio and hybrid designs
+
+Asyncio is useful when the client libraries support nonblocking I/O and many concurrent operations are needed. A blocking call made directly inside an async function blocks the event loop; use an async client or offload blocking work to a thread. Use semaphores and bounded queues—async code can still overwhelm a remote API or exhaust memory.
+
+A justified hybrid pipeline might fetch with bounded async tasks or threads, form bounded batches, use a process pool only for profiled pure-Python CPU work, and write with sink-specific limits. If transformation falls behind extraction, backpressure must slow producers rather than allow unbounded buffering.
+
+### Correctness, failure, and measurement
+
+Concurrency changes completion order. Preserve order explicitly if the contract requires it. Define whether one failed source fails the run or produces a marked partial result. A completed future does not prove durable publication; retries after ambiguous writes need idempotent sink behavior. Advance checkpoints only after corresponding output is durably committed.
+
+Benchmark against a sequential baseline using representative payloads and service limits. Measure end-to-end throughput, latency, CPU, memory, connection count, throttling, retries, queue depth, and sink throughput. Test timeouts, cancellation, worker failure, partial completion, and shutdown.
+
+### Evaluation
+
+- **Weak:** “Threads are faster” or “multiprocessing removes the GIL” without workload analysis.
+- **Competent:** Distinguishes I/O-bound from CPU-bound work and explains basic GIL behavior.
+- **Strong:** Covers blocking async calls, process serialization, bounded concurrency, rate limits, backpressure, and failure semantics.
+- **Exceptional:** Profiles native-library behavior and connects concurrency to checkpoint/commit correctness.
+
+**Red flags:** unbounded futures; asyncio used as CPU parallelism; process pools for a handful of short network calls; or assuming concurrent completion means exactly-once output.
