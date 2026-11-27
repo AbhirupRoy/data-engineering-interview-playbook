@@ -2,6 +2,14 @@
 
 **Scope:** Cloud primitives and managed services used to build secure, scalable, reliable data platforms.
 
+## Question collections
+
+- [S3, object storage, and safe publication](questions/01-s3-object-storage-and-safe-publication.md) — rename semantics, incomplete uploads, manifests, commit markers, idempotency, and restartable file ingestion.
+
+## Detailed answer collections
+
+- [S3, object storage, and safe publication — detailed answers](answers/01-s3-object-storage-and-safe-publication-answers.md)
+
 ## Planned coverage
 
 - S3 object semantics, consistency, multipart uploads, and safe publication patterns.
@@ -10,6 +18,4 @@
 - Data lake layouts, partitioning, lifecycle, and catalog integration.
 - Monitoring, failure recovery, scaling, capacity, and cost optimization.
 
-## Content
-
-Question and answer collections will be linked here as they are created. Be precise about object-store semantics; do not assume that rename, multi-object writes, or filesystem transactions behave like local POSIX operations.
+Be precise about object-store semantics; do not assume that rename, multi-object writes, or filesystem transactions behave like local POSIX operations.
