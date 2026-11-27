@@ -12,7 +12,7 @@ Track which interview material has been recovered from Project chat sessions, co
 | Senior Data Engineer interview framework — PySpark, Python, EMR, Delta Lake, file formats, ingestion, and GenAI/agentic AI | Large-scale Spark processing and skew; metadata-driven ingestion; EMR/EMR Serverless operations and cost; Delta Lake CDC MERGE, optimistic concurrency, small files, compaction, VACUUM/time travel; Parquet internals and format trade-offs; large-scale reconciliation; GenAI-assisted engineering and agent guardrails; practical exercises; evaluation signals | AWS: Q-AWS-EMR-001; Lakehouse: Q-LAKE-DELTA-001/002 and Q-LAKE-FORMAT-001/002/003; GenAI: Q-GENAI-DATA-001/002/003; practical challenges: Q-PRACTICAL-DE-001/002; evaluation: Q-EVAL-SENIOR-001. Existing PySpark, ingestion, and AWS questions cover overlapping scenarios |
 | Python internals discussion | Duck typing and the use of structural contracts for pluggable ingestion adapters | Python: Q-PY-ADV-004 |
 | PySpark internals discussion | Pickle/serialization, Py4J, Python/JVM boundaries, Scala trade-offs, and schema-on-read versus schema-on-write | PySpark: Q-SPARK-INT-001 |
-| Hive and warehouse engineering discussion | Hive data model design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, query optimization, security, and split-brain diagnosis | SQL: Q-SQL-HIVE-001/002; dimensional modeling: Q-SQL-MODEL-001; further security and HA depth remains a gap |
+| Hive and warehouse engineering discussion | Hive data model design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, query optimization, security, and split-brain diagnosis | SQL: Q-SQL-HIVE-001/002 (including authorization follow-up); dimensional modeling: Q-SQL-MODEL-001; service-specific HA depth remains a gap |
 | Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
 | Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Evaluation approach and Snowflake question development |
@@ -51,7 +51,7 @@ The following areas from the interview discussion still need deeper coverage or 
 
 - EMR/EMR Serverless: additional detailed scenarios for autoscaling, bootstrap/dependency lifecycle, IAM/networking, and failure recovery.
 - Lakehouse: Iceberg and Hudi architecture comparison, catalogs, metadata/manifest internals, schema and partition evolution, and table-format commit protocols.
-- Hive: authorization/security details and HA/split-brain scenarios tied to a specific service architecture.
+- Hive: deeper service-specific HA/split-brain scenarios tied to a concrete metastore, catalog, and coordination architecture; authorization concepts are covered at an introductory level.
 - GenAI: deeper Qdrant/vector retrieval, evaluation datasets, agent workflow orchestration, and security threat models.
 - Practical exercises: complete runnable PySpark/SQL test fixtures and a larger skewed-data exercise.
 - The complete Snowflake experienced-level question set and original progressive answers.
