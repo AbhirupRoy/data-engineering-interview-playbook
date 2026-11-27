@@ -13,7 +13,7 @@ This map defines intended scope and current content status. Status refers to the
 | [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, Glue, EMR, messaging, operations, cost | In progress |
 | [Data ingestion](../06-data-ingestion/README.md) | APIs, databases, files, metadata-driven frameworks, recovery | In progress |
 | [Streaming](../07-streaming/README.md) | Kafka, delivery semantics, event time, state, fault tolerance | Planned |
-| [Lakehouse](../08-lakehouse/README.md) | Formats, Iceberg/Delta/Hudi, catalogs, metadata, evolution | Planned |
+| [Lakehouse](../08-lakehouse/README.md) | Formats, Iceberg/Delta/Hudi, catalogs, metadata, evolution | In progress |
 | [System design](../09-system-design/README.md) | Scalable data platforms, reliability, governance, architecture | Planned |
 | [GenAI and agentic systems](../10-genai/README.md) | RAG, embeddings, vector databases, agents, evaluation, safety | Planned |
 | [Practical challenges](../11-practical-challenges/README.md) | Coding, debugging, SQL, PySpark, ingestion, design exercises | Planned |
@@ -21,7 +21,7 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The first consolidated tranche contains **32 primary questions** across six domains. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) for direct navigation and the [source inventory](source-inventory.md) for provenance and known gaps.
+The initial consolidated tranche contains **32 primary questions** across six domains. This first lakehouse increment adds **2 Delta Lake questions**, bringing the current repository inventory to **34 primary questions across seven domains**. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) for direct navigation and the [source inventory](source-inventory.md) for provenance and known gaps.
 
 ## Progress rules
 
