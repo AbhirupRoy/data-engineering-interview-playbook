@@ -13,12 +13,10 @@ Recommended topic layout:
 ├── README.md
 ├── questions/
 │   ├── 01-advanced-python-and-testing.md
-│   ├── 01-advanced-python-and-testing.md
-│   └── 01-advanced-python-and-testing.md
+│   └── 02-python-duck-typing.md
 └── answers/
     ├── 01-advanced-python-and-testing-answers.md
-    ├── 01-advanced-python-and-testing-answers.md
-    └── 01-advanced-python-and-testing-answers.md
+    └── 02-python-duck-typing-answers.md
 ```
 
 This is an illustrative pattern, not a mandate to create empty files. Use filenames that reflect the actual content. Keep topic numbering stable where practical; question IDs, not filenames, are the durable identifiers.
@@ -199,7 +197,7 @@ When importing existing interview material:
 4. Preserve valuable variants as follow-ups or separately identified questions when they test different reasoning.
 5. Assign stable IDs.
 6. Separate question statements from detailed answers.
-7. create and verify both-direction links.
+7. Create and verify both-direction links.
 8. Update topic and master indexes.
 9. Check for duplicate IDs, broken links, missing answers, and orphaned answers.
 
@@ -207,7 +205,7 @@ Do not claim a migration or validation is complete until the repository content 
 
 
 
-## 12. Explicit, stable Markdown anchors
+## 11. Explicit, stable Markdown anchors
 
 GitHub heading slugs are generated from the complete heading text. A heading such as `## Q-PY-ADV-001 — Mutable Default Arguments` does not reliably produce the short fragment `#q-py-adv-001`.
 
@@ -236,7 +234,7 @@ Before considering linking complete, verify all of the following:
 
 GitHub's rendered view should be used to spot-check representative links after automated text/path checks.
 
-## 13. Incremental workflow
+## 12. Incremental workflow
 
 Work in small, reviewable increments:
 
@@ -251,3 +249,18 @@ Work in small, reviewable increments:
 9. Review technical accuracy, examples, and duplication before moving to the next topic.
 
 Do not generate the entire playbook in one pass. Prefer complete, high-quality topic slices over a large set of shallow placeholders.
+
+
+## 13. Automated repository checks
+
+Before completing a contribution, run or perform equivalent checks for:
+
+- Duplicate primary question IDs across all question files.
+- A one-to-one match between primary question IDs and answer headings.
+- Exactly one answer link per primary question, resolving to an existing file and explicit anchor.
+- Exactly one backlink per answer section, resolving to the matching question file and anchor.
+- Orphan answer headings and question entries without answers.
+- Relative links in topic READMEs, the master index, and governance documents that resolve to existing files.
+- Markdown code fences and tables that render correctly in GitHub.
+
+A text-level link check does not prove that GitHub renders every anchor as expected. Spot-check representative rendered pages after automated checks. Record the scope of any validation honestly; do not imply CI or local tests ran when they did not.
