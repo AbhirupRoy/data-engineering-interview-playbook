@@ -44,7 +44,7 @@ Question entries link to their detailed answers, and answer sections link back t
 
 ## Current status
 
-The initial consolidated tranche contains **26 primary questions** across Python/testing, SQL, PySpark, Snowflake, S3/object storage, and data ingestion. The playbook is actively evolving; the inventory does not claim to be a complete archive of every prior discussion.
+The initial consolidated tranche contains **27 primary questions** across Python/testing, SQL, PySpark, Snowflake, S3/object storage, and data ingestion. The playbook is actively evolving; the inventory does not claim to be a complete archive of every prior discussion.
 
 ## Content philosophy
 
