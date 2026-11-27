@@ -2,6 +2,8 @@
 
 Questions consolidated from prior discussions on Python behavior, data-engineering applications, and testing.
 
+<a id="q-py-adv-001"></a>
+
 ## Q-PY-ADV-001 — Mutable Default Arguments
 
 **Difficulty:** Advanced  
@@ -30,6 +32,8 @@ What happens when this function is called multiple times without explicitly pass
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-adv-001)
 
+<a id="q-py-adv-002"></a>
+
 ## Q-PY-ADV-002 — Object References, Mutation, and Copying
 
 **Difficulty:** Advanced  
@@ -48,6 +52,8 @@ A function receives a dictionary, changes a nested list, and returns a shallow c
 4. How would you design an API that avoids surprising mutation?
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-adv-002)
+
+<a id="q-py-adv-003"></a>
 
 ## Q-PY-ADV-003 — Iterators, Generators, and Memory
 
@@ -69,6 +75,8 @@ You must process several million records from an API or object store. Compare re
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-adv-003)
 
+<a id="q-py-test-001"></a>
+
 ## Q-PY-TEST-001 — Unit Testing a Multi-API Ingestion Pipeline
 
 **Difficulty:** Advanced  
@@ -88,6 +96,8 @@ A Python job fetches data from five APIs, transforms the responses, and loads th
 5. How would you test restartability and duplicate prevention?
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-test-001)
+
+<a id="q-py-test-002"></a>
 
 ## Q-PY-TEST-002 — Testing a Database Fetch Operation
 
@@ -109,6 +119,8 @@ A repository method executes a SQL query and returns rows. How would you unit-te
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-test-002)
 
+<a id="q-py-test-003"></a>
+
 ## Q-PY-TEST-003 — Patching a boto3 S3 Client
 
 **Difficulty:** Advanced  
@@ -127,6 +139,8 @@ Write a unit test that patches the boto3 S3 client used by an application functi
 4. What behavior is not validated by a mocked client?
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-test-003)
+
+<a id="q-py-eng-001"></a>
 
 ## Q-PY-ENG-001 — Design a Maintainable Python Ingestion Client
 
@@ -148,6 +162,8 @@ Design a reusable Python client for a paginated external API. It must support au
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-eng-001)
 
+
+<a id="q-py-obs-001"></a>
 
 ## Q-PY-OBS-001 — Design Production-Grade Python Logging Across Microservices
 
@@ -185,6 +201,8 @@ Explain the architecture and show the key Python implementation pieces. State wh
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-obs-001)
 
 
+<a id="q-py-dep-001"></a>
+
 ## Q-PY-DEP-001 — Diagnose and Prevent Python Dependency Conflicts
 
 **Difficulty:** Senior  
@@ -212,6 +230,8 @@ Your answer must cover the dependency graph, version constraints, lockfiles, cle
 9. How would you roll back safely if the conflict is discovered after deployment?
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-dep-001)
+
+<a id="q-py-conc-001"></a>
 
 ## Q-PY-CONC-001 — Choose the Right Python Concurrency Model for an Ingestion Pipeline
 
