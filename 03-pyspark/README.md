@@ -23,3 +23,19 @@
 - EMR and EMR Serverless operational and resource considerations.
 
 Distinguish logical correctness from distributed execution efficiency in every practical exercise.
+
+## Engineering examples and review notes
+
+The detailed answers include worked examples for:
+- Diagnosing skew from task-level evidence and applying deterministic salting to hot-key joins without losing matches.
+- Inspecting effective AQE and shuffle configuration before tuning.
+- Choosing output partitioning and file sizing while distinguishing DataFrame repartitioning from directory partitioning.
+- Testing schemas and duplicate-preserving row results with small pytest fixtures.
+- Designing replay-safe Structured Streaming writes and failure-injection tests.
+- Replacing avoidable Python UDFs with native expressions and keeping Python closures small.
+
+These examples are instructional. Validate configuration and connector behavior against the exact Spark distribution and version used in an interview scenario or production environment. The examples are not a substitute for a measured Spark UI/physical-plan diagnosis.
+
+## Review status
+
+An initial technical-depth pass has expanded the existing question-answer pairs without changing their IDs or creating duplicate primary questions. Remaining coverage gaps include a fully runnable multi-file project fixture, a more comprehensive memory/GC and executor sizing scenario, and version-specific EMR/EMR Serverless operational exercises.
