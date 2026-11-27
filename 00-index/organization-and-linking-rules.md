@@ -12,13 +12,13 @@ Recommended topic layout:
 01-python/
 ├── README.md
 ├── questions/
-│   ├── 01-python-fundamentals.md
-│   ├── 02-advanced-python.md
-│   └── 03-python-testing.md
+│   ├── 01-advanced-python-and-testing.md
+│   ├── 01-advanced-python-and-testing.md
+│   └── 01-advanced-python-and-testing.md
 └── answers/
-    ├── 01-python-fundamentals-answers.md
-    ├── 02-advanced-python-answers.md
-    └── 03-python-testing-answers.md
+    ├── 01-advanced-python-and-testing-answers.md
+    ├── 01-advanced-python-and-testing-answers.md
+    └── 01-advanced-python-and-testing-answers.md
 ```
 
 This is an illustrative pattern, not a mandate to create empty files. Use filenames that reflect the actual content. Keep topic numbering stable where practical; question IDs, not filenames, are the durable identifiers.
@@ -87,7 +87,7 @@ What happens when this function is called multiple times without explicitly pass
 4. When is shared mutable state intentional, and how should it be managed?
 5. How would you expose this bug through a test?
 
-**Answer:** [Read the detailed answer](../answers/02-advanced-python-answers.md#q-py-adv-001)
+**Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-adv-001)
 ```
 
 For coding or SQL questions, include a complete problem statement, input/output expectations, constraints, and schema/sample data as needed. Follow-ups should increase depth progressively rather than repeat the primary question.
@@ -101,7 +101,7 @@ Example:
 ```markdown
 ## Q-PY-ADV-001 — Mutable Default Arguments
 
-[Back to question](../questions/02-advanced-python.md#q-py-adv-001)
+[Back to question](../questions/01-advanced-python-and-testing.md#q-py-adv-001)
 
 ### 1. What problem is being tested?
 ...
@@ -201,7 +201,38 @@ When importing existing interview material:
 
 Do not claim a migration or validation is complete until the repository content has actually been checked.
 
-## 11. Incremental workflow
+
+
+## 12. Explicit, stable Markdown anchors
+
+GitHub heading slugs are generated from the complete heading text. A heading such as `## Q-PY-ADV-001 — Mutable Default Arguments` does not reliably produce the short fragment `#q-py-adv-001`.
+
+To make question-ID links stable and independent of heading wording, add an explicit HTML anchor immediately before every primary question heading and every corresponding answer heading:
+
+~~~markdown
+<a id="q-py-adv-001"></a>
+
+## Q-PY-ADV-001 — Mutable Default Arguments
+~~~
+
+Then use the exact lowercase ID fragment in both directions:
+
+- From the question file: `../answers/01-advanced-python-and-testing-answers.md#q-py-adv-001`
+- From the answer file: `../questions/01-advanced-python-and-testing.md#q-py-adv-001`
+
+The anchor must be unique within its file, lowercase, and derived from the permanent question ID. Keep the visible heading text unchanged. Do not use an anchor for a non-question subheading unless there is a genuine cross-file link to it.
+
+Before considering linking complete, verify all of the following:
+1. The relative target file exists.
+2. The target file contains the explicit anchor.
+3. The question and answer use the same question ID.
+4. Each question has exactly one corresponding answer section.
+5. Each answer links back to exactly one question entry.
+6. No internal link points to an obsolete filename or obsolete anchor.
+
+GitHub's rendered view should be used to spot-check representative links after automated text/path checks.
+
+## 13. Incremental workflow
 
 Work in small, reviewable increments:
 
