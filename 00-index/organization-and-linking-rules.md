@@ -60,6 +60,8 @@ Rules:
 Use this structure as a starting point and omit fields that genuinely do not apply:
 
 ```markdown
+<a id="q-py-adv-001"></a>
+
 ## Q-PY-ADV-001 — Mutable Default Arguments
 
 **Difficulty:** Advanced  
@@ -99,6 +101,8 @@ Answers live separately from question statements. An answer section must begin w
 Example:
 
 ```markdown
+<a id="q-py-adv-001"></a>
+
 ## Q-PY-ADV-001 — Mutable Default Arguments
 
 [Back to question](../questions/01-advanced-python-and-testing.md#q-py-adv-001)
