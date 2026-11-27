@@ -11,7 +11,6 @@ The playbook helps interviewers assess engineering judgment and gives practition
 ## How the playbook is organized
 
 Each technical topic has its own directory with:
-
 - `questions/` — candidate-facing prompts, context, constraints, and progressive follow-ups.
 - `answers/` — detailed explanations, worked examples, implementation considerations, and evaluation signals.
 
@@ -44,7 +43,7 @@ Question entries link to their detailed answers, and answer sections link back t
 
 ## Current status
 
-The initial consolidated tranche contains **32 primary questions** across Python/testing, SQL, PySpark, Snowflake, S3/object storage, and data ingestion. The playbook is actively evolving; the inventory does not claim to be a complete archive of every prior discussion.
+The repository contains **45 primary questions across nine domains with substantive question collections**. This is a consolidated working inventory, not a claim that every historical chat prompt has been recovered verbatim. See the [source inventory](00-index/source-inventory.md) for provenance and remaining gaps.
 
 ## Content philosophy
 
