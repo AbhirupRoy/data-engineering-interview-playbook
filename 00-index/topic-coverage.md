@@ -21,7 +21,7 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **44 primary questions across nine domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and ten additional questions consolidated from the senior-engineer interview discussion: one EMR, two file-format, three GenAI/agentic, two practical-exercise, two Hive, and one senior-evaluation question. Correction: the listed additions total eleven; the verified total is therefore **45 primary questions**. Every new question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **45 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eleven additional questions consolidated from the senior-engineer interview discussion: one EMR, two file-format, three GenAI/agentic, two practical-exercise, two Hive, and one senior-evaluation question. Every new question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Progress rules
 
