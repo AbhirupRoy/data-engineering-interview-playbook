@@ -42,6 +42,12 @@ Question files are the interviewer's navigation surface. Answer files are the de
 
 These are topic entry points, not a requirement to populate every topic immediately. Add substantive questions and answers incrementally.
 
+## Current question bank
+
+The first consolidated tranche contains **25 primary questions** with separate detailed answers across Python/testing, SQL, PySpark, Snowflake, S3/object storage, and data ingestion.
+
+Start with the [master index](00-index/README.md) or review the [source inventory and migration notes](00-index/source-inventory.md). The inventory distinguishes recovered historical prompts from reconstructed and extended scenarios. The bank is intentionally marked as in progress; it is not claimed to be a complete archive of every prior conversation.
+
 ## Interview philosophy
 
 Prioritize practical engineering judgment over memorized definitions. Strong questions probe whether a candidate can explain mechanisms, implement a sound solution, reason about scale and failure, test their work, understand trade-offs, and demonstrate ownership of decisions.
