@@ -147,3 +147,39 @@ Design a reusable Python client for a paginated external API. It must support au
 5. How would you evolve the client without breaking existing pipelines?
 
 **Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-eng-001)
+
+
+## Q-PY-OBS-001 — Design Production-Grade Python Logging Across Microservices
+
+**Difficulty:** Senior  
+**Category:** Observability and production operations  
+**Question type:** Architecture + implementation + failure analysis
+
+**Primary question**
+
+A Python service receives requests from an API gateway, calls two downstream services, publishes work to a message queue, and runs in Kubernetes. Production support needs searchable JSON logs in ELK or Splunk.
+
+Design a logging approach that provides:
+
+- Structured JSON events with consistent fields such as timestamp, severity, service, environment, and version.
+- A correlation identifier that follows a request across HTTP calls and asynchronous message processing.
+- Centralized masking of credentials, tokens, and sensitive personal data.
+- Useful exception context without leaking secrets.
+- Container-safe log delivery and retention.
+- Tests proving that correlation and masking work correctly.
+
+Explain the architecture and show the key Python implementation pieces. State what belongs in application code, middleware, the logging pipeline, and the platform.
+
+**Progressive follow-ups**
+
+1. A request arrives with an X-Correlation-ID header. Do you trust it? When do you generate a new ID, validate an incoming value, or preserve it?
+2. How do you make the ID available to log records without passing it through every function signature? What changes when execution uses asyncio, a thread pool, or separate processes?
+3. Is a correlation ID the same thing as an OpenTelemetry trace ID? Explain when you would use each.
+4. A developer logs a payload containing an access_token, password, or email. How can you prevent nested fields from leaking? Why is regex-only masking insufficient?
+5. A traceback contains a database URL with credentials. Does masking only the JSON fields protect you?
+6. The application runs in Kubernetes and writes to a file using a rotating file handler. What operational problems can this create? Where should rotation and retention normally happen?
+7. Logs appear in Splunk but fields are not searchable, timestamps are wrong, and multiline exceptions are split. How do you debug the pipeline?
+8. How would you test context isolation between two concurrent requests and prove that one request's correlation ID cannot leak into another?
+9. What metrics and alerts would you add beyond logs? How would you avoid logging every record in a high-volume data pipeline?
+
+**Answer:** [Read the detailed answer](../answers/01-advanced-python-and-testing-answers.md#q-py-obs-001)
