@@ -1,5 +1,7 @@
 # Analytical SQL and Window Functions — Detailed Answers
 
+<a id="q-sql-win-001"></a>
+
 ## Q-SQL-WIN-001 — Top Products by Revenue with a Category Threshold
 
 [Back to question](../questions/01-analytical-sql-and-window-functions.md#q-sql-win-001)
@@ -144,6 +146,8 @@ The inner join excludes products with no sales. If the requirement is to include
 
 A strong candidate explains grain, join cardinality, threshold order, tie semantics, and independent reconciliation—not merely the syntax of window functions.
 
+<a id="q-sql-win-002"></a>
+
 ## Q-SQL-WIN-002 — Deduplicate Records Using Business Rules
 
 [Back to question](../questions/01-analytical-sql-and-window-functions.md#q-sql-win-002)
@@ -190,6 +194,8 @@ The precise NULL ordering and priority direction depend on the database and busi
 ### Evaluation
 
 Strong answers start by clarifying the source-of-truth ordering. Weak answers use `MAX(timestamp)` and then join back without handling ties, duplicates, or tombstones.
+
+<a id="q-sql-trans-001"></a>
 
 ## Q-SQL-TRANS-001 — NULL Semantics and Anti-Joins
 
@@ -246,6 +252,8 @@ Do not claim `NOT EXISTS` is universally faster. Optimizers may transform equiva
 
 Strong candidates explain UNKNOWN, NULL behavior on both sides, and why correctness comes before stylistic preference.
 
+
+<a id="q-sql-scd-001"></a>
 
 ## Q-SQL-SCD-001 — Build SCD Type 2 History from Out-of-Order Events
 
