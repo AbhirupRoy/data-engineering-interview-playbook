@@ -1,5 +1,7 @@
 # Advanced Python and Testing — Detailed Answers
 
+<a id="q-py-adv-001"></a>
+
 ## Q-PY-ADV-001 — Mutable Default Arguments
 
 [Back to question](../questions/01-advanced-python-and-testing.md#q-py-adv-001)
@@ -75,6 +77,8 @@ The test above fails for the original implementation because both names refer to
 
 **Red flag:** Claiming that Python creates a fresh default list on every invocation.
 
+<a id="q-py-adv-002"></a>
+
 ## Q-PY-ADV-002 — Object References, Mutation, and Copying
 
 [Back to question](../questions/01-advanced-python-and-testing.md#q-py-adv-002)
@@ -113,6 +117,8 @@ For ingestion frameworks, accidental mutation of shared configuration can cause 
 ### Interview evaluation
 
 A strong candidate explains aliasing with a concrete nested-object example and does not confuse reassignment with mutation. They should be able to identify where copying belongs in an API contract.
+
+<a id="q-py-adv-003"></a>
 
 ## Q-PY-ADV-003 — Iterators, Generators, and Memory
 
@@ -159,6 +165,8 @@ A generator is normally single-pass because its execution state advances. If rep
 
 Strong answers connect lazy evaluation to backpressure, bounded memory, resource lifetime, and failure propagation. A candidate should recognize that “generator” alone does not make a pipeline memory-safe.
 
+<a id="q-py-test-001"></a>
+
 ## Q-PY-TEST-001 — Unit Testing a Multi-API Ingestion Pipeline
 
 [Back to question](../questions/01-advanced-python-and-testing.md#q-py-test-001)
@@ -196,6 +204,8 @@ Define a stable source record key and a run/checkpoint contract. A retry must no
 
 Strong candidates separate transformation correctness from orchestration behavior and understand that mocks cannot prove network, IAM, serialization, or storage semantics.
 
+<a id="q-py-test-002"></a>
+
 ## Q-PY-TEST-002 — Testing a Database Fetch Operation
 
 [Back to question](../questions/01-advanced-python-and-testing.md#q-py-test-002)
@@ -230,6 +240,8 @@ The placeholder syntax varies by driver. The important principle is parameter bi
 ### Evaluation
 
 A strong candidate knows mocks test collaboration and branching, while a real database test validates SQL and database semantics. They should discuss fixture isolation, transaction rollback, and deterministic setup.
+
+<a id="q-py-test-003"></a>
 
 ## Q-PY-TEST-003 — Patching a boto3 S3 Client
 
@@ -282,6 +294,8 @@ Set `side_effect` to a representative exception and assert the application maps 
 
 A mocked client does not validate IAM, endpoint connectivity, multipart behavior, object visibility, or service-side semantics.
 
+<a id="q-py-eng-001"></a>
+
 ## Q-PY-ENG-001 — Design a Maintainable Python Ingestion Client
 
 [Back to question](../questions/01-advanced-python-and-testing.md#q-py-eng-001)
@@ -313,6 +327,8 @@ Retry transient conditions such as connection resets, selected timeouts, 429 res
 
 Exceptional candidates can explain not only class boundaries but also how the design behaves under rate limiting, ambiguous network failure, process restart, schema drift, and partial publication.
 
+
+<a id="q-py-obs-001"></a>
 
 ## Q-PY-OBS-001 — Design Production-Grade Python Logging Across Microservices
 
@@ -481,6 +497,8 @@ For high-volume data pipelines, do not log every row. Emit batch summaries, samp
 **Red flags:** mutable global request IDs; assuming a correlation ID automatically traces every downstream operation; masking only top-level fields; treating a successful logger call as proof of delivery to ELK/Splunk; logging full API responses or database connection strings.
 
 
+<a id="q-py-dep-001"></a>
+
 ## Q-PY-DEP-001 — Diagnose and Prevent Python Dependency Conflicts
 
 [Back to question](../questions/01-advanced-python-and-testing.md#q-py-dep-001)
@@ -541,6 +559,8 @@ If production is failing, stop rollout and return to the last known-good immutab
 - **Exceptional:** Addresses markers/extras, native wheels, isolation, rollback, and artifact traceability.
 
 **Red flags:** treating `pip freeze` as the complete project dependency strategy; assuming Hatch automatically supplies a lockfile; trusting a developer environment; or claiming pip check proves runtime compatibility.
+
+<a id="q-py-conc-001"></a>
 
 ## Q-PY-CONC-001 — Choose the Right Python Concurrency Model for an Ingestion Pipeline
 
