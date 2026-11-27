@@ -55,3 +55,29 @@ Explain why the file layout and compression format constrain parallelism, how yo
 8. How would you test malformed records, quoted delimiters, embedded newlines, and schema drift?
 
 **Answer:** [Read the detailed answer](../answers/02-file-formats-and-interoperability-answers.md#q-lake-format-002)
+
+
+<a id="q-lake-format-003"></a>
+
+## Q-LAKE-FORMAT-003 — Parse Large and Irregular XML Data Reliably
+
+**Difficulty:** Senior  
+**Category:** Semi-structured file ingestion  
+**Question type:** Design + implementation + troubleshooting
+
+**Primary question**
+
+A source system delivers large XML files containing nested elements, optional fields, repeated child elements, namespaces, and occasional malformed records. Design a PySpark ingestion strategy that converts the XML into a typed analytical dataset without losing parent-child relationships or silently dropping data.
+
+**Progressive follow-ups**
+
+1. Why is XML parsing more complex than splitting records by line?
+2. How do row tags and nested arrays/structs affect the resulting schema?
+3. How would you handle namespaces, attributes, optional elements, and repeated child nodes?
+4. How do you distinguish missing elements, empty elements, and explicit null-like values?
+5. What happens if one malformed record is encountered? Compare fail-fast, permissive, and quarantine policies.
+6. How would you process files that are too large to fit in memory?
+7. How would you validate row counts and parent-child relationships after flattening?
+8. When would you use Spark's XML data source versus parsing in a dedicated preprocessing stage?
+
+**Answer:** [Read the detailed answer](../answers/02-file-formats-and-interoperability-answers.md#q-lake-format-003)
