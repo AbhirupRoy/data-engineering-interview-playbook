@@ -7,21 +7,21 @@ This map defines intended scope and current content status. Status refers to the
 | Domain | Intended coverage | Status |
 |---|---|---|
 | [Advanced Python](../01-python/README.md) | Language internals, data structures, concurrency, APIs, reliability, testing | In progress |
-| [SQL and databases](../02-sql/README.md) | Query reasoning, windows, transactions, modeling, optimization | In progress |
+| [SQL and databases](../02-sql/README.md) | Query reasoning, windows, transactions, modeling, Hive, optimization | In progress |
 | [PySpark and Apache Spark](../03-pyspark/README.md) | Execution model, optimization, memory, skew, streaming | In progress |
 | [Snowflake](../04-snowflake/README.md) | Architecture, ingestion, CDC, performance, governance, cost | In progress |
-| [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, Glue, EMR, messaging, operations, cost | In progress |
+| [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, EMR, Glue, messaging, operations, cost | In progress |
 | [Data ingestion](../06-data-ingestion/README.md) | APIs, databases, files, metadata-driven frameworks, recovery | In progress |
 | [Streaming](../07-streaming/README.md) | Kafka, delivery semantics, event time, state, fault tolerance | Planned |
-| [Lakehouse](../08-lakehouse/README.md) | Formats, Iceberg/Delta/Hudi, catalogs, metadata, evolution | In progress |
+| [Lakehouse](../08-lakehouse/README.md) | File formats, Parquet, Iceberg/Delta/Hudi, catalogs, metadata, evolution | In progress |
 | [System design](../09-system-design/README.md) | Scalable data platforms, reliability, governance, architecture | Planned |
-| [GenAI and agentic systems](../10-genai/README.md) | RAG, embeddings, vector databases, agents, evaluation, safety | Planned |
-| [Practical challenges](../11-practical-challenges/README.md) | Coding, debugging, SQL, PySpark, ingestion, design exercises | Planned |
-| [Evaluation framework](../12-evaluation-framework/README.md) | Rubrics, interview loops, evidence-based assessment | Planned |
+| [GenAI and agentic systems](../10-genai/README.md) | RAG, embeddings, vector databases, agents, evaluation, safety | In progress |
+| [Practical challenges](../11-practical-challenges/README.md) | Coding, debugging, SQL, PySpark, ingestion, design exercises | In progress |
+| [Evaluation framework](../12-evaluation-framework/README.md) | Rubrics, interview loops, evidence-based assessment | In progress |
 
 ## Current inventory
 
-The initial consolidated tranche contains **32 primary questions** across six domains. This first lakehouse increment adds **2 Delta Lake questions**, bringing the current repository inventory to **34 primary questions across seven domains**. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) for direct navigation and the [source inventory](source-inventory.md) for provenance and known gaps.
+The repository now contains **44 primary questions across nine domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and ten additional questions consolidated from the senior-engineer interview discussion: one EMR, two file-format, three GenAI/agentic, two practical-exercise, two Hive, and one senior-evaluation question. Correction: the listed additions total eleven; the verified total is therefore **45 primary questions**. Every new question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Progress rules
 
@@ -35,7 +35,6 @@ Do not mark a topic established based on a README or empty directory alone.
 ## Cross-topic themes
 
 As the playbook grows, ensure that relevant topics collectively cover:
-
 - Correctness, data quality, and reconciliation.
 - Testing, observability, debugging, and operational ownership.
 - Reliability, retries, idempotency, and recovery.
