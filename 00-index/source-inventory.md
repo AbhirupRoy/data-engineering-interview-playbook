@@ -9,8 +9,10 @@ Track which interview material has been recovered from Project chat sessions, co
 | Prior chat session | Recoverable material | Repository destination |
 |---|---|---|
 | Current session — Python, SQL, PySpark, ingestion, and observability consolidation | Production JSON logging and correlation IDs; dependency conflicts and reproducible environments; GIL, threads, processes, and asyncio; unit/integration testing and boto3 mocking; SCD Type 2 with out-of-order events; deterministic deduplication; Spark UDF overhead; Structured Streaming replay/checkpoint/sink semantics; S3 publication consistency; API watermarks, retries, idempotency, and recovery | Python (Q-PY-OBS-001, Q-PY-DEP-001, Q-PY-CONC-001); SQL (Q-SQL-SCD-001); PySpark (Q-SPARK-PERF-003, Q-SPARK-STREAM-001); existing ingestion and S3 questions extended |
-| Senior Data Engineer interview framework — PySpark, Python, EMR, Delta Lake, file formats, ingestion, and GenAI/agentic AI | Large-scale Spark processing and skew; metadata-driven ingestion; EMR/EMR Serverless operations and cost; Delta Lake CDC MERGE, optimistic concurrency, small files, compaction, VACUUM/time travel; Parquet internals and format trade-offs; large-scale reconciliation; GenAI-assisted engineering and agent guardrails; practical exercises; evaluation signals | AWS: Q-AWS-EMR-001; Lakehouse: Q-LAKE-DELTA-001/002 and Q-LAKE-FORMAT-001/002; GenAI: Q-GENAI-DATA-001/002/003; practical challenges: Q-PRACTICAL-DE-001/002; evaluation: Q-EVAL-SENIOR-001. Existing PySpark, ingestion, and AWS questions cover overlapping scenarios |
-| Hive and warehouse engineering discussion | Hive data model design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, query optimization, security, and split-brain diagnosis | SQL: Q-SQL-HIVE-001/002; further security and HA depth remains a gap |
+| Senior Data Engineer interview framework — PySpark, Python, EMR, Delta Lake, file formats, ingestion, and GenAI/agentic AI | Large-scale Spark processing and skew; metadata-driven ingestion; EMR/EMR Serverless operations and cost; Delta Lake CDC MERGE, optimistic concurrency, small files, compaction, VACUUM/time travel; Parquet internals and format trade-offs; large-scale reconciliation; GenAI-assisted engineering and agent guardrails; practical exercises; evaluation signals | AWS: Q-AWS-EMR-001; Lakehouse: Q-LAKE-DELTA-001/002 and Q-LAKE-FORMAT-001/002/003; GenAI: Q-GENAI-DATA-001/002/003; practical challenges: Q-PRACTICAL-DE-001/002; evaluation: Q-EVAL-SENIOR-001. Existing PySpark, ingestion, and AWS questions cover overlapping scenarios |
+| Python internals discussion | Duck typing and the use of structural contracts for pluggable ingestion adapters | Python: Q-PY-ADV-004 |
+| PySpark internals discussion | Pickle/serialization, Py4J, Python/JVM boundaries, Scala trade-offs, and schema-on-read versus schema-on-write | PySpark: Q-SPARK-INT-001 |
+| Hive and warehouse engineering discussion | Hive data model design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, query optimization, security, and split-brain diagnosis | SQL: Q-SQL-HIVE-001/002; dimensional modeling: Q-SQL-MODEL-001; further security and HA depth remains a gap |
 | Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
 | Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Evaluation approach and Snowflake question development |
@@ -20,21 +22,21 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. This session's additional increments add eleven primary questions, bringing the current total to **45 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions add fifteen primary questions, bringing the current total to **49 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
-| Python and testing | 10 |
-| SQL and Hive | 6 |
-| PySpark | 7 |
+| Python and testing | 11 |
+| SQL, Hive, and dimensional modeling | 7 |
+| PySpark | 8 |
 | Snowflake | 5 |
 | AWS/S3 and EMR | 3 |
 | Data ingestion | 4 |
-| Lakehouse / Delta / file formats | 4 |
+| Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 2 |
 | Interview evaluation | 1 |
-| **Total** | **45** |
+| **Total** | **49** |
 
 ## Provenance labels
 
@@ -51,7 +53,7 @@ The following areas from the interview discussion still need deeper coverage or 
 - Lakehouse: Iceberg and Hudi architecture comparison, catalogs, metadata/manifest internals, schema and partition evolution, and table-format commit protocols.
 - Hive: authorization/security details and HA/split-brain scenarios tied to a specific service architecture.
 - GenAI: deeper Qdrant/vector retrieval, evaluation datasets, agent workflow orchestration, and security threat models.
-- Practical exercises: complete runnable datasets and executable PySpark/SQL test fixtures for the exercises.
+- Practical exercises: complete runnable PySpark/SQL test fixtures and a larger skewed-data exercise.
 - The complete Snowflake experienced-level question set and original progressive answers.
 - Any additional historical Python, SQL, Snowflake, or system-design questions not represented in the accessible summaries.
 
