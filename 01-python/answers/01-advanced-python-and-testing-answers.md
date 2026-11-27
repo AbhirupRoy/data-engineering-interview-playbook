@@ -312,3 +312,170 @@ Retry transient conditions such as connection resets, selected timeouts, 429 res
 ### Evaluation
 
 Exceptional candidates can explain not only class boundaries but also how the design behaves under rate limiting, ambiguous network failure, process restart, schema drift, and partial publication.
+
+
+## Q-PY-OBS-001 — Design Production-Grade Python Logging Across Microservices
+
+[Back to question](../questions/01-advanced-python-and-testing.md#q-py-obs-001)
+
+### What this question tests
+
+This tests the full observability path, not merely familiarity with a logging package: event creation, request context, redaction, serialization, container collection, forwarding, indexing, and operational monitoring.
+
+### Recommended architecture
+
+**In the Python process:** configure logging once; emit one structured JSON event per line to stdout/stderr; attach stable service, environment, version, severity, timestamp, and logger fields; add request context; redact sensitive data before serialization.
+
+**Across service boundaries:** validate or generate a correlation ID at ingress, propagate it in outbound HTTP headers and queue message metadata, and restore it in consumers. Use distributed tracing for causal relationships, parent/child spans, timing, and sampling. A correlation ID is useful for log search but is not a replacement for trace/span IDs.
+
+**Outside the process:** let the container runtime capture stdout/stderr. A node-level collector (often Fluent Bit or an OpenTelemetry Collector deployed as a DaemonSet) enriches and forwards records to ELK/Splunk. Configure parsing, timestamp handling, routing/index or sourcetype, retention, access controls, buffering, retries, and delivery monitoring.
+
+For ordinary Kubernetes containers, application-managed rotating log files are usually the wrong default. Runtime/node log rotation and cluster collection own retention and forwarding. Sidecars are appropriate for special file-based workloads, not universally required.
+
+### Correlation ID lifecycle
+
+At ingress, accept an upstream ID only when its source is trusted and the value passes length and character validation. Otherwise generate a new opaque ID (for example, UUID4). Reject control characters and unbounded values to avoid log injection and oversized indexed fields. Return the selected ID in the response and propagate it downstream.
+
+A framework-neutral context variable:
+
+~~~python
+from contextvars import ContextVar
+from uuid import uuid4
+
+correlation_id_var: ContextVar[str] = ContextVar(
+    "correlation_id", default="-"
+)
+
+def new_correlation_id() -> str:
+    return str(uuid4())
+~~~
+
+Middleware should set the ID and always reset it with the returned token, including on exceptions:
+
+~~~python
+token = correlation_id_var.set(validated_or_generated_id)
+try:
+    response = await call_next(request)
+    response.headers["X-Correlation-ID"] = correlation_id_var.get()
+    return response
+finally:
+    correlation_id_var.reset(token)
+~~~
+
+Actual middleware signatures vary by framework.
+
+Attach it to log records with a filter:
+
+~~~python
+import logging
+
+class CorrelationIdFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.correlation_id = correlation_id_var.get()
+        return True
+~~~
+
+Install the filter on the relevant handlers, and deliberately handle third-party logs that may not use the same schema.
+
+### Concurrency and asynchronous boundaries
+
+- **asyncio:** contextvars propagate across normal asyncio task switches; do not use a mutable module-global variable for per-request state.
+- **Thread pools:** propagation depends on submission mechanism. When needed, capture a context with contextvars.copy_context() and run the task within it, or pass the ID explicitly.
+- **Processes:** context is not shared. Include the ID in task arguments/message payload and set it in the worker.
+- **Queues:** serialize the ID in message attributes/headers or a validated envelope and restore it in the consumer.
+- **Retries:** retain the logical workflow correlation ID but record attempt number and execution/run ID separately.
+
+### JSON schema and sensitive-data protection
+
+Use stable structured fields, for example:
+
+~~~json
+{
+  "timestamp": "2026-11-27T17:30:00.123Z",
+  "level": "INFO",
+  "message": "Downstream request completed",
+  "service": "orders-api",
+  "environment": "production",
+  "version": "2026.11.27.3",
+  "correlation_id": "2d6c...",
+  "dependency": "customer-api",
+  "duration_ms": 84,
+  "status_code": 200
+}
+~~~
+
+Standard Python logging does not automatically serialize arbitrary extra fields as JSON. Use a maintained formatter or a carefully tested custom formatter. Prefer explicit fields over key/value text embedded in message strings.
+
+Redaction should be layered:
+
+1. Avoid logging secrets and full payloads in the first place.
+2. Define an allowlist for sensitive workflows.
+3. Recursively redact structured keys such as password, authorization, access_token, and client_secret.
+4. Apply narrowly scoped PII handling (for example, email masking) where required.
+5. Sanitize exception messages, URLs, SQL text, and third-party error payloads too.
+6. Test the final serialized output for known secret values.
+
+Regex-only masking is insufficient: it misses nested objects, new field names, alternate encodings, and secrets embedded in exception text. Blind regex replacement can also damage diagnostics. Minimize sensitive input and use schema-aware redaction.
+
+Use logger.exception(...) or exc_info=True inside exception handlers when tracebacks are useful, but do not log whole request objects or credential-bearing connection strings. Include safe error codes, exception class, dependency/operation, correlation/trace IDs, retry attempt, and sanitized context. Restrict log-index access, encrypt transport/storage, and set retention policies; the application formatter is not the only security boundary.
+
+### Kubernetes and ELK/Splunk operations
+
+- Emit newline-delimited JSON to stdout/stderr.
+- Configure runtime log rotation and node-level collection.
+- Configure collector resource limits, buffers, retry/backpressure, parsing, and drop/error metrics.
+- Monitor collector availability, queue saturation, throttling, indexing failures, and ingestion lag.
+- Confirm timestamps, multiline exception handling, field extraction, routing, and retention in a staging environment.
+
+A DaemonSet is a common node-level collection pattern. A sidecar may be justified for special file logging or isolation requirements. Verify the actual Kubernetes distribution and managed logging configuration rather than assuming one universal deployment.
+
+### Testing strategy
+
+**Unit tests**
+
+- Validate JSON output and required fields.
+- Test recursive masking for nested dictionaries/lists, key case variations, and missing fields.
+- Assert that known secrets never occur in serialized output, including exception output.
+- Test the correlation filter with a set value and the default value.
+- Test middleware cleanup on success and exception.
+- Run concurrent async tasks with different IDs and assert there is no cross-contamination.
+
+Example filter test:
+
+~~~python
+def test_correlation_filter_adds_current_id():
+    token = correlation_id_var.set("request-123")
+    try:
+        record = logging.LogRecord(
+            "orders", logging.INFO, __file__, 1, "started", (), None
+        )
+        CorrelationIdFilter().filter(record)
+        assert record.correlation_id == "request-123"
+    finally:
+        correlation_id_var.reset(token)
+~~~
+
+**Integration tests**
+
+- Start the app with its real logging configuration and capture stdout.
+- Send a request through middleware and compare response header with emitted log field.
+- Exercise outbound HTTP and a queue consumer to prove propagation.
+- Validate the emitted line with the collector's expected parser/schema.
+- In staging, verify collector enrichment, parsing, destination routing, and behavior during destination outage.
+
+A unit test cannot prove Kubernetes, Fluent Bit, ELK, or Splunk configuration; that needs environment-level validation.
+
+### Logs, metrics, and traces
+
+Use metrics for rates and aggregates (request count, error rate, latency histograms, retry count, queue lag, ingestion volume); traces for distributed causality and span timing; logs for event details.
+
+For high-volume data pipelines, do not log every row. Emit batch summaries, sampled diagnostics, sanitized rejected-record samples, and accepted/rejected counters. Include run ID, source, target, batch/partition, and checkpoint where useful.
+
+### Evaluation signals
+
+- **Weak:** Says “use JSON logger, UUID, and ELK”; suggests rotating files inside every Kubernetes container; cannot explain context propagation.
+- **Competent:** Describes middleware, correlation header, structured output, basic masking, and stdout collection.
+- **Strong:** Explains contextvars, async/thread/process boundaries, message propagation, recursive redaction, safe exception handling, collector architecture, and tests.
+- **Exceptional:** Distinguishes correlation from trace/span IDs; addresses untrusted headers, schema evolution, backpressure, privacy, sampling, collector failure, and metrics.
+
+**Red flags:** mutable global request IDs; assuming a correlation ID automatically traces every downstream operation; masking only top-level fields; treating a successful logger call as proof of delivery to ELK/Splunk; logging full API responses or database connection strings.
