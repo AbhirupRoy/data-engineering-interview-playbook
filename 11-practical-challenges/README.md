@@ -2,6 +2,14 @@
 
 **Scope:** Hands-on exercises that test implementation, debugging, SQL reasoning, distributed processing, and engineering judgment.
 
+## Question collections
+
+- [Practical data engineering exercises](questions/01-practical-data-engineering.md) — customer/transaction transformation, deterministic deduplication, top-N by city, PySpark code review, skew, and safe publication.
+
+## Detailed answer collections
+
+- [Practical data engineering exercises — detailed answers](answers/01-practical-data-engineering-answers.md)
+
 ## Planned coverage
 
 - Python coding, API extraction, transformations, and robust clients.
@@ -12,6 +20,4 @@
 - Debugging, code review, refactoring, and failure analysis.
 - End-to-end data pipeline and system design exercises.
 
-## Content
-
-Question and answer collections will be linked here as they are created. Each exercise should specify inputs, outputs, constraints, assumptions, expected behavior, tests, and evaluation criteria. Keep detailed solutions in the corresponding answer files.
+Each exercise should specify inputs, outputs, constraints, assumptions, expected behavior, tests, and evaluation criteria. Keep detailed solutions in the corresponding answer files.
