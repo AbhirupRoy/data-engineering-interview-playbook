@@ -124,7 +124,8 @@ An iterable can produce an iterator. An iterator implements `__iter__()` and `__
 
 A generator function uses `yield` to produce values lazily. Calling it returns a generator object; execution advances as the consumer requests values.
 
-```def read_pages(client):
+```python
+def read_pages(client):
     token = None
     while True:
         page = client.fetch_page(token=token)
