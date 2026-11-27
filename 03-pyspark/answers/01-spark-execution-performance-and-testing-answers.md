@@ -58,6 +58,60 @@ Inspect:
 
 Do not broadcast blindly. A relation that expands significantly after decoding can exhaust executor memory. Also consider concurrent broadcasts and cluster-wide memory.
 
+
+### Worked skew example: salt only the hot keys
+
+First confirm the hot key from key-frequency analysis and task-level shuffle metrics. Prefer Spark AQE skew handling when it is effective for the physical join. Manual salting is a specialized fallback, not a default step.
+
+For a hot-key join, the large fact side can assign each row a deterministic salt, while the matching dimension rows for only the hot keys are expanded across the same salt range. Non-hot keys use salt zero on both sides.
+
+~~~python
+from pyspark.sql import functions as F
+
+salt_count = 16
+hot_keys = ["CUSTOMER-42"]  # illustrative; keep this bounded if used in a driver-side expression
+
+fact_salted = fact.withColumn(
+    "_salt",
+    F.when(
+        F.col("customer_id").isin(hot_keys),
+        F.pmod(F.xxhash64("transaction_id"), F.lit(salt_count)),
+    ).otherwise(F.lit(0)),
+)
+
+salt_values = F.array(*[F.lit(i) for i in range(salt_count)])
+dimension_salted = dimension.withColumn(
+    "_salt_values",
+    F.when(
+        F.col("customer_id").isin(hot_keys),
+        salt_values,
+    ).otherwise(F.array(F.lit(0))),
+).withColumn("_salt", F.explode("_salt_values")).drop("_salt_values")
+
+joined = fact_salted.join(
+    dimension_salted,
+    on=["customer_id", "_salt"],
+    how="inner",
+).drop("_salt")
+~~~
+
+This example assumes transaction_id is stable and sufficiently distributed for the hot key. If it is not unique, hashing a stable row identifier (or a deterministic composite key) is preferable. The hot-key list must be small enough for the expression; for many hot keys, derive and join a skew-key table instead. Replication multiplies the hot dimension rows by salt_count, so choose the count based on measured skew and available parallelism. Validate row counts and join multiplicity against an unsalted reference on a representative fixture. Never salt just one side: that loses matches. For outer joins, null keys, or non-unique dimension keys, explicitly test preservation and multiplicity semantics.
+
+### Executor heartbeat timeout: diagnose before increasing the timeout
+
+An executor heartbeat timeout means the driver did not receive expected heartbeat signals within the configured interval. It is a symptom, not a diagnosis. Increasing the timeout may hide the symptom while making failure detection slower.
+
+Investigate:
+- **Long garbage collection or memory pressure:** executor logs, GC time, heap usage, memory overhead, and container OOM events.
+- **Overloaded executor:** active tasks, CPU saturation, thread starvation, large shuffle blocks, and skewed partitions.
+- **Network instability:** driver/executor connectivity, DNS, packet loss, and shuffle/network errors.
+- **Long-running or blocked work:** determine whether a task is still progressing or the executor process is unresponsive.
+- **Cluster-manager or node loss:** container exit reason, node health, preemption, and resource allocation events.
+
+Correlate Spark UI timelines with executor logs and cluster-manager events. Fix the underlying skew, memory, Python worker, or network issue where evidence points. Change heartbeat/network timeout settings only when legitimate pause behavior justifies it, and understand the slower failure-detection trade-off.
+
+**Evaluation:** A strong candidate asks what the executor was doing immediately before the timeout and uses logs/metrics to identify the cause. "Increase spark.network.timeout" as the first response is a red flag.
+
 ### Evaluation
 
 A strong candidate does not jump straight to “increase executors.” They form a diagnosis from task-level evidence, estimate the relation size in memory, and explain correctness implications of skew workarounds.
@@ -80,6 +134,29 @@ Many tiny files increase object listing and open overhead, task scheduling overh
 For writes, use partition counts and target file sizes based on measured data volume, compression ratio, downstream workload, and available parallelism. Avoid a single output partition for large datasets.
 
 Partitioning by a high-cardinality field can create a very large directory/file fan-out. Physical partitioning should match common pruning predicates and table-format guidance, not every column that seems useful.
+
+
+### Worked output-layout example
+
+Suppose the input is a DataFrame of events and the common downstream predicate is event_date. Choose a write layout based on measured post-compression volume and typical query filters, not on a fixed partition-count recipe.
+
+~~~python
+# Rebalance before writing when the current distribution is unsuitable.
+# This causes a shuffle; inspect the resulting task distribution.
+prepared = events.repartition(240, "event_date")
+
+(
+    prepared.write
+    .mode("append")
+    .format("parquet")
+    .option("compression", "snappy")
+    .option("maxRecordsPerFile", 2_000_000)
+    .partitionBy("event_date")
+    .save(output_path)
+)
+~~~
+
+The numbers are illustrative, not target settings. maxRecordsPerFile limits rows, not bytes, so variable-width records can still produce differently sized files. partitionBy creates directory partitions; repartition controls the distribution of rows across tasks. Repartitioning by the same column does not guarantee exactly one file per date: multiple tasks can write files into the same directory. Too few shuffle partitions reduce parallelism; too many create small files and scheduling overhead. Check output file sizes, task counts, partition skew, and downstream scan metrics after a representative run.
 
 ### Table format context
 
@@ -124,6 +201,41 @@ def test_normalize_customers(spark):
 ```
 
 The expected row representation may need to use `Row` objects or normalized tuples depending on the transformation.
+
+
+### A stronger pytest comparison pattern
+
+For small fixtures, compare normalized rows as a multiset so duplicate rows are not accidentally discarded and DataFrame ordering is not assumed. Keep collect() bounded to the tiny test fixture.
+
+~~~python
+from collections import Counter
+
+from pyspark.sql.types import IntegerType, StringType, StructField, StructType
+
+
+def test_normalize_customers(spark):
+    input_schema = StructType([
+        StructField("customer_id", IntegerType(), nullable=False),
+        StructField("name", StringType(), nullable=True),
+    ])
+    expected_schema = StructType([
+        StructField("customer_id", IntegerType(), nullable=False),
+        StructField("name", StringType(), nullable=True),
+    ])
+    source = spark.createDataFrame(
+        [(1, "Ada"), (2, None), (2, None)],
+        schema=input_schema,
+    )
+
+    actual = normalize_customers(source)
+
+    assert actual.schema == expected_schema
+    actual_rows = Counter(tuple(row) for row in actual.collect())
+    expected_rows = Counter([(1, "ADA"), (2, None), (2, None)])
+    assert actual_rows == expected_rows
+~~~
+
+If the transformation intentionally changes nullability or metadata, assert the relevant schema contract explicitly rather than blindly comparing the entire schema object. Add tests for empty DataFrames, null join keys, duplicate source keys, timestamp ties, decimal precision/scale, and malformed casts. For nondeterministic logic, either make the contract deterministic or assert only the behavior the contract promises.
 
 ### Unit versus integration
 
@@ -262,6 +374,34 @@ Inject failures:
 
 For every case, assert the final logical sink contents, not just that the query restarted. Verify duplicate prevention, state restoration, and checkpoint compatibility.
 
+
+### Testing a replay-safe foreachBatch sink
+
+A practical integration test should use a real streaming source and a temporary checkpoint directory, then deliberately restart from that same checkpoint. foreachBatch receives a batch DataFrame and batch ID; the sink must make repeated processing of the same logical batch safe. Spark does not make arbitrary side effects inside the callback transactional.
+
+~~~python
+# Illustrative pattern: the sink implementation must enforce uniqueness
+# on (query_id, batch_id) or publish to a deterministic transactional table.
+def write_batch_idempotently(batch_df, batch_id):
+    if batch_already_committed(query_id, batch_id):
+        return
+
+    staged = stage_batch(batch_df, query_id=query_id, batch_id=batch_id)
+    validate_staged_batch(staged)
+    commit_batch_atomically(staged, query_id=query_id, batch_id=batch_id)
+
+query = (
+    input_stream.writeStream
+    .foreachBatch(write_batch_idempotently)
+    .option("checkpointLocation", checkpoint_path)
+    .start()
+)
+~~~
+
+The functions above represent sink-specific operations and are deliberately not presented as a drop-in implementation. A check-then-write sequence without atomic uniqueness or a transaction has a race: two attempts can both observe "not committed." Use a transactional table commit, unique constraint/conditional object publication, or another sink-native idempotency primitive. A foreachBatch callback can be invoked again after failure, so test duplicate invocation with the same batch ID and simulate failure after the sink commit but before Spark records batch completion.
+
+For a file-source integration test, write a bounded set of input files, start with a temporary checkpoint, wait for the available input to be processed using the trigger supported by the deployed Spark version, stop the query, restart with the same checkpoint, and assert final logical output. Keep the source files and checkpoint lifecycle controlled. A local test validates the protocol's behavior on that setup; it does not prove the production object store/catalog combination is transactional.
+
 ### Evaluation
 
 - **Weak:** “Checkpointing gives exactly once.”
@@ -270,19 +410,3 @@ For every case, assert the final logical sink contents, not just that the query 
 - **Exceptional:** Walks through ambiguous commit failures, batch identity, state/watermark semantics, and failure-injection tests.
 
 **Red flag:** claiming exactly-once output to ordinary append-only files solely because a checkpoint directory exists.
-
-
-### Executor heartbeat timeout: diagnose before increasing the timeout
-
-An executor heartbeat timeout means the driver did not receive expected heartbeat signals within the configured interval. It is a symptom, not a diagnosis. Increasing the timeout may hide the symptom while making failure detection slower.
-
-Investigate:
-- **Long garbage collection or memory pressure:** inspect executor logs, GC time, heap usage, memory overhead, and container kill/OOM events.
-- **Overloaded executor:** inspect active tasks, CPU saturation, thread starvation, large shuffle blocks, and skewed partitions.
-- **Network instability:** inspect driver/executor connectivity, packet loss, DNS, and shuffle/network errors.
-- **Long-running or blocked work:** distinguish a task that is still progressing from an executor process that is unresponsive.
-- **Cluster manager or node loss:** check container/pod exit reason, node health, preemption, and resource allocation events.
-
-Correlate Spark UI task/stage timelines with executor logs and cluster-manager events. Fix skew, memory sizing, Python worker pressure, or network problems where evidence points. Adjust heartbeat/network timeout settings only when the workload's legitimate pause behavior justifies it, and understand the slower detection trade-off.
-
-**Evaluation:** A strong candidate asks what the executor was doing immediately before the timeout and uses logs/metrics to identify the cause. “Increase spark.network.timeout” as the first response is a red flag.
