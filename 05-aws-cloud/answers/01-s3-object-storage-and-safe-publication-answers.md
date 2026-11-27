@@ -1,5 +1,7 @@
 # S3, Object Storage, and Safe Publication — Detailed Answers
 
+<a id="q-aws-s3-001"></a>
+
 ## Q-AWS-S3-001 — Why Object Storage Does Not Behave Like a POSIX Filesystem
 
 [Back to question](../questions/01-s3-object-storage-and-safe-publication.md#q-aws-s3-001)
@@ -49,6 +51,8 @@ For more complex concurrent table updates, use a table format/catalog with a sup
 ### Evaluation
 
 A strong candidate distinguishes single-object atomic visibility from multi-object atomicity, explains why rename is not a transaction, and designs reader-visible commit semantics.
+
+<a id="q-aws-s3-002"></a>
 
 ## Q-AWS-S3-002 — Design an Idempotent, Restartable File Ingestion
 
