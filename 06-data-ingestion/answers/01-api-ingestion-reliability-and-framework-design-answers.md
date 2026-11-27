@@ -1,5 +1,7 @@
 # API Ingestion and Framework Design — Detailed Answers
 
+<a id="q-ing-api-001"></a>
+
 ## Q-ING-API-001 — Build a Reliable Multi-API Extractor
 
 [Back to question](../questions/01-api-ingestion-reliability-and-framework-design.md#q-ing-api-001)
@@ -32,6 +34,8 @@ Never report success if required sources failed silently. Emit source-level row 
 
 A strong candidate defines boundaries, bounded concurrency, source isolation, and the publication contract. They should not put five API loops into one monolithic function.
 
+<a id="q-ing-api-002"></a>
+
 ## Q-ING-API-002 — Incremental API Extraction Without Losing or Duplicating Data
 
 [Back to question](../questions/01-api-ingestion-reliability-and-framework-design.md#q-ing-api-002)
@@ -57,6 +61,8 @@ Persist run metadata: lower/upper bounds, cursor, page status, schema version, s
 ### Evaluation
 
 Strong candidates know the watermark is a committed progress marker, not merely the largest timestamp observed in memory.
+
+<a id="q-ing-fw-001"></a>
 
 ## Q-ING-FW-001 — Design a Metadata-Driven Ingestion Framework
 
@@ -88,6 +94,8 @@ Use explicit adapter contracts and capability declarations rather than many `if 
 ### Evaluation
 
 Strong candidates can explain which decisions are declarative and which require code, how config is versioned, and how a bad metadata change is prevented from corrupting a large run.
+
+<a id="q-ing-db-001"></a>
 
 ## Q-ING-DB-001 — Full Load Versus Incremental Load and CDC
 
