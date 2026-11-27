@@ -54,6 +54,39 @@ Read a bounded interval up to a captured upper bound, deduplicate by stable sour
 
 Use the API's documented cursor/snapshot semantics. If the API does not guarantee stable ordering or snapshot pagination, concurrent changes can shift page boundaries. Prefer server-issued continuation tokens tied to a consistent result set. If unavailable, use overlapping extraction plus deduplication and periodic reconciliation, while documenting residual guarantees.
 
+### A safe run-state sequence
+
+The important ordering is: capture the extraction interval, read all pages, write the interval idempotently to durable staging, validate it, publish it, and only then advance the committed watermark. Do not advance the watermark when a page has merely been fetched into process memory.
+
+Illustrative orchestration pseudocode:
+
+~~~python
+def run_incremental(adapter, sink, state, overlap, now):
+    previous = state.read_committed_watermark()
+    lower = previous - overlap
+    upper = now  # freeze the upper bound for this run
+    run_id = state.start_run(lower=lower, upper=upper)
+
+    try:
+        records = adapter.fetch_all_pages(lower=lower, upper=upper)
+        normalized = normalize_and_validate(records)
+        deduplicated = deduplicate_by_source_key_and_version(normalized)
+
+        # Must be idempotent for this run/window and stable source keys.
+        sink.write_staging(run_id, deduplicated)
+        sink.validate_staging(run_id)
+        sink.publish(run_id)
+
+        # Advance only after durable publication has been confirmed.
+        state.commit_watermark(upper, run_id=run_id)
+        state.mark_success(run_id)
+    except Exception as exc:
+        state.mark_failed(run_id, error_class=type(exc).__name__)
+        raise
+~~~
+
+This is an orchestration sketch, not drop-in production code. The sink's publish operation and state update need a recoverable protocol. If they cannot participate in one transaction, persist a publication record/outbox or make the watermark commit safely repeatable after checking the published run. A crash between publication and watermark advancement should cause a safe replay, not data loss.
+
 ### Recovery and backfill
 
 Persist run metadata: lower/upper bounds, cursor, page status, schema version, source request IDs, and output manifest. Resume only when the API's cursor is durable and valid; otherwise restart the bounded interval with idempotent sink behavior. Backfills should use isolated run IDs and the same publication/reconciliation controls as regular runs.
