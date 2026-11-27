@@ -14,6 +14,27 @@ Partitioning is a physical layout choice with write, metadata, and operational c
 
 ### 2. Data types and file format
 
+An illustrative external-table definition is:
+
+~~~sql
+CREATE EXTERNAL TABLE analytics.events (
+  event_id       STRING,
+  customer_id    BIGINT,
+  event_ts       TIMESTAMP,
+  customer_segment STRING,
+  region         STRING,
+  event_type     STRING,
+  amount         DECIMAL(18,2)
+)
+PARTITIONED BY (event_date DATE)
+CLUSTERED BY (customer_id) INTO 64 BUCKETS
+STORED AS ORC
+LOCATION 's3a://example-warehouse/analytics/events'
+TBLPROPERTIES ('orc.compress'='ZLIB');
+~~~
+
+This illustrates the separation between data columns and a date partition column. The bucket count and bucket key are workload-dependent examples, not recommended defaults. Confirm that the deployed Hive version, table format, writer, and query engine preserve and exploit bucketing as expected. For object storage, also validate the configured filesystem connector and table lifecycle behavior before using external-table DDL.
+
 Use appropriate typed columns: date/timestamp for temporal values, decimal with justified precision/scale for financial values, integer types for counts/IDs where range permits, and strings for genuinely textual attributes. Avoid storing every field as STRING and relying on every query to cast it.
 
 ORC and Parquet are both columnar formats supporting compression and column-oriented reads. ORC has strong Hive ecosystem integration and indexes/statistics features; Parquet has broad interoperability across Spark and other engines. The best choice depends on reader/writer compatibility, workload, and operational standards. Benchmark representative scans, filters, and writes.
@@ -23,6 +44,21 @@ ORC and Parquet are both columnar formats supporting compression and column-orie
 Bucketing hashes rows into a fixed number of buckets based on selected columns. It may help certain joins or sampling patterns when compatible tables use aligned bucketing and the engine recognizes and exploits it. Do not assume every Hive/Spark version or query automatically avoids a shuffle because tables are bucketed. Verify the plan and runtime behavior.
 
 ### 4. Statistics and file sizing
+
+For a supported Hive deployment, statistics collection may look like:
+
+~~~sql
+ANALYZE TABLE analytics.events COMPUTE STATISTICS;
+ANALYZE TABLE analytics.events COMPUTE STATISTICS FOR COLUMNS;
+EXPLAIN FORMATTED
+SELECT region, SUM(amount)
+FROM analytics.events
+WHERE event_date >= DATE '2026-01-01'
+  AND event_date <  DATE '2026-02-01'
+GROUP BY region;
+~~~
+
+Check the exact ANALYZE and EXPLAIN syntax supported by the deployed Hive release. Partitioned tables may need partition-scoped statistics collection, especially after incremental loads. Statistics collection is useful only when the optimizer can consume current and relevant statistics.
 
 Table and column statistics help the optimizer estimate row counts, selectivity, and join costs. Stale or missing stats can lead to poor join strategies and resource allocation. Collect and refresh statistics after material data changes where appropriate, and inspect the plan to confirm they are used.
 
@@ -56,6 +92,20 @@ MapReduce is a batch execution framework that materializes intermediate outputs 
 Do not assume Tez is always faster for every query. Input format, plan shape, cluster resources, data skew, and configuration still matter.
 
 ### 2. Verify the effective engine
+
+In a Hive session, the setting is commonly inspected and changed with commands such as:
+
+~~~sql
+SET hive.execution.engine;
+SET hive.execution.engine=tez;
+EXPLAIN
+SELECT region, COUNT(*)
+FROM analytics.events
+WHERE event_date = DATE '2026-02-01'
+GROUP BY region;
+~~~
+
+The setting name and accepted values are deployment/version dependent. A session-level SET does not install Tez, create YARN capacity, or repair missing runtime dependencies. Confirm that the Tez application can launch and inspect the actual application type and logs.
 
 Inspect the session's effective Hive configuration and query plan rather than relying on a cluster default or a configuration file that may be overridden. Confirm the Tez runtime and queue are available, and inspect application logs to see what actually launched.
 
