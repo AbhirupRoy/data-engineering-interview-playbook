@@ -2,6 +2,14 @@
 
 **Scope:** SQL reasoning, relational database behavior, analytical querying, data modeling, and query performance.
 
+## Question collections
+
+- [Analytical SQL and window functions](questions/01-analytical-sql-and-window-functions.md) — top-N with category thresholds, deduplication, and NULL-safe anti-joins.
+
+## Detailed answer collections
+
+- [Analytical SQL and window functions — detailed answers](answers/01-analytical-sql-and-window-functions-answers.md)
+
 ## Planned coverage
 
 - Joins, aggregation, NULL semantics, subqueries, and CTEs.
@@ -11,6 +19,4 @@
 - Indexing, partitioning, execution plans, and query optimization.
 - Large-volume analytical SQL and database-specific behavior.
 
-## Content
-
-Question and answer collections will be linked here as they are created. SQL exercises should include schemas, representative rows, expected results, and a clear explanation of the query's logic and edge cases.
+SQL exercises should include schemas, representative rows, expected results, and a clear explanation of query logic and edge cases.
