@@ -5,10 +5,12 @@
 ## Question collections
 
 - [Spark execution, performance, and testing](questions/01-spark-execution-performance-and-testing.md) — job/stage/task execution, skewed joins, partition sizing, PySpark tests, window execution, Python UDF overhead, and streaming recovery semantics.
+- [Serialization and schema contracts](questions/02-pyspark-serialization-and-schema.md) — Py4J, Python workers, pickle/closure serialization, UDF boundaries, Scala trade-offs, and schema-on-read versus schema-on-write.
 
 ## Detailed answer collections
 
 - [Spark execution, performance, and testing — detailed answers](answers/01-spark-execution-performance-and-testing-answers.md)
+- [Serialization and schema contracts — detailed answers](answers/02-pyspark-serialization-and-schema-answers.md)
 
 ## Planned coverage
 
