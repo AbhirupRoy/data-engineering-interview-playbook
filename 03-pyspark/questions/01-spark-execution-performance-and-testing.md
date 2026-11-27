@@ -38,6 +38,7 @@ A PySpark join on a large fact dataset and a smaller dimension dataset runs much
 4. How can AQE split skewed partitions or change a join strategy?
 5. Why can increasing the number of partitions make a job slower?
 6. Which Spark UI metrics would you inspect?
+7. An executor is lost after a heartbeat timeout. How do you distinguish a slow task, long garbage collection, network instability, executor overload, and driver/cluster-manager issues?
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-perf-001)
 
