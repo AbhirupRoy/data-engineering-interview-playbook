@@ -245,3 +245,134 @@ Do not claim `NOT EXISTS` is universally faster. Optimizers may transform equiva
 ### Evaluation
 
 Strong candidates explain UNKNOWN, NULL behavior on both sides, and why correctness comes before stylistic preference.
+
+
+## Q-SQL-SCD-001 — Build SCD Type 2 History from Out-of-Order Events
+
+[Back to question](../questions/01-analytical-sql-and-window-functions.md#q-sql-scd-001)
+
+### 1. Define event semantics before writing SQL
+
+Assume for this example:
+- `event_ts` is the business-effective time, not arrival time.
+- `event_id` is unique and stable.
+- For conflicting events at the same customer and effective timestamp, the source contract defines a precedence rule. The example uses latest ingestion time, then event ID, solely as a deterministic illustrative policy.
+- Consecutive identical statuses are not separate Type 2 changes.
+- Intervals are half-open: `[valid_from, valid_to)`. A record is valid at its start and no longer valid at its end.
+
+If the business has a different conflict rule, implement that rule explicitly. A deterministic tie-breaker is necessary but does not by itself make the chosen winner business-correct.
+
+### 2. Example event history
+
+| customer_id | status | event_ts | ingested_at | event_id |
+|---:|---|---|---|---|
+| 10 | NEW | 2026-01-01 09:00 | 2026-01-01 09:02 | e1 |
+| 10 | NEW | 2026-01-03 09:00 | 2026-01-03 09:01 | e2 |
+| 10 | ACTIVE | 2026-01-02 09:00 | 2026-01-04 12:00 | e3 |
+| 10 | CLOSED | 2026-01-04 09:00 | 2026-01-04 09:01 | e4 |
+
+The event for ACTIVE arrived late, but its effective time is earlier than CLOSED. The correct effective sequence is NEW, ACTIVE, CLOSED. The repeated NEW event does not create a new version if status is the only tracked attribute.
+
+### 3. SQL pattern
+
+The following is ANSI-style SQL; timestamp syntax and null-safe comparison may need adjustment for the target database.
+
+~~~sql
+WITH one_event_per_effective_time AS (
+    SELECT
+        customer_id,
+        status,
+        event_ts,
+        ingested_at,
+        event_id,
+        ROW_NUMBER() OVER (
+            PARTITION BY customer_id, event_ts
+            ORDER BY ingested_at DESC, event_id DESC
+        ) AS same_time_rank
+    FROM customer_events
+),
+ordered_events AS (
+    SELECT
+        customer_id,
+        status,
+        event_ts,
+        event_id,
+        LAG(status) OVER (
+            PARTITION BY customer_id
+            ORDER BY event_ts, event_id
+        ) AS previous_status
+    FROM one_event_per_effective_time
+    WHERE same_time_rank = 1
+),
+actual_changes AS (
+    SELECT
+        customer_id,
+        status,
+        event_ts AS valid_from
+    FROM ordered_events
+    WHERE previous_status IS NULL
+       OR status <> previous_status
+),
+intervals AS (
+    SELECT
+        customer_id,
+        status,
+        valid_from,
+        LEAD(valid_from) OVER (
+            PARTITION BY customer_id
+            ORDER BY valid_from
+        ) AS valid_to
+    FROM actual_changes
+)
+SELECT
+    customer_id,
+    status,
+    valid_from,
+    valid_to,
+    CASE WHEN valid_to IS NULL THEN TRUE ELSE FALSE END AS is_current
+FROM intervals
+ORDER BY customer_id, valid_from;
+~~~
+
+The `status <> previous_status` expression needs null-safe treatment if status itself can be NULL. Use the database's `IS DISTINCT FROM` where supported, or an explicit null-aware comparison. If multiple tracked attributes define the dimension state, compare the complete tracked attribute set or a stable canonical hash of those attributes.
+
+### 4. Why LEAD alone is insufficient
+
+Applying LEAD directly to raw events creates an interval for every event, including duplicate deliveries and repeated states. It can also choose an arbitrary winner for same-time events. First establish one canonical event per business-effective instant, then order by effective time, then compress consecutive unchanged states, and only then use LEAD to derive interval ends.
+
+### 5. Late-arriving events and repair
+
+A late event can split an existing interval or change the state sequence for all later intervals for that customer. For example, a late ACTIVE event effective on January 2 must split the previous NEW interval and precede the CLOSED interval.
+
+A robust incremental process should:
+1. Identify affected customer keys and the earliest changed effective timestamp.
+2. Re-read/reconcile all relevant events for those keys from that point (often with a preceding boundary event to establish prior state).
+3. Recompute the ordered and compressed state history for affected keys.
+4. Replace or merge the affected target intervals transactionally where possible.
+5. Validate no overlaps, unexpected gaps, or multiple current rows.
+6. Commit the repaired history and record the processed event/batch identity.
+
+A simple append-only MERGE on current rows is not enough if a late event changes historical boundaries. The process must update neighboring intervals as well.
+
+### 6. Idempotency and validation
+
+Use stable event IDs to deduplicate deliveries and a durable processing boundary. Reprocessing the same event set should produce the same intervals. Test:
+- duplicate event delivery;
+- two different events at the same effective timestamp;
+- repeated consecutive states;
+- NULL state transitions;
+- out-of-order arrival;
+- late event that splits an existing interval;
+- delete and reactivation semantics;
+- exactly one current row per active customer;
+- no interval where `valid_to <= valid_from`;
+- no overlap between consecutive intervals.
+
+### 7. Evaluation signals
+
+- **Weak:** Uses LEAD on raw events and assumes arrival order equals business order.
+- **Competent:** Orders by effective timestamp and derives `valid_to` with LEAD.
+- **Strong:** Deduplicates same-time events, compresses unchanged states, and uses deterministic tie-breaking.
+- **Exceptional:** Explains late-arrival repair, affected-key recomputation, transactional publication, null semantics, and idempotent replay.
+
+**Red flags:** using ingestion timestamp as business-effective time without justification; silently discarding tombstones; or claiming LEAD alone solves late-arriving SCD2 history.
