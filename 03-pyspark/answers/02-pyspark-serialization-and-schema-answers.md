@@ -28,6 +28,67 @@ Pandas UDFs can process batches using Arrow-based columnar interchange and may r
 
 Scala code runs on the JVM and can avoid the Python worker boundary for many transformations. It does not eliminate shuffles, poor algorithms, skew, or inefficient I/O. Compare equivalent plans and measured runtime rather than assuming a language alone solves performance.
 
+
+### Worked example: replace a Python UDF with native expressions
+
+Suppose the requirement is to normalize an email-like identifier by trimming whitespace and lowercasing it. A Python UDF is unnecessary:
+
+~~~python
+from pyspark.sql import functions as F
+
+normalized_native = source.withColumn(
+    "normalized_email",
+    F.lower(F.trim(F.col("email"))),
+)
+~~~
+
+A Python UDF version may look familiar, but introduces Python worker execution and serialization:
+
+~~~python
+from pyspark.sql import functions as F
+from pyspark.sql.types import StringType
+
+def normalize_email(value):
+    return value.strip().lower() if value is not None else None
+
+normalize_email_udf = F.udf(normalize_email, StringType())
+
+normalized_udf = source.withColumn(
+    "normalized_email",
+    normalize_email_udf("email"),
+)
+~~~
+
+Before replacing one with the other, define semantics: both expressions above preserve NULL, trim surrounding whitespace, and lowercase the value. Locale-specific case rules, Unicode normalization, malformed values, and non-string input may require a more precise contract. Compare output schemas and row multisets on a fixture containing NULL, empty strings, mixed case, whitespace, and non-ASCII values. Inspect explain formatted output to confirm the Python evaluation node is absent from the native version.
+
+### Worked example: keep executor closures small
+
+Avoid capturing a large driver-side object in a transformation:
+
+~~~python
+# Risky: this may capture the entire config object and unrelated state.
+large_config = load_application_config()
+
+def enrich(row):
+    return apply_rule(row, large_config)
+
+result = source.rdd.map(enrich)
+~~~
+
+Instead, extract only the required immutable scalar configuration:
+
+~~~python
+normalization_version = str(load_application_config()["normalization_version"])
+
+def enrich(row):
+    return apply_rule(row, normalization_version)
+
+result = source.rdd.map(enrich)
+~~~
+
+For a genuinely shared read-only lookup too large to include in each task closure, consider a Spark broadcast variable, after checking its serialized and in-memory size. Do not broadcast unbounded reference data or mutable state. Database clients, sockets, and credentials should not be captured from the driver; create and close worker-side resources using a deliberate lifecycle and bounded connection strategy. For DataFrame workloads, prefer native expressions over switching to RDD transformations solely to make Python code run.
+
+
 ### 4. Schema-on-read versus schema-on-write
 
 Schema-on-read means interpretation/validation is applied when data is read. It is common in raw data lakes where source payloads are retained before full normalization. It offers flexibility but pushes schema drift, malformed values, and type ambiguity into readers.
