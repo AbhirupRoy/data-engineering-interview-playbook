@@ -2,6 +2,14 @@
 
 **Scope:** Snowflake architecture, ingestion, transformation, performance, governance, and operational cost management.
 
+## Question collections
+
+- [Snowflake architecture, ingestion, and CDC](questions/01-snowflake-architecture-ingestion-and-cdc.md) — micro-partition pruning, high-volume Snowflake-to-Oracle ingestion, Streams/Tasks/MERGE, semi-structured JSON, and query profiling.
+
+## Detailed answer collections
+
+- [Snowflake architecture, ingestion, and CDC — detailed answers](answers/01-snowflake-architecture-ingestion-and-cdc-answers.md)
+
 ## Planned coverage
 
 - Virtual warehouses, micro-partitions, pruning, clustering, and query profiles.
@@ -12,6 +20,4 @@
 - RBAC, secure data sharing, workload isolation, concurrency, and cost.
 - High-volume ingestion, resource sizing, troubleshooting, and reconciliation.
 
-## Content
-
-Question and answer collections will be linked here as they are created. Version-sensitive platform behavior should be checked against current Snowflake documentation.
+Version-sensitive platform behavior should be checked against current Snowflake documentation.
