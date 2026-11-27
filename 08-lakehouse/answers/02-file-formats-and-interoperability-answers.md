@@ -119,3 +119,37 @@ Aim for files large enough to avoid excessive listing and task overhead, but not
 - **Competent:** Recognizes gzip split limitations and proposes multiple files.
 - **Strong:** Designs immutable staging, validation, manifests, and a producer contract.
 - **Exceptional:** Quantifies the bottleneck and chooses a conversion architecture with measured throughput, restartability, and downstream file-layout requirements.
+
+
+<a id="q-lake-format-003"></a>
+
+## Q-LAKE-FORMAT-003 — Parse Large and Irregular XML Data Reliably
+
+[Back to question](../questions/02-file-formats-and-interoperability.md#q-lake-format-003)
+
+### 1. Preserve document structure
+
+XML is hierarchical. A record may contain nested elements, attributes, namespaces, and repeated children. Define the logical record boundary (the row tag in a Spark XML reader) and decide whether repeated children should remain arrays or be normalized into child tables. Flattening multiple independent arrays can create a Cartesian multiplication and duplicate parent measures.
+
+### 2. Schema and parsing policy
+
+Prefer an explicit schema for stable production ingestion. Schema inference can be useful for exploration but may infer inconsistent types from sparse or heterogeneous samples. Define behavior for absent elements, empty strings, attributes, namespaces, and malformed records. Missing, empty, and invalid values are not automatically equivalent.
+
+Spark XML support and option names depend on the Spark distribution and XML data source package/version. Verify the deployed reader implementation and its options. Do not assume XML support is included identically in every Spark distribution.
+
+### 3. Scale and failure handling
+
+Avoid loading an entire large XML document into driver memory. Use a reader that can split/process the chosen record structure, or preprocess the source into independently parseable records when the source format prevents safe parallelization. Validate whether the source document structure and parser support parallel splitting.
+
+Choose fail-fast for strict contracts where any malformed record invalidates the batch. Choose permissive parsing only with an explicit corrupt-record capture path and quarantine/reconciliation. Never silently discard malformed records.
+
+### 4. Validate the transformation
+
+Track source files, record counts, malformed-record counts, and output counts. Validate parent keys, child cardinalities, required fields, and business totals. When exploding arrays, reconcile parent-level measures before and after normalization to ensure joins do not multiply values.
+
+### 5. Evaluation signals
+
+- **Weak:** Uses a generic XML parser to load the whole file into memory.
+- **Competent:** Defines a schema and handles malformed records.
+- **Strong:** Preserves nested relationships, namespaces, and missing-value semantics.
+- **Exceptional:** Chooses a scalable record boundary, validates parser-specific behavior, and reconciles normalized parent/child outputs.
