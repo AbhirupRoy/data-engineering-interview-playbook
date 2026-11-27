@@ -5,7 +5,7 @@
 ## Question collections
 
 - [Delta Lake engineering](questions/01-delta-lake-engineering.md) — large-scale CDC MERGE, source deduplication, idempotency, concurrent writers, small-file maintenance, and retention safety.
-- [File formats and cross-engine interoperability](questions/02-file-formats-and-interoperability.md) — Parquet internals, Hive/Spark compatibility, logical types, partition discovery, compression, and large gzip CSV ingestion.
+- [File formats and cross-engine interoperability](questions/02-file-formats-and-interoperability.md) — Parquet internals, Hive/Spark compatibility, logical types, partition discovery, compression, large gzip CSV ingestion, and XML parsing.
 
 ## Detailed answer collections
 
