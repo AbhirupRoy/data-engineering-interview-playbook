@@ -66,12 +66,14 @@ Before replacing one with the other, define semantics: both expressions above pr
 Avoid capturing a large driver-side object in a transformation:
 
 ~~~python
-# Risky: this may capture the entire config object and unrelated state.
+# Risky: the returned function closes over the entire config object.
+def make_enricher(config):
+    def enrich(row):
+        return apply_rule(row, config)
+    return enrich
+
 large_config = load_application_config()
-
-def enrich(row):
-    return apply_rule(row, large_config)
-
+enrich = make_enricher(large_config)
 result = source.rdd.map(enrich)
 ~~~
 
