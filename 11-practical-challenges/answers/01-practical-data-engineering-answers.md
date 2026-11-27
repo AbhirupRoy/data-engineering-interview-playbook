@@ -37,10 +37,25 @@ WHERE rn = 1;
 
 The tie-break is only valid if the source contract makes it deterministic. If equal sequence values can carry conflicting payloads, detect and quarantine them.
 
-### 3. Aggregate and rank
+### 3. Complete SQL solution and expected result
+
+The following query is self-contained against the supplied tables. It first chooses the winning event version, then aggregates by customer, and finally ranks customers within each city.
 
 ~~~sql
-WITH customer_totals AS (
+WITH ranked_events AS (
+  SELECT t.*,
+         ROW_NUMBER() OVER (
+           PARTITION BY transaction_id
+           ORDER BY event_sequence DESC, transaction_ts DESC
+         ) AS event_rank
+  FROM transactions t
+),
+deduplicated_transactions AS (
+  SELECT transaction_id, customer_id, transaction_amount
+  FROM ranked_events
+  WHERE event_rank = 1
+),
+customer_totals AS (
   SELECT c.city,
          c.customer_id,
          SUM(t.transaction_amount) AS total_amount
@@ -49,27 +64,76 @@ WITH customer_totals AS (
     ON t.customer_id = c.customer_id
   GROUP BY c.city, c.customer_id
 ),
-ranked AS (
+ranked_customers AS (
   SELECT *,
          ROW_NUMBER() OVER (
            PARTITION BY city
            ORDER BY total_amount DESC, customer_id
-         ) AS rn
+         ) AS city_rank
   FROM customer_totals
 )
 SELECT city, customer_id, total_amount
-FROM ranked
-WHERE rn <= 2
-ORDER BY city, rn;
+FROM ranked_customers
+WHERE city_rank <= 2
+ORDER BY city, city_rank;
+~~~
+
+Expected output:
+
+| city | customer_id | total_amount |
+|---|---:|---:|
+| Kolkata | 1 | 120.00 |
+| Kolkata | 2 | 120.00 |
+| Pune | 3 | 80.00 |
+
+The customer_id secondary sort makes the two equal Kolkata totals deterministic. ROW_NUMBER returns no more than two customers per city.
+
+### 4. Aggregate and rank
+
+~~~sql
+WITH ranked_events AS (
+  SELECT t.*,
+         ROW_NUMBER() OVER (
+           PARTITION BY transaction_id
+           ORDER BY event_sequence DESC, transaction_ts DESC
+         ) AS event_rank
+  FROM transactions t
+),
+deduplicated_transactions AS (
+  SELECT transaction_id, customer_id, transaction_amount
+  FROM ranked_events
+  WHERE event_rank = 1
+),
+customer_totals AS (
+  SELECT c.city,
+         c.customer_id,
+         SUM(t.transaction_amount) AS total_amount
+  FROM customers c
+  JOIN deduplicated_transactions t
+    ON t.customer_id = c.customer_id
+  GROUP BY c.city, c.customer_id
+),
+ranked_customers AS (
+  SELECT *,
+         ROW_NUMBER() OVER (
+           PARTITION BY city
+           ORDER BY total_amount DESC, customer_id
+         ) AS city_rank
+  FROM customer_totals
+)
+SELECT city, customer_id, total_amount
+FROM ranked_customers
+WHERE city_rank <= 2
+ORDER BY city, city_rank;
 ~~~
 
 ROW_NUMBER returns at most two rows per city. If the business asks to include all ties at the second position, use RANK or DENSE_RANK according to whether gaps in rank are desired. Explain tie semantics to the interviewer.
 
-### 4. PySpark implementation outline
+### 5. PySpark implementation outline
 
 Use DataFrame built-ins for filtering, windowing, joins, and aggregation. Avoid Python UDFs when native expressions express the same logic. Define explicit schemas and parse/cast with observable invalid-record handling. Do not collect the full dataset to the driver.
 
-### 5. Tests
+### 6. Tests
 
 Create small fixtures with:
 - Duplicate transaction ID with different source sequences.
@@ -80,11 +144,11 @@ Create small fixtures with:
 
 Assert exact rows and types. Add property-style tests for invariants such as one selected event per transaction ID and no customer appearing more than twice per city under ROW_NUMBER.
 
-### 6. Scale and skew
+### 7. Scale and skew
 
 At large scale, inspect partition distribution and shuffle metrics. A hot key can dominate aggregation or joins. Salting an aggregation requires partial aggregation by (key, salt) followed by a second aggregation by key. For joins, salt assignment must be consistent on the large side and the smaller side must be replicated or expanded across matching salts; random salting on only one side breaks join correctness.
 
-### 7. Evaluation
+### 8. Evaluation
 
 - **Weak:** Produces code without defining duplicate or tie behavior.
 - **Competent:** Correctly deduplicates, aggregates, ranks, and tests basic cases.
