@@ -4,7 +4,7 @@
 
 ## Question collections
 
-- [Analytical SQL and window functions](questions/01-analytical-sql-and-window-functions.md) — top-N with category thresholds, deduplication, and NULL-safe anti-joins.
+- [Analytical SQL and window functions](questions/01-analytical-sql-and-window-functions.md) — top-N with category thresholds, deterministic deduplication, NULL-safe anti-joins, and late-arriving SCD Type 2 history.
 
 ## Detailed answer collections
 
