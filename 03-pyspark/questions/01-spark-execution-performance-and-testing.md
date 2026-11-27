@@ -101,3 +101,48 @@ A pipeline uses `row_number()` over a window partitioned by customer ID and orde
 5. How would you inspect the physical plan?
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-sql-001)
+
+
+## Q-SPARK-PERF-003 — Diagnose Python UDF Overhead and Choose the Right Expression API
+
+**Difficulty:** Senior  
+**Category:** PySpark execution and Python/JVM boundary  
+**Question type:** Performance troubleshooting
+
+**Primary question**
+
+A PySpark pipeline applies several Python UDFs to a large DataFrame and becomes much slower than an equivalent SQL/DataFrame expression. Explain the execution overhead, how you would prove where the time is spent, and how you would redesign the transformation.
+
+**Follow-ups**
+
+1. What work crosses the JVM/Python worker boundary for a regular Python UDF?
+2. Why is it inaccurate to describe every UDF call as one Py4J round trip per row?
+3. What do pandas UDFs and Arrow change, and what overhead remains?
+4. Why should built-in Spark SQL functions be preferred when they express the same logic?
+5. How would you inspect the physical plan and Spark UI?
+6. When can a Python UDF still be justified?
+7. What configuration controls Arrow-based conversion for toPandas/createDataFrame, and why is that not a general switch that turns pandas UDFs on?
+
+**Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-perf-003)
+
+## Q-SPARK-STREAM-001 — Explain Exactly-Once Processing in Structured Streaming
+
+**Difficulty:** Senior  
+**Category:** Streaming correctness and recovery  
+**Question type:** Architecture + failure analysis
+
+**Primary question**
+
+A Structured Streaming job reads events from a replayable source, aggregates them, and writes to object storage. The team claims the pipeline is exactly-once because it has a checkpoint directory. Evaluate that claim. Explain the roles of source replayability, offsets, checkpointing, sink commit behavior, idempotency, and recovery after a failure.
+
+**Follow-ups**
+
+1. What does a Spark checkpoint record, and what does it not make transactional by itself?
+2. Why can replaying a micro-batch duplicate output in a non-transactional sink?
+3. What changes when the sink supports transactions or idempotent batch commits?
+4. How do output modes and watermarking affect state and late events?
+5. What happens if data is written but the batch completion metadata is not committed?
+6. How would you design a custom sink for replay-safe writes?
+7. How do you test driver failure at different points in a micro-batch?
+
+**Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-stream-001)
