@@ -14,7 +14,52 @@ The threshold is:
 
 The question says “less than 10%” is excluded, so exactly 10% remains eligible.
 
-### 2. Example query
+### 2. Example data
+
+Schema:
+
+```sql
+CREATE TABLE products (
+    product_id   INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category_id  INT
+);
+
+CREATE TABLE sales (
+    sale_id    INT PRIMARY KEY,
+    product_id INT,
+    quantity   INT,
+    unit_price DECIMAL(10, 2)
+);
+```
+
+Sample rows:
+
+```sql
+INSERT INTO products VALUES
+    (1, 'A', 10), (2, 'B', 10), (3, 'C', 10),
+    (4, 'D', 10), (5, 'E', 20), (6, 'F', 20);
+
+INSERT INTO sales VALUES
+    (101, 1, 10, 10.00),  -- A = 100
+    (102, 2,  5, 10.00),  -- B = 50
+    (103, 3,  2, 10.00),  -- C = 20
+    (104, 4,  1, 10.00),  -- D = 10
+    (105, 5,  8, 10.00),  -- E = 80
+    (106, 6,  2, 10.00);  -- F = 20
+```
+
+Category 10 revenue is 180. Its 10% threshold is 18, so A, B, and C qualify while D is excluded. Category 20 revenue is 100; E and F qualify. The expected output is:
+
+| category_id | product_id | product_name | revenue | category_revenue | product_rank |
+|---:|---:|---|---:|---:|---:|
+| 10 | 1 | A | 100.00 | 180.00 | 1 |
+| 10 | 2 | B | 50.00 | 180.00 | 2 |
+| 10 | 3 | C | 20.00 | 180.00 | 3 |
+| 20 | 5 | E | 80.00 | 100.00 | 1 |
+| 20 | 6 | F | 20.00 | 100.00 | 2 |
+
+### 3. Example query
 
 ```sql
 WITH product_revenue AS (
@@ -70,13 +115,13 @@ ORDER BY category_id, product_rank;
 
 This version uses `ROW_NUMBER` to return at most three rows per category. The secondary `product_id` ordering makes the result deterministic when revenues tie.
 
-### 3. Why aggregate before ranking?
+### 4. Why aggregate before ranking?
 
 The ranking must operate on one row per product. Ranking raw sales rows would rank individual transactions, not products. The category denominator must be computed from the same product-level revenue population used by the threshold.
 
 A common bug is joining a product to multiple dimension or tag rows before aggregating sales. That can multiply each sale and inflate revenue. Aggregate at the correct grain or ensure dimension joins are one-to-one.
 
-### 4. Tie semantics
+### 5. Tie semantics
 
 - `ROW_NUMBER`: at most three products; ties are broken by the explicit secondary key.
 - `RANK`: ties share rank and can cause more than three rows to be returned.
@@ -84,11 +129,11 @@ A common bug is joining a product to multiple dimension or tag rows before aggre
 
 The interviewer should ask which business rule is intended. “Top three products” is ambiguous when ties exist.
 
-### 5. Zero-sales products
+### 6. Zero-sales products
 
 The inner join excludes products with no sales. If the requirement is to include them, use a `LEFT JOIN` and `COALESCE(SUM(...), 0)`. Be aware that a category with zero total revenue makes a percentage threshold undefined; specify whether such categories should return no rows or follow a separate rule.
 
-### 6. Validation
+### 7. Validation
 
 - Compare total product revenue to total eligible sales revenue before the threshold.
 - Check category totals against an independent aggregation of the sales fact.
