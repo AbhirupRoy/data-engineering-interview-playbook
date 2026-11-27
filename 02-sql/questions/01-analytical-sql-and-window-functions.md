@@ -60,3 +60,29 @@ Explain why `NOT IN` can behave unexpectedly when the subquery returns NULL. Rew
 4. What should you inspect in the execution plan before claiming one form is faster?
 
 **Answer:** [Read the detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-trans-001)
+
+
+## Q-SQL-SCD-001 — Build SCD Type 2 History from Out-of-Order Events
+
+**Difficulty:** Senior  
+**Category:** Dimensional modeling, event ordering, and window functions  
+**Question type:** SQL design + correctness analysis
+
+**Primary question**
+
+An incoming customer event table contains `customer_id`, `status`, `event_ts`, `ingested_at`, and `event_id`. Events can arrive late and out of order. Build a Type 2 history table with `valid_from`, `valid_to`, and `is_current`.
+
+Explain how you would deduplicate events, resolve events with the same timestamp, remove consecutive events that do not change the state, and construct non-overlapping validity intervals. State how late-arriving events affect already published history.
+
+**Progressive follow-ups**
+
+1. Why is applying LEAD directly to raw events often incorrect?
+2. How do you define a deterministic ordering when two events share an event timestamp?
+3. Should repeated identical statuses create new dimension versions?
+4. What does an open-ended `valid_to` represent?
+5. How would you repair history when an older event arrives after later intervals have already been published?
+6. How would you make a batch rerun idempotent?
+7. What changes if events include deletes or explicit reactivation?
+8. How would you test gaps, overlaps, same-time conflicts, and late arrivals?
+
+**Answer:** [Read the detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-scd-001)
