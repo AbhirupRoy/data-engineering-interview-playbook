@@ -1,5 +1,7 @@
 # Analytical SQL and Window Functions — Interview Questions
 
+<a id="q-sql-win-001"></a>
+
 ## Q-SQL-WIN-001 — Top Products by Revenue with a Category Threshold
 
 **Difficulty:** Advanced  
@@ -23,6 +25,8 @@ Explain the query, provide sample data and expected output, and handle ties deli
 
 **Answer:** [Read the detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-win-001)
 
+<a id="q-sql-win-002"></a>
+
 ## Q-SQL-WIN-002 — Deduplicate Records Using Business Rules
 
 **Difficulty:** Advanced  
@@ -41,6 +45,8 @@ A customer change table contains multiple records per `customer_id`, including a
 4. How would you make the process repeatable across incremental batches?
 
 **Answer:** [Read the detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-win-002)
+
+<a id="q-sql-trans-001"></a>
 
 ## Q-SQL-TRANS-001 — NULL Semantics and Anti-Joins
 
@@ -61,6 +67,8 @@ Explain why `NOT IN` can behave unexpectedly when the subquery returns NULL. Rew
 
 **Answer:** [Read the detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-trans-001)
 
+
+<a id="q-sql-scd-001"></a>
 
 ## Q-SQL-SCD-001 — Build SCD Type 2 History from Out-of-Order Events
 
