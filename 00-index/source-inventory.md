@@ -8,7 +8,8 @@ Track which interview material has been recovered from Project chat sessions, co
 
 | Prior chat session | Recoverable material | Repository destination |
 |---|---|---|
-| Current session — production Python logging and correlation IDs | JSON logging, correlation ID validation/propagation, contextvars, redaction, Kubernetes collection, ELK/Splunk troubleshooting, and testing | Python observability (Q-PY-OBS-001) |\n| Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
+| Current session — production Python logging and correlation IDs | JSON logging, correlation ID validation/propagation, contextvars, redaction, Kubernetes collection, ELK/Splunk troubleshooting, and testing | Python observability (Q-PY-OBS-001) |
+| Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
 | Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Evaluation approach and Snowflake question development |
 | Snowflake Interview Questions | Stored procedures, query execution plans/profiles, CDC, and semi-structured data | Snowflake |
