@@ -1,5 +1,7 @@
 # Snowflake Architecture, Ingestion, and CDC — Interview Questions
 
+<a id="q-sf-arch-001"></a>
+
 ## Q-SF-ARCH-001 — Explain Snowflake Query Execution and Micro-Partition Pruning
 
 **Difficulty:** Advanced  
@@ -19,6 +21,8 @@ Explain how Snowflake stores table data in micro-partitions and how metadata ena
 5. Why is an index-based mental model misleading in Snowflake?
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-arch-001)
+
+<a id="q-sf-ing-001"></a>
 
 ## Q-SF-ING-001 — Ingest Billions of Rows from Snowflake to Oracle
 
@@ -41,6 +45,8 @@ A metadata-driven PySpark ingestion framework must move more than five billion r
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-ing-001)
 
+<a id="q-sf-cdc-001"></a>
+
 ## Q-SF-CDC-001 — Design CDC with Streams, Tasks, and MERGE
 
 **Difficulty:** Senior  
@@ -62,6 +68,8 @@ Design an incremental pipeline in Snowflake that captures inserts, updates, and 
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-cdc-001)
 
+<a id="q-sf-sem-001"></a>
+
 ## Q-SF-SEM-001 — Query Semi-Structured JSON Data
 
 **Difficulty:** Advanced  
@@ -81,6 +89,8 @@ A VARIANT column contains nested JSON with optional fields and arrays. Show how 
 5. How would you detect schema drift?
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-sem-001)
+
+<a id="q-sf-ops-001"></a>
 
 ## Q-SF-OPS-001 — Investigate a Slow or Expensive Snowflake Query
 
