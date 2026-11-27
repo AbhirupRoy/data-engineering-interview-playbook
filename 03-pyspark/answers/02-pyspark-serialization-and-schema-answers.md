@@ -2,7 +2,7 @@
 
 <a id="q-spark-int-001"></a>
 
-## Q-SPARK-INT-001 — Explain PySpark Serialization, Py4J, and Python/ JVM Boundaries
+## Q-SPARK-INT-001 — Explain PySpark Serialization, Py4J, and Python/JVM Boundaries
 
 [Back to question](../questions/02-pyspark-serialization-and-schema.md#q-spark-int-001)
 
