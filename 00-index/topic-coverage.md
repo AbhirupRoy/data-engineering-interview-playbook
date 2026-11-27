@@ -1,17 +1,17 @@
 # Topic Coverage Map
 
-This map defines the intended scope of the playbook. It is a planning guide, not a claim that every subject already has questions or answers. Mark progress only when substantive, reviewed content exists.
+This map defines intended scope and current content status. Status refers to the presence and review of substantive question-answer pairs, not merely a topic README.
 
 ## Technical domains
 
 | Domain | Intended coverage | Status |
 |---|---|---|
-| [Advanced Python](../01-python/README.md) | Language internals, data structures, concurrency, APIs, reliability, testing | Planned |
-| [SQL and databases](../02-sql/README.md) | Query reasoning, windows, transactions, modeling, optimization | Planned |
-| [PySpark and Apache Spark](../03-pyspark/README.md) | Execution model, optimization, memory, skew, streaming | Planned |
-| [Snowflake](../04-snowflake/README.md) | Architecture, ingestion, CDC, performance, governance, cost | Planned |
-| [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, Glue, EMR, messaging, operations, cost | Planned |
-| [Data ingestion](../06-data-ingestion/README.md) | APIs, databases, files, metadata-driven frameworks, recovery | Planned |
+| [Advanced Python](../01-python/README.md) | Language internals, data structures, concurrency, APIs, reliability, testing | In progress |
+| [SQL and databases](../02-sql/README.md) | Query reasoning, windows, transactions, modeling, optimization | In progress |
+| [PySpark and Apache Spark](../03-pyspark/README.md) | Execution model, optimization, memory, skew, streaming | In progress |
+| [Snowflake](../04-snowflake/README.md) | Architecture, ingestion, CDC, performance, governance, cost | In progress |
+| [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, Glue, EMR, messaging, operations, cost | In progress |
+| [Data ingestion](../06-data-ingestion/README.md) | APIs, databases, files, metadata-driven frameworks, recovery | In progress |
 | [Streaming](../07-streaming/README.md) | Kafka, delivery semantics, event time, state, fault tolerance | Planned |
 | [Lakehouse](../08-lakehouse/README.md) | Formats, Iceberg/Delta/Hudi, catalogs, metadata, evolution | Planned |
 | [System design](../09-system-design/README.md) | Scalable data platforms, reliability, governance, architecture | Planned |
@@ -19,14 +19,18 @@ This map defines the intended scope of the playbook. It is a planning guide, not
 | [Practical challenges](../11-practical-challenges/README.md) | Coding, debugging, SQL, PySpark, ingestion, design exercises | Planned |
 | [Evaluation framework](../12-evaluation-framework/README.md) | Rubrics, interview loops, evidence-based assessment | Planned |
 
+## Current inventory
+
+The first consolidated tranche contains 25 primary questions across six domains. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) for direct navigation.
+
 ## Progress rules
 
-- **Planned:** topic scope is defined; substantive content has not yet been reviewed.
-- **In progress:** at least one useful question-and-answer pair is being developed.
-- **Established:** the topic has a navigable question collection, linked detailed answers, and reviewed examples.
+- **Planned:** scope is defined; substantive content has not yet been added.
+- **In progress:** useful question-and-answer pairs exist, but the domain is not yet comprehensively consolidated or fully reviewed.
+- **Established:** the topic has a navigable question collection, linked detailed answers, reviewed examples, and adequate coverage for its intended scope.
 - **Needs review:** content exists but needs technical, version, or link validation.
 
-Update this map when meaningful content is added or its review status changes. Do not mark a topic established based on a README or empty directory alone.
+Do not mark a topic established based on a README or empty directory alone.
 
 ## Cross-topic themes
 
