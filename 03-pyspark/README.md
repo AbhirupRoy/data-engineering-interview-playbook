@@ -2,6 +2,14 @@
 
 **Scope:** Distributed data processing with Spark, from the execution model to production-scale performance and reliability.
 
+## Question collections
+
+- [Spark execution, performance, and testing](questions/01-spark-execution-performance-and-testing.md) — job/stage/task execution, skewed joins, partition sizing, PySpark tests, and window execution.
+
+## Detailed answer collections
+
+- [Spark execution, performance, and testing — detailed answers](answers/01-spark-execution-performance-and-testing-answers.md)
+
 ## Planned coverage
 
 - Driver, executors, cluster managers, DAGs, stages, tasks, and lazy evaluation.
@@ -12,6 +20,4 @@
 - Structured Streaming, checkpoints, recovery, and delivery semantics.
 - EMR and EMR Serverless operational and resource considerations.
 
-## Content
-
-Question and answer collections will be linked here as they are created. Distinguish logical correctness from distributed execution efficiency in every practical exercise.
+Distinguish logical correctness from distributed execution efficiency in every practical exercise.
