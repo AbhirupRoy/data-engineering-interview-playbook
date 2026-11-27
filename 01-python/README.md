@@ -5,10 +5,12 @@
 ## Question collections
 
 - [Advanced Python and testing](questions/01-advanced-python-and-testing.md) — mutable defaults, references/copying, iterators/generators, dependency conflicts and lockfiles, concurrency/GIL, API ingestion tests, database tests, boto3 mocking, ingestion-client design, and production logging.
+- [Duck typing and interface design](questions/02-python-duck-typing.md) — structural contracts, Protocol, runtime risks, and adapter contract tests.
 
 ## Detailed answer collections
 
 - [Advanced Python and testing — detailed answers](answers/01-advanced-python-and-testing-answers.md)
+- [Duck typing and interface design — detailed answers](answers/02-python-duck-typing-answers.md)
 
 ## Planned coverage
 
