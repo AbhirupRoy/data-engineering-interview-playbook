@@ -2,6 +2,14 @@
 
 **Scope:** Reliable ingestion from APIs, databases, object stores, SaaS platforms, and enterprise sources into analytical data platforms.
 
+## Question collections
+
+- [API ingestion and framework design](questions/01-api-ingestion-reliability-and-framework-design.md) — multi-API extraction, incremental watermarks, metadata-driven frameworks, and full/incremental/CDC trade-offs.
+
+## Detailed answer collections
+
+- [API ingestion and framework design — detailed answers](answers/01-api-ingestion-reliability-and-framework-design-answers.md)
+
 ## Planned coverage
 
 - REST APIs, pagination, authentication, rate limits, and incremental extraction.
@@ -12,6 +20,4 @@
 - Database and file ingestion, reconciliation, observability, and operational controls.
 - Testing external integrations and isolating source-system dependencies.
 
-## Content
-
-Question and answer collections will be linked here as they are created. Practical questions should expose source-system constraints and require candidates to reason about correctness, restartability, and operational ownership.
+Practical questions should expose source-system constraints and require candidates to reason about correctness, restartability, and operational ownership.
