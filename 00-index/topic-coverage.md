@@ -21,7 +21,7 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The first consolidated tranche contains **26 primary questions** across six domains. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) for direct navigation and the [source inventory](source-inventory.md) for provenance and known gaps.
+The first consolidated tranche contains **27 primary questions** across six domains. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) for direct navigation and the [source inventory](source-inventory.md) for provenance and known gaps.
 
 ## Progress rules
 
