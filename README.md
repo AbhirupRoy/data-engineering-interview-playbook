@@ -1,29 +1,23 @@
 # Data Engineering Interview Playbook
 
-A continuously evolving, practical interview and evaluation playbook for experienced data engineers and adjacent engineering roles.
+A practical interview and learning reference for experienced data engineers and adjacent engineering roles.
 
-The playbook is designed for two complementary uses:
+## Purpose
 
-1. **Interviewer reference** — structured questions, progressive follow-ups, evaluation signals, and practical exercises.
-2. **Learning reference** — detailed explanations, worked examples, implementation patterns, failure modes, and trade-offs.
+The playbook helps interviewers assess engineering judgment and gives practitioners a structured way to deepen their technical understanding.
 
-## Start here
+**Guiding principle:** assess whether candidates understand what they build—not merely whether they can repeat definitions or accept generated answers without validation.
 
-- [Playbook index](00-index/README.md) — navigate topics, question collections, and answer collections.
-- [Organization and contribution rules](00-index/organization-and-linking-rules.md) — the canonical rules for adding, splitting, and linking content.
-- [Topic coverage map](00-index/topic-coverage.md) — planned technical coverage and incremental progress.
+## How the playbook is organized
 
-## How the content is organized
+Each technical topic has its own directory with:
 
-Each topic has its own directory. Within a topic:
+- `questions/` — candidate-facing prompts, context, constraints, and progressive follow-ups.
+- `answers/` — detailed explanations, worked examples, implementation considerations, and evaluation signals.
 
-- `questions/` contains categorized interview questions. Keep a primary question and its related follow-ups together.
-- `answers/` contains the detailed answer material. Questions link directly to their answer section or file, and answers link back to the originating question.
-- Split answer files by meaningful subtopic when navigation or maintenance becomes difficult. Do not split merely to satisfy an arbitrary word count.
+Question entries link to their detailed answers, and answer sections link back to the originating questions. Stable question IDs support navigation as content evolves.
 
-Question files are the interviewer's navigation surface. Answer files are the detailed technical reference. A question should not need to repeat its full answer, and an answer should never be an orphan without a question backlink.
-
-## Initial topic map
+## Topics
 
 | Topic | Directory |
 |---|---|
@@ -40,28 +34,18 @@ Question files are the interviewer's navigation surface. Answer files are the de
 | Practical coding and design challenges | [11-practical-challenges](11-practical-challenges/README.md) |
 | Interview evaluation framework | [12-evaluation-framework](12-evaluation-framework/README.md) |
 
-These are topic entry points, not a requirement to populate every topic immediately. Add substantive questions and answers incrementally.
+## Start here
 
-## Current question bank
+- [Master index](00-index/README.md) — question and answer navigation.
+- [Contribution guide](CONTRIBUTING.md) — scope, quality expectations, and contribution workflow.
+- [Organization and linking rules](00-index/organization-and-linking-rules.md) — canonical question, answer, ID, and linking conventions.
+- [Topic coverage map](00-index/topic-coverage.md) — intended coverage and progress.
+- [Source inventory](00-index/source-inventory.md) — source provenance and consolidation notes.
 
-The first consolidated tranche contains **26 primary questions** with separate detailed answers across Python/testing, SQL, PySpark, Snowflake, S3/object storage, and data ingestion.
+## Current status
 
-Start with the [master index](00-index/README.md) or review the [source inventory and migration notes](00-index/source-inventory.md). The inventory distinguishes recovered historical prompts from reconstructed and extended scenarios. The bank is intentionally marked as in progress; it is not claimed to be a complete archive of every prior conversation.
+The initial consolidated tranche contains **26 primary questions** across Python/testing, SQL, PySpark, Snowflake, S3/object storage, and data ingestion. The playbook is actively evolving; the inventory does not claim to be a complete archive of every prior discussion.
 
-## Interview philosophy
+## Content philosophy
 
-Prioritize practical engineering judgment over memorized definitions. Strong questions probe whether a candidate can explain mechanisms, implement a sound solution, reason about scale and failure, test their work, understand trade-offs, and demonstrate ownership of decisions.
-
-Assess the demonstrated capability rather than relying on years of experience or exact memorized wording. GenAI-assisted work should be evaluated on the candidate's ability to validate assumptions, test outputs, recognize limitations, and take responsibility for the result.
-
-## Content quality
-
-- Use clear English and technically precise explanations.
-- Progress from the problem and underlying concepts to internals, implementation, examples, edge cases, failure handling, performance, and trade-offs.
-- Include runnable or clearly scoped examples where practical.
-- For SQL, provide schemas, sample data, expected output, and reasoning.
-- For Python and PySpark, explain correctness, tests, edge cases, and operational implications.
-- Distinguish documented behavior from assumptions and recommendations; call out version-specific behavior.
-- Avoid shallow trivia, unexplained code, duplicate questions, and unsupported claims.
-
-See the [organization and linking rules](00-index/organization-and-linking-rules.md) before adding or moving content.
+Strong interview material probes mechanisms, implementation, testing, failure handling, scale, performance, trade-offs, and ownership. Explanations should be technically precise, practical, and supported by examples. See the canonical [organization and linking rules](00-index/organization-and-linking-rules.md) for the detailed content standard.
