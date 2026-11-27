@@ -48,6 +48,20 @@ Inspect:
 - Broadcast size and executor memory pressure.
 - Skewed key frequencies and partition distribution.
 
+### Inspect AQE and shuffle settings before changing them
+
+~~~python
+for key in [
+    "spark.sql.adaptive.enabled",
+    "spark.sql.adaptive.skewJoin.enabled",
+    "spark.sql.shuffle.partitions",
+    "spark.sql.autoBroadcastJoinThreshold",
+]:
+    print(key, spark.conf.get(key, "<not set>"))
+~~~
+
+These values are version-, distribution-, and session-dependent. Inspect the effective configuration rather than relying on remembered defaults. AQE can adapt parts of the physical plan using runtime statistics, but it cannot make every skew pattern cheap; for example, a single extremely large logical group may still dominate an aggregation or window. If changing settings, change one relevant variable at a time and compare the executed plan and stage metrics.
+
 ### Join strategies
 
 - **Broadcast hash join:** sends the smaller relation to executors so the large side can be joined without shuffling both sides. “Small” means safe to broadcast in memory, not merely a small compressed file.
@@ -143,7 +157,7 @@ Suppose the input is a DataFrame of events and the common downstream predicate i
 ~~~python
 # Rebalance before writing when the current distribution is unsuitable.
 # This causes a shuffle; inspect the resulting task distribution.
-prepared = events.repartition(240, "event_date")
+prepared = events.repartition(240)  # distribute rows without forcing one partition per event_date
 
 (
     prepared.write
