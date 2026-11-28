@@ -27,3 +27,7 @@
 
 - [Data ingestion and frameworks](../06-data-ingestion/README.md) for applied Python ingestion scenarios.
 - [Interview evaluation framework](../12-evaluation-framework/README.md) for evidence-based assessment.
+
+## Pandas practical coverage
+
+Pandas merge cardinality, missing-data policy, groupby/aggregation, pivoting, ranking, rolling calculations, vectorization, outliers, categorical encoding, and memory limits are covered in the [Pandas questions](questions/01-pandas-interview-questions.md) and [detailed answers](answers/01-pandas-interview-answers.md).
