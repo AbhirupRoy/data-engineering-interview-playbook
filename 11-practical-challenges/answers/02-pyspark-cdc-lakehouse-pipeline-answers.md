@@ -34,7 +34,7 @@ If the source cannot guarantee event_sequence ordering or has conflicting payloa
 
 ### 3. Read multiple Parquet files from S3
 
-Spark reads all matching Parquet objects under a prefix. Supply a schema when the source contract is known so the job does not need to infer it from a sample of files.
+Spark reads all matching Parquet objects under a prefix. Supply a schema when the source contract is known so the job does not need to infer it from a sample of files. Keep source fields nullable at the ingestion boundary when malformed/null records must be quarantined; enforce required-field rules in the validation transformation rather than declaring the raw schema non-nullable and potentially rejecting bad source data too early.
 
 ~~~python
 from pyspark.sql.types import (
@@ -46,7 +46,7 @@ from pyspark.sql.types import (
 )
 
 EVENT_SCHEMA = StructType([
-    StructField("event_id", StringType(), nullable=False),
+    StructField("event_id", StringType(), nullable=True),
     StructField("transaction_id", LongType(), nullable=True),
     StructField("customer_id", LongType(), nullable=True),
     StructField("event_sequence", LongType(), nullable=True),
@@ -56,7 +56,7 @@ EVENT_SCHEMA = StructType([
 ])
 
 CUSTOMER_SCHEMA = StructType([
-    StructField("customer_id", LongType(), nullable=False),
+    StructField("customer_id", LongType(), nullable=True),
     StructField("city", StringType(), nullable=True),
 ])
 
@@ -397,7 +397,7 @@ from pipeline import transform_cdc
 
 
 EVENT_SCHEMA = StructType([
-    StructField("event_id", StringType(), False),
+    StructField("event_id", StringType(), True),
     StructField("transaction_id", LongType(), True),
     StructField("customer_id", LongType(), True),
     StructField("event_sequence", LongType(), True),
@@ -407,7 +407,7 @@ EVENT_SCHEMA = StructType([
 ])
 
 CUSTOMER_SCHEMA = StructType([
-    StructField("customer_id", LongType(), False),
+    StructField("customer_id", LongType(), True),
     StructField("city", StringType(), True),
 ])
 
