@@ -23,21 +23,21 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **57 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **62 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
-| Python and testing | 12 |
-| SQL, Hive, and dimensional modeling | 7 |
-| PySpark | 8 |
+| Python and testing | 13 |
+| SQL, Hive, and dimensional modeling | 9 |
+| PySpark | 9 |
 | Snowflake | 11 |
-| AWS/S3 and EMR | 3 |
+| AWS/S3, Glue, and EMR | 4 |
 | Data ingestion | 4 |
 | Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 3 |
 | Interview evaluation | 1 |
-| **Total** | **57** |
+| **Total** | **62** |
 
 ## Provenance labels
 
