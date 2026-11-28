@@ -136,10 +136,30 @@ def transform_cdc(
         .withColumn("reject_reason", F.lit("CONFLICTING_CDC_SEQUENCE"))
     )
 
-    unambiguous_events = valid_events.join(
-        payload_versions,
-        ["transaction_id", "event_sequence"],
-        "left_anti",
+    # If the latest sequence itself conflicts, do not fall back to an older
+    # insert/update: that would resurrect stale state. Older conflicts can
+    # be quarantined while a later unambiguous revision remains usable.
+    latest_sequences = (
+        valid_events
+        .groupBy("transaction_id")
+        .agg(F.max("event_sequence").alias("_latest_sequence"))
+    )
+    latest_conflict_transactions = (
+        payload_versions
+        .join(
+            latest_sequences,
+            (payload_versions.transaction_id == latest_sequences.transaction_id)
+            & (payload_versions.event_sequence == latest_sequences._latest_sequence),
+            "inner",
+        )
+        .select(payload_versions.transaction_id)
+        .distinct()
+    )
+
+    unambiguous_events = (
+        valid_events
+        .join(payload_versions, ["transaction_id", "event_sequence"], "left_anti")
+        .join(latest_conflict_transactions, ["transaction_id"], "left_anti")
     )
 
     # event_sequence is the business ordering. event_ts and event_id only
@@ -240,7 +260,7 @@ def transform_cdc(
 **Important production considerations**
 
 - The dimension uniqueness checks trigger Spark actions. For a very large dimension, enforce uniqueness in an upstream quality gate or validated dimension publication process rather than rescanning it in every fact job.
-- Conflicting payloads for the same transaction_id and event_sequence are detected and quarantined before row_number. event_ts and event_id only break ties among identical payload replays; they do not invent business precedence for conflicting revisions.
+- Conflicting payloads for the same transaction_id and event_sequence are detected and quarantined before row_number. If the latest sequence conflicts, the transaction is excluded rather than falling back to an older revision (which could resurrect stale state). A conflict in an older, superseded sequence is quarantined while a later unambiguous revision can still be used. event_ts and event_id only break ties among identical payload replays; they do not invent business precedence for conflicting revisions.
 - try_cast deliberately converts invalid amounts to NULL so they can be quarantined. It does not define whether a negative amount is valid; that is a separate business rule.
 - A NULL city is not automatically an unknown customer. Decide whether a known customer with no city is allowed, rejected, or mapped to a governed unknown-city value.
 - The left join makes unknown customer IDs observable. An inner join would silently drop them.
