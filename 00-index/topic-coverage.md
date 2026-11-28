@@ -21,14 +21,14 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **52 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **54 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
 A source-text audit of the current default branch verified:
 
-- 52 primary question headings across 19 question files.
-- 52 corresponding answer headings across 19 answer files.
+- 54 primary question headings across 20 question files.
+- 54 corresponding answer headings across 20 answer files.
 - No duplicate primary question IDs.
 - Every question has one explicit ID anchor and one answer link using that ID.
 - Every answer has its matching explicit ID anchor and one backlink to the corresponding question file.
@@ -56,7 +56,7 @@ Added Q-PRACTICAL-FW-001 as an implementation-oriented interview exercise with a
 
 ## Snowflake interview-session consolidation
 
-Extended the existing Snowflake architecture/ingestion/CDC collection with Q-SF-PROC-001 on stored-procedure language selection, rights, transaction scope, safe dynamic SQL, testing, and operational boundaries. Existing Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 now include deeper follow-ups and answer material for EXPLAIN versus actual Query Profile, standard-stream update/delete metadata, replay and staleness, and JSON/Avro/Parquet landing and schema handling. Existing IDs and reciprocal anchors were preserved. No Snowflake account was available to execute the illustrative SQL; platform claims were checked against current Snowflake documentation. The topic remains In progress because Time Travel/Fail-safe, Snowpipe Streaming, Dynamic Tables, Snowpark, sharing, and other planned areas remain incomplete.
+Extended the existing Snowflake architecture/ingestion/CDC collection with Q-SF-PROC-001 on stored-procedure language selection, rights, transaction scope, safe dynamic SQL, testing, and operational boundaries. Existing Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 now include deeper follow-ups and answer material for EXPLAIN versus actual Query Profile, standard-stream update/delete metadata, replay and staleness, and JSON/Avro/Parquet landing and schema handling. Existing IDs and reciprocal anchors were preserved. No Snowflake account was available to execute the illustrative SQL; platform claims were checked against current Snowflake documentation. The topic remains In progress because Snowpipe/Snowpipe Streaming, Dynamic Tables, Snowpark, secure sharing, and other planned areas remain incomplete.
 
 ## Progress rules
 
@@ -76,3 +76,8 @@ As the playbook grows, ensure that relevant topics collectively cover:
 - Scale, performance, resource management, and cost.
 - Security, access control, governance, and privacy.
 - Trade-offs, alternatives, and responsible use of GenAI.
+
+
+## Snowflake data protection and recovery increment
+
+Added Q-SF-REC-001 with a separate detailed answer covering Time Travel query boundaries, statement-based recovery, UNDROP and name collisions, retention inheritance and object-type differences, Fail-safe limitations, zero-copy clone storage/dependency behavior, storage monitoring, and a non-production recovery exercise. The new question and answer use reciprocal explicit anchors. The SQL is instructional and has not been executed against a Snowflake account; platform behavior was checked against Snowflake's current documentation. Snowflake remains In progress because ingestion services, Dynamic Tables, Snowpark, secure sharing, and other operational areas still need dedicated coverage.
