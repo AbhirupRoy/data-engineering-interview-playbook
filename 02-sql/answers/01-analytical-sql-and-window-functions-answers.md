@@ -384,3 +384,105 @@ Use stable event IDs to deduplicate deliveries and a durable processing boundary
 - **Exceptional:** Explains late-arrival repair, affected-key recomputation, transactional publication, null semantics, and idempotent replay.
 
 **Red flags:** using ingestion timestamp as business-effective time without justification; silently discarding tombstones; or claiming LEAD alone solves late-arriving SCD2 history.
+
+<a id="q-sql-win-003"></a>
+## Q-SQL-WIN-003 — Running Totals, LAG/LEAD, and Frequency Ranking
+
+[Back to question](../questions/01-analytical-sql-and-window-functions.md#q-sql-win-003)
+
+### Running total
+
+```sql
+SELECT customer_id, order_id, order_date, amount,
+       SUM(COALESCE(amount, 0)) OVER (
+           PARTITION BY customer_id
+           ORDER BY order_date, order_id
+           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_amount
+FROM orders
+ORDER BY customer_id, order_date, order_id;
+```
+
+The unique order_id resolves same-date ties. The explicit ROWS frame accumulates physical rows. RANGE frames operate on ordering values/peer groups and can give same-date peers the same cumulative result. COALESCE(amount,0) is a business choice, not a universal NULL policy.
+
+### LAG/LEAD and frequency
+
+```sql
+SELECT customer_id, order_id, order_date, amount,
+       LAG(amount) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS previous_amount,
+       LEAD(amount) OVER (PARTITION BY customer_id ORDER BY order_date, order_id) AS next_amount
+FROM orders;
+```
+
+The first/last row in each partition has no previous/next row and returns NULL unless a default is supplied. This boundary NULL is distinct from a NULL amount in the source.
+
+```sql
+WITH frequencies AS (
+    SELECT value, COUNT(*) AS frequency
+    FROM source_table
+    WHERE value IS NOT NULL
+    GROUP BY value
+),
+ranked AS (
+    SELECT *, DENSE_RANK() OVER (ORDER BY frequency DESC) AS frequency_rank
+    FROM frequencies
+)
+SELECT value, frequency
+FROM ranked
+WHERE frequency_rank <= 3
+ORDER BY frequency DESC, value;
+```
+
+DENSE_RANK returns all ties at the third rank and may return more than three values. ROW_NUMBER with a stable secondary ordering returns exactly three. Remove the NULL filter if NULL is a category to be counted.
+
+### Evaluation and tests
+
+Test duplicate dates, tied frequencies, NULL values, one-row partitions, and empty inputs. Strong candidates clarify exactly-N versus top-N-ranks and make frame, tie, and NULL policies explicit.
+
+<a id="q-sql-agg-001"></a>
+## Q-SQL-AGG-001 — ROLLUP, GROUPING, and Large-Scale Subtotal Performance
+
+[Back to question](../questions/01-analytical-sql-and-window-functions.md#q-sql-agg-001)
+
+### Schema and sample data
+
+```sql
+CREATE TABLE sales(department VARCHAR(40), product VARCHAR(40), revenue DECIMAL(12,2));
+INSERT INTO sales VALUES
+('Electronics','Laptop',2000),('Electronics','Tablet',1500),
+('Grocery','Vegetables',500),('Grocery','Fruits',700),('Grocery',NULL,100);
+```
+
+### Query
+
+```sql
+SELECT department, product, SUM(revenue) AS total_revenue,
+       GROUPING(department) AS department_rolled_up,
+       GROUPING(product) AS product_rolled_up
+FROM sales
+GROUP BY ROLLUP(department, product)
+ORDER BY GROUPING(department), department, GROUPING(product), product;
+```
+
+### Expected logical output
+
+| department | product | total_revenue | GROUPING(department) | GROUPING(product) |
+|---|---|---:|---:|---:|
+| Electronics | Laptop | 2000 | 0 | 0 |
+| Electronics | Tablet | 1500 | 0 | 0 |
+| Electronics | NULL | 3500 | 0 | 1 |
+| Grocery | NULL | 100 | 0 | 0 |
+| Grocery | Fruits | 700 | 0 | 0 |
+| Grocery | Vegetables | 500 | 0 | 0 |
+| Grocery | NULL | 1300 | 0 | 1 |
+| NULL | NULL | 4800 | 1 | 1 |
+
+The Grocery NULL detail and Grocery subtotal are different rows: GROUPING(product)=0 identifies the real source NULL; 1 identifies the generated subtotal.
+
+### Reasoning and performance
+
+ROLLUP(department, product) is equivalent to grouping sets (department, product), (department), and (). It produces detail groups, department subtotals, and a grand total—not every possible combination. CUBE produces all combinations; GROUPING SETS specifies exact combinations. GROUPING_ID encodes the rolled-up state of several expressions in one value; bit ordering is dialect-specific.
+
+ROLLUP does not inherently multiply raw input into a Cartesian product. It adds aggregation levels. Cost depends on input scan, number and cardinality of grouping sets, sort/hash aggregation state, memory, spill, and data distribution. HAVING may reduce returned rows but should not be assumed to avoid computing those grouping levels. Push selective predicates before aggregation where semantically valid, use partition pruning when predicates align with physical layout, pre-aggregate or maintain summary tables for repeated workloads when freshness allows, and inspect actual plans/profiles for scans, exchanges, aggregation, spill, skew, and cardinality-estimation errors. Indexes are not a universal answer for full-table analytics.
+
+**Evaluation:** Weak candidates classify all NULLs as subtotals or claim exponential raw-row growth. Strong candidates explain grouping-set cardinality, genuine NULLs, plan evidence, and pre-aggregation trade-offs. Syntax and plan details vary by database.
