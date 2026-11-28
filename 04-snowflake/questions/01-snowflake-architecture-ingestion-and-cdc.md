@@ -17,10 +17,10 @@ Explain how Snowflake stores table data in micro-partitions and how metadata ena
 1. What information in the query profile indicates pruning effectiveness?
 2. How does EXPLAIN differ from the actual Query Profile? What can each tell you before and after execution?
 3. Which operator-level statistics would you inspect for scan volume, join cardinality, spill, and expensive steps?
-2. What is the role of clustering, and when can reclustering cost more than it saves?
-3. How do selective predicates and data layout interact?
-4. How would you distinguish poor pruning from warehouse resource contention?
-5. Why is an index-based mental model misleading in Snowflake?
+4. What is the role of clustering, and when can reclustering cost more than it saves?
+5. How do selective predicates and data layout interact?
+6. How would you distinguish poor pruning from warehouse resource contention?
+7. Why is an index-based mental model misleading in Snowflake?
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-arch-001)
 
@@ -65,10 +65,9 @@ Design an incremental pipeline in Snowflake that captures inserts, updates, and 
 2. What happens when a transaction consumes stream data but the target MERGE fails?
 3. How are UPDATE records represented in a standard stream, and how do METADATA$ACTION and METADATA$ISUPDATE affect delete handling?
 4. How would you prove replay safety when a task or client fails around commit?
-3. How do you handle delete records and update ordering?
-4. What are the implications of multiple consumers?
-5. When would you use append-only streams or another CDC source?
-6. How would you reconcile target state with source state?
+5. What are the implications of multiple consumers?
+6. When would you use append-only streams or another CDC source?
+7. How would you reconcile target state with source state?
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-cdc-001)
 
@@ -88,10 +87,10 @@ A VARIANT column contains nested JSON with optional fields and arrays. Show how 
 
 1. How would you load and query JSON, Avro, and Parquet, and when would you retain raw records in VARIANT versus project typed columns?
 2. What is the difference between a missing path and an explicit JSON null?
-2. How does FLATTEN change row cardinality?
-3. How do you avoid accidental row multiplication when flattening multiple arrays?
-4. When should frequently queried fields be projected into typed columns?
-5. How would you detect schema drift?
+3. How does FLATTEN change row cardinality?
+4. How do you avoid accidental row multiplication when flattening multiple arrays?
+5. When should frequently queried fields be projected into typed columns?
+6. How would you detect schema drift?
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-sem-001)
 
