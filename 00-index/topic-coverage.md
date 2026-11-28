@@ -104,3 +104,7 @@ A focused review of the existing advanced SQL/Snowflake material found coverage 
 ## Current session consolidation — Python, Pandas, SQL, and Spark
 
 Extended existing Python coverage for mutable defaults, instance initialization, object aliasing/copying, and generators rather than duplicating existing questions. Added Q-PY-DATA-001 for intermediate Pandas. Added Q-SQL-WIN-003 for running totals, LAG/LEAD, and frequency ranking; Q-SQL-AGG-001 covers ROLLUP, GROUPING, genuine NULLs, and large-data performance. Added Q-SPARK-MEM-001 for driver/executor memory and GC troubleshooting. The new question/answer pairs use explicit matching anchors and reciprocal links. Examples are instructional and require validation against the target SQL dialect and Spark/Pandas versions before execution.
+
+## AWS Glue developer coverage
+
+Added Q-AWS-GLUE-001 for developer-facing Glue ETL design: DynamicFrame/DataFrame boundaries, schema ambiguity and drift, bookmarks versus sink idempotency, IAM/KMS/TLS/logging security, testing, and worker/performance trade-offs. This is implementation and pipeline engineering coverage, not an AWS administrator question.
