@@ -68,3 +68,5 @@ The following areas from the interview discussion still need deeper coverage or 
 - Keep topic status **In progress** until the domain is comprehensively consolidated and reviewed.
 
 | Current session — Python, SQL, Pandas, PySpark, and platform interview discussion | Mutable defaults and __init__ behavior; shallow/deep copy; generators; Pandas practical operations; running totals, frequency ranking, LEAD/LAG, ROLLUP/GROUPING; Spark driver/executor OOM, GC, caching and optimization; Glue DynamicFrame/DataFrame, Glue security, data modeling, JSON parsing, Scala/Java concepts | Existing Q-PY-ADV-001/002/003 reused; new Pandas Q-PY-DATA-001, SQL Q-SQL-WIN-003 and Q-SQL-AGG-001, and Spark Q-SPARK-MEM-001 added. Remaining prompts require relevance and duplication review. This row records session provenance; it does not claim every historical prompt has been added.
+
+| Current session — AWS Glue prompts | DynamicFrame versus Spark DataFrame; encryption and security in Glue processing pipelines | Added Q-AWS-GLUE-001 with detailed developer-oriented answer covering schema resolution, bookmark limitations, IAM/KMS/TLS, logging, replay safety, tests, and performance. |
