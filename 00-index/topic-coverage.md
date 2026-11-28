@@ -54,6 +54,10 @@ Added Q-SF-FWK-001 and Q-PY-FWK-001 as separate progressive interview sequences 
 
 Added Q-PRACTICAL-FW-001 as an implementation-oriented interview exercise with a reciprocal detailed answer. It deliberately integrates existing Python, ingestion, object-storage publication, Snowflake, and testing material rather than restating their standalone questions. The scenario supplies a CDC event contract and expected current-state output, then probes metadata boundaries, immutable batch publication, deterministic version handling, delete tombstones, ambiguous commit recovery, concurrency limits, reconciliation, and failure-injection tests. The answer explicitly distinguishes platform guarantees from application-level protocols and calls out that a physical delete without retained version state can allow an older event to resurrect a row. The SQL/Python snippets are instructional and have not been executed against Snowflake or cloud infrastructure.
 
+## Snowflake interview-session consolidation
+
+Extended the existing Snowflake architecture/ingestion/CDC collection with Q-SF-PROC-001 on stored-procedure language selection, rights, transaction scope, safe dynamic SQL, testing, and operational boundaries. Existing Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 now include deeper follow-ups and answer material for EXPLAIN versus actual Query Profile, standard-stream update/delete metadata, replay and staleness, and JSON/Avro/Parquet landing and schema handling. Existing IDs and reciprocal anchors were preserved. No Snowflake account was available to execute the illustrative SQL; platform claims were checked against current Snowflake documentation. The topic remains In progress because Time Travel/Fail-safe, Snowpipe Streaming, Dynamic Tables, Snowpark, sharing, and other planned areas remain incomplete.
+
 ## Progress rules
 
 - **Planned:** scope is defined; substantive content has not yet been added.
