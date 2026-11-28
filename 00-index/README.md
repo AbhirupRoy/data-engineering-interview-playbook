@@ -31,3 +31,5 @@ This is the navigation hub for the interview playbook. Use the topic links below
 Question files are the primary interview navigation surface. Each question entry links to its detailed answer. Every answer section links back to the exact question anchor. Stable question IDs make those links resilient when files are reorganized.
 
 Question files contain candidate-facing prompts and grouped follow-ups; answer files contain interviewer expectations, worked examples, edge cases, and evaluation signals. Do not add empty question or answer files simply to make the directory tree look complete.
+
+- [Pandas questions](../01-python/questions/01-pandas-interview-questions.md) | [Pandas answers](../01-python/answers/01-pandas-interview-answers.md)
