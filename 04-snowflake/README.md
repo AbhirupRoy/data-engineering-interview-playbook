@@ -1,6 +1,8 @@
 # Snowflake
 
-**Scope:** Snowflake architecture, ingestion, transformation, performance, governance, and operational cost management.
+**Scope:** Developer-facing Snowflake engineering: SQL and transformations, Python/Snowpark integration, ingestion and CDC implementation, query performance, pipeline reliability, and application-level cost awareness.
+
+**Audience boundary:** This collection targets experienced data engineers and developers who build and operate data pipelines. Include security and governance only where they affect application design, safe data access, or pipeline implementation. Do not expand into Snowflake account administration, user provisioning, organization-level configuration, or administrator certification topics.
 
 ## Question collections
 
@@ -18,14 +20,54 @@
 - [Snowflake ingestion patterns — detailed answers](answers/04-snowflake-ingestion-patterns-answers.md)
 - [Dynamic Tables, Streams, and Tasks — detailed answers](answers/05-snowflake-dynamic-tables-vs-streams-tasks-answers.md)
 
-## Planned coverage
+## Developer-focused roadmap
 
-- Virtual warehouses, micro-partitions, pruning, clustering, and query profiles.
-- COPY INTO, stages, Snowpipe, Snowpipe Streaming, and file ingestion.
-- Streams, Tasks, Dynamic Tables, MERGE, and CDC patterns.
-- VARIANT, FLATTEN, semi-structured data, and schema evolution.
-- Time Travel, Fail-safe, cloning, stored procedures (Snowflake Scripting, JavaScript, Python, Java, and Scala), execution rights, transaction scope, and Snowpark.
-- RBAC, secure data sharing, workload isolation, concurrency, and cost.
-- High-volume ingestion, resource sizing, troubleshooting, and reconciliation.
+The roadmap is deliberately ordered around implementation skills for experienced data engineers. It is not an administrator certification syllabus.
+
+### Priority 1 — Snowpark Python
+
+Create a practical question-and-answer sequence covering:
+- Snowpark DataFrame API, lazy evaluation, action boundaries, and generated SQL.
+- Pushdown and execution in Snowflake versus local Python processing.
+- When to use Snowpark DataFrames, SQL, Python UDFs, UDTFs, and stored procedures.
+- Package/dependency handling and runtime constraints for Python handlers.
+- Joins, aggregations, window operations, plan inspection, and performance diagnosis.
+- Testing transformations locally where possible and validating behavior in Snowflake.
+- Anti-patterns such as collecting large datasets to the client, row-wise Python work, and unnecessary UDF boundaries.
+
+### Priority 2 — Advanced Snowflake SQL for pipeline developers
+
+Review the existing SQL and Snowflake questions first; extend them rather than create duplicates. Close material gaps with implementation scenarios covering:
+- Deterministic `MERGE`, deduplication, late/out-of-order events, deletes, and SCD patterns.
+- Window functions, top-N/latest-record logic, and tie/NULL behavior.
+- `LATERAL FLATTEN`, nested `VARIANT` extraction, type conversion, and schema drift.
+- Query Profile-driven tuning of joins, scans, pruning, spilling, and aggregation.
+- Correctness and performance trade-offs for incremental versus full transformations.
+
+### Priority 3 — Python application integration
+
+Add a focused Snowflake Connector for Python contribution when the first two priorities are complete:
+- Connection/session lifecycle, parameter binding, transactions, and safe SQL construction.
+- Large-result fetching, batching, query IDs, asynchronous execution, and cancellation.
+- Retry classification, ambiguous commit handling, idempotency, and connection recovery.
+- Unit/integration testing and observability in reusable ingestion frameworks.
+
+### Priority 4 — Developer-level operational concerns
+
+Cover only what application developers need to make sound implementation decisions:
+- Query tags, workload isolation concepts, warehouse selection, concurrency symptoms, and cost attribution.
+- Least-privilege access patterns, masking/row-access policy behavior, and secure sharing from a consumer/developer perspective.
+- Time Travel and cloning as recovery/testing tools, not account administration.
+
+**Explicitly out of scope for this playbook's developer track:** user and role provisioning procedures, organization/account administration, account-level network/security configuration, resource-monitor administration, and administrator-only operational runbooks. Keep a narrow developer-facing explanation when a platform feature directly affects code or pipeline behavior.
+
+## Current stopping milestone — Snowflake Developer Core v1
+
+For the current consolidation effort, stop after:
+1. A complete Snowpark Python question and detailed answer are added.
+2. Existing SQL/Snowflake material is reviewed and any genuine advanced SQL gap is extended with correct reciprocal links (do not add a duplicate merely to meet a count).
+3. The Snowflake README, master index, and coverage notes reflect the completed scope.
+
+At that point, pause Snowflake expansion and return to the broader playbook. The Python Connector topic and developer-level governance/operations can remain future backlog. Do not try to make Snowflake exhaustive in this pass.
 
 Version-sensitive platform behavior should be checked against current Snowflake documentation.
