@@ -14,7 +14,7 @@ This is the navigation hub for the interview playbook. Use the topic links below
 8. [Data formats and lakehouse](../08-lakehouse/README.md) — [Delta questions](../08-lakehouse/questions/01-delta-lake-engineering.md) | [Delta answers](../08-lakehouse/answers/01-delta-lake-engineering-answers.md) | [file-format questions](../08-lakehouse/questions/02-file-formats-and-interoperability.md) | [file-format answers](../08-lakehouse/answers/02-file-formats-and-interoperability-answers.md)
 9. [Data architecture and system design](../09-system-design/README.md)
 10. [GenAI and agentic data engineering](../10-genai/README.md) — [questions](../10-genai/questions/01-agentic-data-engineering.md) | [answers](../10-genai/answers/01-agentic-data-engineering-answers.md)
-11. [Practical coding and design challenges](../11-practical-challenges/README.md) — [questions](../11-practical-challenges/questions/01-practical-data-engineering.md) | [answers](../11-practical-challenges/answers/01-practical-data-engineering-answers.md)
+11. [Practical coding and design challenges](../11-practical-challenges/README.md) — [questions](../11-practical-challenges/questions/01-practical-data-engineering.md) | [answers](../11-practical-challenges/answers/01-practical-data-engineering-answers.md) | [end-to-end ingestion framework](../11-practical-challenges/questions/03-end-to-end-ingestion-framework.md) | [framework answers](../11-practical-challenges/answers/03-end-to-end-ingestion-framework-answers.md)
 
 ## Interview process
 
