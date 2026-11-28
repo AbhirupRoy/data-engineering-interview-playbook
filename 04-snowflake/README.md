@@ -4,7 +4,7 @@
 
 ## Question collections
 
-- [Snowflake architecture, ingestion, and CDC](questions/01-snowflake-architecture-ingestion-and-cdc.md) — micro-partition pruning, high-volume Snowflake-to-Oracle ingestion, Streams/Tasks/MERGE, semi-structured JSON, and query profiling.
+- [Snowflake architecture, ingestion, and CDC](questions/01-snowflake-architecture-ingestion-and-cdc.md) — micro-partition pruning, high-volume Snowflake-to-Oracle ingestion, Streams/Tasks/MERGE, semi-structured JSON/Avro/Parquet, EXPLAIN versus Query Profile, and stored-procedure design.
 - [Snowflake framework engineering](questions/02-snowflake-framework-engineering.md) — shared warehouse strategy, query diagnosis, clustering trade-offs, file ingestion, replay safety, MERGE semantics, transaction/audit recovery, security, and cost attribution.
 
 ## Detailed answer collections
@@ -18,7 +18,7 @@
 - COPY INTO, stages, Snowpipe, Snowpipe Streaming, and file ingestion.
 - Streams, Tasks, Dynamic Tables, MERGE, and CDC patterns.
 - VARIANT, FLATTEN, semi-structured data, and schema evolution.
-- Time Travel, Fail-safe, cloning, stored procedures, and Snowpark.
+- Time Travel, Fail-safe, cloning, stored procedures (Snowflake Scripting, JavaScript, Python, Java, and Scala), execution rights, transaction scope, and Snowpark.
 - RBAC, secure data sharing, workload isolation, concurrency, and cost.
 - High-volume ingestion, resource sizing, troubleshooting, and reconciliation.
 
