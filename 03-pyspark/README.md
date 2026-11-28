@@ -43,3 +43,7 @@ These examples are instructional. Validate configuration and connector behavior 
 ## Review status
 
 An initial technical-depth pass has expanded the existing question-answer pairs without changing their IDs or creating duplicate primary questions. Remaining coverage gaps include a fully runnable multi-file project fixture, a more comprehensive memory/GC and executor sizing scenario, and version-specific EMR/EMR Serverless operational exercises.
+
+## Memory and garbage-collection troubleshooting
+
+The [Spark execution collection](questions/01-spark-execution-performance-and-testing.md) includes a senior incident scenario covering driver/executor pressure, JVM GC, Python/native memory, skew, spill, caching, and evidence-led tuning.
