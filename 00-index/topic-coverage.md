@@ -21,13 +21,13 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **54 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **55 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
 The last recorded repository-wide source-text audit verified 52 primary question headings across 19 question files and 52 corresponding answer headings across 19 answer files, with no duplicate IDs, missing answers, or orphan answer headings at that time.
 
-Two subsequent Snowflake contributions—Q-SF-PROC-001 and Q-SF-REC-001—bring the maintained inventory to 54 primary question-and-answer pairs across 21 question files and 21 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A new repository-wide duplicate-ID and broken-link audit has not been run in this update.
+Three subsequent Snowflake contributions—Q-SF-PROC-001, Q-SF-REC-001, and Q-SF-LOAD-001—bring the maintained inventory to 55 primary question-and-answer pairs across 22 question files and 22 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A new repository-wide duplicate-ID and broken-link audit has not been run in this update.
 
 This is a source-text and link-target check, not a claim that SQL/Python/Spark examples were executed, every external platform behavior was tested, or GitHub's rendered Markdown was browser-tested. No CI run is implied.
 
@@ -76,3 +76,8 @@ As the playbook grows, ensure that relevant topics collectively cover:
 ## Snowflake data protection and recovery increment
 
 Added Q-SF-REC-001 with a separate detailed answer covering Time Travel query boundaries, statement-based recovery, UNDROP and name collisions, retention inheritance and object-type differences, Fail-safe limitations, zero-copy clone storage/dependency behavior, storage monitoring, and a non-production recovery exercise. The new question and answer use reciprocal explicit anchors. The SQL is instructional and has not been executed against a Snowflake account; platform behavior was checked against Snowflake's current documentation. Snowflake remains In progress because ingestion services, Dynamic Tables, Snowpark, secure sharing, and other operational areas still need dedicated coverage.
+
+
+## Snowflake ingestion architecture increment
+
+Added Q-SF-LOAD-001 with a separate detailed answer comparing bulk COPY INTO, Snowpipe file auto-ingest, and Snowpipe Streaming high-performance architecture. The answer covers file-load metadata and replay windows, backfill overlap, pipe recreation, Named versus Elastic Channels, offset-token coordination, rejected-row/checkpoint semantics, monitoring, cost, and safe migration. The question and answer use matching explicit anchors and reciprocal relative links. Technical behavior was checked against Snowflake documentation; SQL examples are instructional and were not executed against a Snowflake account. Snowflake remains In progress.
