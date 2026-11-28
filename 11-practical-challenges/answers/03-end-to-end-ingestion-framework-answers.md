@@ -204,7 +204,7 @@ Because the source contract states source_version is monotonic per order and con
 Apply the selected events without allowing old replays to regress the target. Conceptual Snowflake SQL:
 
 ~~~sql
-MERGE INTO ANALYTICS.RAW.ORDERS AS target
+MERGE INTO ANALYTICS.RAW.ORDER_KEY_STATE AS target
 USING (
     SELECT order_id, source_version, event_id, operation,
            customer_id, amount
@@ -215,31 +215,38 @@ ON target.order_id = source.order_id
 
 WHEN MATCHED
  AND source.source_version > target.source_version
- AND source.operation = 'DELETE'
-THEN DELETE
-
-WHEN MATCHED
- AND source.source_version > target.source_version
- AND source.operation = 'UPSERT'
 THEN UPDATE SET
-    customer_id = source.customer_id,
-    amount = source.amount,
+    customer_id = IFF(source.operation = 'DELETE', NULL, source.customer_id),
+    amount = IFF(source.operation = 'DELETE', NULL, source.amount),
     source_version = source.source_version,
-    last_event_id = source.event_id
+    last_event_id = source.event_id,
+    is_deleted = (source.operation = 'DELETE')
 
 WHEN NOT MATCHED
- AND source.operation = 'UPSERT'
 THEN INSERT (
-    order_id, customer_id, amount, source_version, last_event_id
+    order_id, customer_id, amount, source_version,
+    last_event_id, is_deleted
 ) VALUES (
-    source.order_id, source.customer_id, source.amount,
-    source.source_version, source.event_id
+    source.order_id,
+    IFF(source.operation = 'DELETE', NULL, source.customer_id),
+    IFF(source.operation = 'DELETE', NULL, source.amount),
+    source.source_version, source.event_id,
+    (source.operation = 'DELETE')
 );
 ~~~
 
-This is a teaching pattern, not a complete executable deployment script. In particular, a DELETE for a key absent from the target must still prevent an older UPSERT arriving later from resurrecting the deleted row. A physical delete loses the version watermark unless a separate tombstone/version ledger is maintained. A production design should retain the latest applied source version per key, including deletes, in a tombstone or key-state ledger; the MERGE above is safe only while the target retains a comparable version for the key.
+This is a teaching pattern, not a complete executable deployment script. It deliberately merges into a key-state table that retains a row for every key, including deleted keys. A DELETE for a key that has never been seen inserts a tombstone row; a later-arriving older UPSERT cannot match as a new key and cannot pass the source_version comparison. A consumer-facing view exposes only active rows:
 
-A robust logical state model stores the latest version and operation for every key, including deleted keys. The consumer-facing current-state view filters out keys whose latest operation is DELETE. This preserves delete ordering and prevents resurrection by late events. Explain this explicitly in the interview; it is a valuable discriminator.
+~~~sql
+CREATE VIEW ANALYTICS.CURATED.ORDERS AS
+SELECT order_id, customer_id, amount, source_version
+FROM ANALYTICS.RAW.ORDER_KEY_STATE
+WHERE is_deleted = FALSE;
+~~~
+
+The key-state table must have one logical row per order_id, and concurrent writers for the same key range must be serialized or coordinated. Snowflake standard-table uniqueness constraints should not be treated as an enforced concurrency lock. For high-contention keys, use a controlled single-writer/partition ownership model or an explicit coordination mechanism. Apply the target-state MERGE and the Snowflake-side batch-application ledger update in the same transaction where supported, so the data mutation and its application evidence commit together.
+
+The consumer-facing view hides tombstones but the retained key-state table preserves their version watermark. Explain this explicitly in the interview; it is a valuable discriminator.
 
 ### 6. Run state, transactions, and ambiguous outcomes
 
