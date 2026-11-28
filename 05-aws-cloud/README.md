@@ -21,3 +21,6 @@
 - Monitoring, failure recovery, scaling, capacity, and cost optimization.
 
 Be precise about object-store semantics; do not assume that rename, multi-object writes, or filesystem transactions behave like local POSIX operations.
+
+- [AWS Glue interview questions](questions/01-aws-glue-interview-questions.md) — DynamicFrame versus DataFrame, schema drift, bookmarks, security, encryption, testing, and performance.
+- [AWS Glue detailed answers](answers/01-aws-glue-answers.md)
