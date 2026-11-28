@@ -8,6 +8,7 @@
 - [Snowflake framework engineering](questions/02-snowflake-framework-engineering.md) — shared warehouse strategy, query diagnosis, clustering trade-offs, file ingestion, replay safety, MERGE semantics, transaction/audit recovery, security, and cost attribution.
 - [Snowflake data protection and recovery](questions/03-snowflake-data-protection-and-recovery.md) — Time Travel, UNDROP, Fail-safe boundaries, zero-copy cloning, retention, storage cost, and incident recovery.
 - [Snowflake ingestion patterns](questions/04-snowflake-ingestion-patterns.md) — COPY INTO, Snowpipe auto-ingest, Snowpipe Streaming high-performance architecture, channels, checkpoints, replay, monitoring, and cost.
+- [Dynamic Tables, Streams, and Tasks](questions/05-snowflake-dynamic-tables-vs-streams-tasks.md) — declarative refresh, target lag, incrementalization, CDC offsets, task orchestration, hybrid pipelines, recovery, and outbox patterns.
 
 ## Detailed answer collections
 
@@ -15,6 +16,7 @@
 - [Snowflake framework engineering — detailed answers](answers/02-snowflake-framework-engineering-answers.md)
 - [Snowflake data protection and recovery — detailed answers](answers/03-snowflake-data-protection-and-recovery-answers.md)
 - [Snowflake ingestion patterns — detailed answers](answers/04-snowflake-ingestion-patterns-answers.md)
+- [Dynamic Tables, Streams, and Tasks — detailed answers](answers/05-snowflake-dynamic-tables-vs-streams-tasks-answers.md)
 
 ## Planned coverage
 
