@@ -38,7 +38,7 @@ Customer dimension columns:
 | customer_id | BIGINT | Unique customer key |
 | city | STRING | Customer city |
 
-The source contract guarantees that event_sequence orders revisions for a transaction and event_id is a stable final tie-breaker. If the source cannot guarantee deterministic ordering, explain how ambiguous conflicting revisions are detected and quarantined rather than selected arbitrarily.
+The source contract guarantees that event_sequence orders revisions for a transaction. Repeated records at the same transaction_id and event_sequence must have identical business payloads; conflicting payloads are invalid and must be quarantined. event_id is a stable final tie-breaker for identical replays, not a substitute for business ordering.
 
 **Required behavior**
 
@@ -75,7 +75,7 @@ Customer dimension:
 | 7 | Kolkata |
 | 9 | Pune |
 
-The sample contains an update, a delete, a malformed amount, and an unknown customer. Extend it with a null key and duplicate dimension key for negative tests.
+The sample contains an update, a delete, a malformed amount, and an unknown customer. Extend it with a null key, null operation, conflicting payloads at one sequence, and duplicate dimension key for negative tests.
 
 **Expected aggregate output**
 
