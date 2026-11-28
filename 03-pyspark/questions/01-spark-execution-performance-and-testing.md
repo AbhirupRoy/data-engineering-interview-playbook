@@ -161,3 +161,20 @@ A Structured Streaming job reads events from a replayable source, aggregates the
 7. How do you test driver failure at different points in a micro-batch?
 
 **Answer:** [Read the detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-stream-001)
+
+<a id="q-spark-mem-001"></a>
+## Q-SPARK-MEM-001 — Diagnose Driver/Executor Memory Pressure and GC
+
+**Difficulty:** Senior | **Type:** Production incident diagnosis
+
+A PySpark batch slows down as data volume grows. Spark UI shows high executor GC time and spill; occasionally the driver or an executor is killed. Explain how to distinguish driver memory problems from executor pressure, identify GC causes, and improve the job before simply increasing memory.
+
+**Follow-ups**
+1. What Spark UI, event-log, executor-log, and physical-plan evidence would you inspect?
+2. How can collect(), toPandas(), large broadcasts, and excessive task counts exhaust driver memory?
+3. How do skew, large partitions, wide shuffles, caching, and Python workers create executor/container pressure?
+4. Distinguish JVM heap, Spark execution/storage memory, memory overhead, Python/native memory, and off-heap memory.
+5. When might G1 GC help, and why is changing collector flags not a substitute for reducing allocations?
+6. When should you unpersist, repartition, salt a key, or redesign an aggregation?
+
+**Answer:** [Detailed answer](../answers/01-spark-execution-performance-and-testing-answers.md#q-spark-mem-001)
