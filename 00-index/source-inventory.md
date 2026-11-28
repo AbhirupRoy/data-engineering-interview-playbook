@@ -23,12 +23,12 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **65 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **66 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
 | Python and testing | 13 |
-| SQL, Hive, and dimensional modeling | 10 |
+| SQL, Hive, and dimensional modeling | 11 |
 | PySpark | 9 |
 | Snowflake | 11 |
 | AWS/S3, Glue, and EMR | 5 |
@@ -37,7 +37,7 @@ The initial consolidated tranche contained 32 primary questions across six domai
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 4 |
 | Interview evaluation | 1 |
-| **Total** | **65** |
+| **Total** | **66** |
 
 ## Provenance labels
 
@@ -80,3 +80,6 @@ The following areas from the interview discussion still need deeper coverage or 
 ### Inventory correction after link audit
 
 A structural audit counted primary question anchors in the maintained question collections and found two questions omitted from the previous summary table: Q-AWS-OBJ-001 (S3/GCS object publication) and Q-PRACTICAL-SPARK-001 (PySpark CDC lakehouse pipeline). Both have corresponding detailed answer sections and reciprocal links after this repair. The corrected inventory is 65 primary questions: AWS/cloud 5 and practical challenges 4. This count is based on the question/answer collections inspected, not on the number of historical prompts across every chat.
+
+
+| Current session — cross-engine SQL tuning interview question | Monthly product/category revenue; threshold-before-ranking; deterministic top-N; shared Spark SQL and Snowflake query; physical-plan tuning, SCD2 correctness, join fan-out, and late-data handling | Added Q-SQL-TUNE-001 with a separate detailed answer and reciprocal explicit anchors. The sample SQL is instructional and was not executed against Spark or Snowflake in this contribution. |
