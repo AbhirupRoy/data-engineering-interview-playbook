@@ -43,7 +43,7 @@ Question entries link to their detailed answers, and answer sections link back t
 
 ## Current status
 
-The repository contains **52 primary questions across ten domains with substantive question collections**. This is a consolidated working inventory, not a claim that every historical chat prompt has been recovered verbatim. See the [source inventory](00-index/source-inventory.md) for provenance and remaining gaps.
+The repository contains **54 primary questions across ten domains with substantive question collections**. This is a consolidated working inventory, not a claim that every historical chat prompt has been recovered verbatim. See the [source inventory](00-index/source-inventory.md) for provenance and remaining gaps.
 
 ## Content philosophy
 
