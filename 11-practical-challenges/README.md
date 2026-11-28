@@ -6,11 +6,13 @@
 
 - [Practical data engineering exercises](questions/01-practical-data-engineering.md) — customer/transaction transformation, deterministic deduplication, top-N by city, PySpark code review, skew, and safe publication.
 - [End-to-end PySpark CDC pipeline](questions/02-pyspark-cdc-lakehouse-pipeline.md) — multi-file Parquet/S3 input, CDC deduplication and deletes, quarantine, skew-aware joins, aggregation, safe publication, and tests.
+- [End-to-end metadata-driven ingestion framework](questions/03-end-to-end-ingestion-framework.md) — Python orchestration, immutable object publication, Snowflake staging and CDC application, version/tombstone correctness, ambiguous-commit recovery, testing, and scale.
 
 ## Detailed answer collections
 
 - [Practical data engineering exercises — detailed answers](answers/01-practical-data-engineering-answers.md)
 - [End-to-end PySpark CDC pipeline — detailed answers](answers/02-pyspark-cdc-lakehouse-pipeline-answers.md)
+- [End-to-end metadata-driven ingestion framework — detailed answers](answers/03-end-to-end-ingestion-framework-answers.md)
 
 ## Planned coverage
 
