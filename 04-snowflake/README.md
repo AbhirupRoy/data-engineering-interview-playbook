@@ -26,7 +26,9 @@
 
 The roadmap is deliberately ordered around implementation skills for experienced data engineers. It is not an administrator certification syllabus.
 
-### Priority 1 — Snowpark Python <badge>Completed</badge>
+### Priority 1 — Snowpark Python
+
+**Status:** Completed
 
 Added Q-SF-SP-001 with a detailed answer covering:
 - Snowpark DataFrame API, lazy evaluation, action boundaries, and generated SQL.
@@ -37,7 +39,9 @@ Added Q-SF-SP-001 with a detailed answer covering:
 - Testing transformations locally where possible and validating behavior in Snowflake.
 - Anti-patterns such as collecting large datasets to the client, row-wise Python work, and unnecessary UDF boundaries.
 
-### Priority 2 — Advanced Snowflake SQL for pipeline developers <badge>Reviewed — existing coverage retained</badge>
+### Priority 2 — Advanced Snowflake SQL for pipeline developers
+
+**Status:** Reviewed — existing coverage retained
 
 A review of the existing SQL and Snowflake collections found that the core intended scenarios are already represented: deterministic window-based deduplication and tie handling (Q-SQL-WIN-002), analytical windows and ranking (Q-SQL-WIN-001), CDC/MERGE ordering and delete handling (Q-SF-CDC-001), semi-structured FLATTEN/type handling (Q-SF-SEM-001), and Query Profile-driven performance diagnosis (Q-SF-ARCH-001 and Q-SF-OPS-001). No extra question was added just to duplicate this material. Extend those entries if a concrete missing implementation case emerges.
 
@@ -65,7 +69,9 @@ Cover only what application developers need to make sound implementation decisio
 
 **Explicitly out of scope for this playbook's developer track:** user and role provisioning procedures, organization/account administration, account-level network/security configuration, resource-monitor administration, and administrator-only operational runbooks. Keep a narrow developer-facing explanation when a platform feature directly affects code or pipeline behavior.
 
-## Current stopping milestone — Snowflake Developer Core v1 <badge color="success">Reached</badge>
+## Current stopping milestone — Snowflake Developer Core v1
+
+**Status:** Reached
 
 This bounded milestone is complete:
 1. Q-SF-SP-001 and its detailed answer have been added with reciprocal anchors and links.
