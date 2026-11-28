@@ -35,3 +35,5 @@ Question files contain candidate-facing prompts and grouped follow-ups; answer f
 - [Pandas questions](../01-python/questions/01-pandas-interview-questions.md) | [Pandas answers](../01-python/answers/01-pandas-interview-answers.md)
 
 - [AWS Glue questions](../05-aws-cloud/questions/01-aws-glue-interview-questions.md) | [AWS Glue answers](../05-aws-cloud/answers/01-aws-glue-answers.md)
+
+- [Q-SQL-WIN-004 — Daily sales, MTD totals, and order contribution](../02-sql/questions/01-analytical-sql-and-window-functions.md#q-sql-win-004) | [Detailed answer](../02-sql/answers/01-analytical-sql-and-window-functions-answers.md#q-sql-win-004)
