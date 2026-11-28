@@ -66,3 +66,5 @@ The following areas from the interview discussion still need deeper coverage or 
 - Preserve examples, schemas, sample data, expected outputs, and interviewer evaluation signals.
 - Add new material only when it improves coverage; do not disguise it as recovered history.
 - Keep topic status **In progress** until the domain is comprehensively consolidated and reviewed.
+
+| Current session — Python, SQL, Pandas, PySpark, and platform interview discussion | Mutable defaults and __init__ behavior; shallow/deep copy; generators; Pandas practical operations; running totals, frequency ranking, LEAD/LAG, ROLLUP/GROUPING; Spark driver/executor OOM, GC, caching and optimization; Glue DynamicFrame/DataFrame, Glue security, data modeling, JSON parsing, Scala/Java concepts | Existing Q-PY-ADV-001/002/003 reused; new Pandas Q-PY-DATA-001, SQL Q-SQL-WIN-003 and Q-SQL-AGG-001, and Spark Q-SPARK-MEM-001 added. Remaining prompts require relevance and duplication review. This row records session provenance; it does not claim every historical prompt has been added.
