@@ -16,28 +16,28 @@ Track which interview material has been recovered from Project chat sessions, co
 | Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
 | Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Snowflake: Q-SF-FWK-001; Python: Q-PY-FWK-001; detailed answer collections in both topics |
-| Current session — Snowflake Interview Questions | Stored procedures, execution plans/Query Profile, CDC, semi-structured JSON/Avro/Parquet, data recovery, file/row ingestion, and declarative transformation orchestration | Snowflake: Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, and Q-SF-DT-001 added; Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 extended with detailed answers and reciprocal links |
+| Current session — Snowflake Interview Questions | Stored procedures, execution plans/Query Profile, CDC, semi-structured JSON/Avro/Parquet, data recovery, file/row ingestion, and declarative transformation orchestration, and Snowpark Python developer implementation | Snowflake: Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, Q-SF-DT-001, and Q-SF-SP-001 added; Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 extended with detailed answers and reciprocal links |
 | Current session — end-to-end ingestion framework interview exercise | Cross-topic practical exercise integrating Python orchestration, metadata contracts, object-store publication, Snowflake staging/CDC, replay, failure recovery, testing, and GenAI validation | Practical challenges: Q-PRACTICAL-FW-001; detailed answer in the paired answer collection |
 
 The accessible context includes summaries of some older chats rather than every complete transcript. Do not claim verbatim recovery where only a summary is available. Preserve exact prompts and follow-ups whenever their original chat content is available; otherwise identify additions as consolidated, reconstructed, or extended.
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the current total to **56 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **57 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
 | Python and testing | 12 |
 | SQL, Hive, and dimensional modeling | 7 |
 | PySpark | 8 |
-| Snowflake | 10 |
+| Snowflake | 11 |
 | AWS/S3 and EMR | 3 |
 | Data ingestion | 4 |
 | Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 3 |
 | Interview evaluation | 1 |
-| **Total** | **56** |
+| **Total** | **57** |
 
 ## Provenance labels
 
@@ -55,7 +55,7 @@ The following areas from the interview discussion still need deeper coverage or 
 - Hive: deeper service-specific HA/split-brain scenarios tied to a concrete metastore, catalog, and coordination architecture; authorization concepts are covered at an introductory level.
 - GenAI: deeper Qdrant/vector retrieval, evaluation datasets, agent workflow orchestration, and security threat models.
 - Practical exercises: complete runnable PySpark/SQL test fixtures and a larger skewed-data exercise. Q-PRACTICAL-FW-001 adds an integrated design/implementation/recovery exercise; its illustrative SQL and Python snippets still need executable reference fixtures and environment-backed validation.
-- Further Snowflake depth remains: Snowpark, secure sharing, and version-specific operational details. Dynamic Tables versus Streams/Tasks now has a dedicated architecture question; COPY INTO, Snowpipe auto-ingest, and Snowpipe Streaming have a dedicated ingestion-pattern question. Stored-procedure language selection, rights, transaction boundaries, Time Travel/Fail-safe recovery, zero-copy cloning, query profiling, CDC, and semi-structured formats now have dedicated or extended coverage. The framework-engineering sequence covers a substantial subset of experienced-level material, but not the entire Snowflake platform.
+- Further Snowflake depth remains: the Python Connector for Python application integration, secure sharing from a developer perspective, and any concrete version-specific implementation gaps. Snowpark Python now has a dedicated developer question. Dynamic Tables versus Streams/Tasks and COPY INTO/Snowpipe/Snowpipe Streaming also have dedicated questions. Stored-procedure language selection, rights, transaction boundaries, Time Travel/Fail-safe recovery, zero-copy cloning, query profiling, CDC, and semi-structured formats have dedicated or extended coverage. Snowflake Developer Core v1 is the current stopping point; do not treat complete platform coverage as a goal.
 - Any additional historical Python, SQL, Snowflake, or system-design questions not represented in the accessible summaries.
 
 ## Migration integrity
