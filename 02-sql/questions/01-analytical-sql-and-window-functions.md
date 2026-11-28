@@ -94,3 +94,36 @@ Explain how you would deduplicate events, resolve events with the same timestamp
 8. How would you test gaps, overlaps, same-time conflicts, and late arrivals?
 
 **Answer:** [Read the detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-scd-001)
+
+<a id="q-sql-win-003"></a>
+## Q-SQL-WIN-003 — Running Totals, LAG/LEAD, and Frequency Ranking
+
+**Difficulty:** Intermediate–Advanced | **Type:** SQL coding and reasoning
+
+Given `orders(order_id, customer_id, order_date, amount)`, calculate a customer-level running total, compare each order with the previous and next order, and find the three most frequent non-NULL values in a separate source column. Explain ties, NULLs, duplicate dates, and deterministic ordering.
+
+**Follow-ups**
+1. Why include a unique tie-breaker in the window ORDER BY?
+2. How do ROWS and RANGE frames differ when order values are duplicated?
+3. What do LAG/LEAD return at partition boundaries?
+4. How would you return all values tied at the third frequency rank?
+5. How would you reset a running total monthly?
+
+**Answer:** [Detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-win-003)
+
+<a id="q-sql-agg-001"></a>
+## Q-SQL-AGG-001 — ROLLUP, GROUPING, and Large-Scale Subtotal Performance
+
+**Difficulty:** Advanced | **Type:** SQL coding and performance analysis
+
+Given `sales(department, product, revenue)`, return detail rows, department subtotals, and a grand total using `ROLLUP`. Use `GROUPING` to distinguish generated subtotal NULLs from genuine source NULLs. Show expected output and discuss performance on a multi-billion-row fact table.
+
+**Follow-ups**
+1. What grouping sets does ROLLUP(department, product) produce?
+2. How does column order change the hierarchy?
+3. How do GROUPING and GROUPING_ID differ?
+4. When are CUBE and GROUPING SETS preferable?
+5. Does HAVING remove the cost of computing grouping levels?
+6. How do cardinality, spill, partition pruning, pre-aggregation, and query plans affect performance?
+
+**Answer:** [Detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-agg-001)
