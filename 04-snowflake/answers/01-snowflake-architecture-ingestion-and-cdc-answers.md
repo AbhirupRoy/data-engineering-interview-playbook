@@ -12,6 +12,22 @@ Snowflake stores table data in immutable micro-partitions and maintains metadata
 
 Poor pruning means many partitions must be scanned even though the result is selective. Causes include predicates that do not align with data organization, broad ranges, expressions that prevent effective pruning in some cases, or data loaded in an unhelpful order.
 
+### EXPLAIN versus Query Profile
+
+EXPLAIN describes the plan Snowflake generates without executing the query. It is useful for inspecting planned operators and access paths before running the query, but it does not provide actual runtime measurements or prove how many rows each operator processed. For example:
+
+~~~sql
+EXPLAIN USING TABULAR
+SELECT customer_id, SUM(order_total)
+FROM analytics.orders
+WHERE order_date >= DATEADD(day, -30, CURRENT_DATE())
+GROUP BY customer_id;
+~~~
+
+After executing the query, inspect its Query Profile in Snowsight (Monitoring → Query History → query ID → Query Profile). The profile exposes the executed operator graph and runtime statistics. Inspect scan partitions/bytes, rows entering and leaving operators, join output cardinality, local/remote spill, operator time, and queueing/warehouse load in query history. GET_QUERY_OPERATOR_STATS can also expose operator statistics programmatically for supported recent queries.
+
+Treat the plan as a hypothesis and the executed profile as evidence. A plan alone cannot tell you whether the warehouse queued, spilled, or processed an unexpectedly large intermediate result.
+
 ### Investigation
 
 Use Query Profile and query history to inspect partitions scanned versus total, bytes scanned, scan time, join cardinality, spill, and operator-level time. Confirm the query predicate and data distribution before changing the warehouse.
@@ -108,11 +124,17 @@ WHEN NOT MATCHED AND NOT s.is_deleted THEN
 
 This is illustrative. Actual stream metadata columns, delete representation, ordering, and schema depend on the source and stream type. Multiple changes per key require an explicit business rule; “latest” must use a reliable source sequence/timestamp and stable tie-breaker.
 
-### Failure and transaction boundaries
+### Stream row semantics and failure boundaries
+
+A standard table stream exposes source columns plus METADATA$ACTION, METADATA$ISUPDATE, and METADATA$ROW_ID. An UPDATE is represented as a DELETE image and an INSERT image with METADATA$ISUPDATE = TRUE; a true DELETE has METADATA$ACTION = 'DELETE' and METADATA$ISUPDATE = FALSE. Do not translate every DELETE action into a business delete: doing so would delete rows that are merely the before-image of an update. The stream is a change delta between offsets, not a durable event log of every intermediate application event.
+
+A consumer applying current-state CDC must define how to reduce multiple changes for a business key, how to identify true deletes, and which source sequence/tie-breaker establishes order. The exact transformation depends on whether the source is a table stream, append-only stream, view stream, or an externally supplied event feed.
 
 A key design question is whether stream consumption and target mutation occur in the same committed transaction. If the DML transaction fails and rolls back, its changes—including stream offset advancement associated with that transaction—are not committed. If the transaction commits, the offset advances. Avoid splitting consumption and application into separate non-atomic steps without a durable intermediate ledger.
 
-Multiple consumers should use independent streams when each consumer needs its own offset. Do not assume one shared stream behaves like a fan-out queue where each consumer gets an independent copy.
+Multiple consumers should use independent streams when each consumer needs its own offset. Do not assume one shared stream behaves like a fan-out queue where each consumer gets an independent copy. Also monitor staleness: if a stream is not consumed within the source object's retention window, its offset can become stale and require reinitialization/reconciliation.
+
+A task retry is not itself an exactly-once guarantee. Make the source boundary, deduplication order, target mutation, and audit evidence deterministic. For a multi-statement apply plus ledger update, deliberately define the transaction scope and ensure both are committed together when they must be atomic.
 
 ### Evaluation
 
@@ -144,7 +166,9 @@ FLATTEN turns array elements into rows. A record with three items produces three
 
 Missing JSON paths and explicit JSON null are not identical concepts. Use inspection functions and explicit validation to distinguish absent fields, null values, and type mismatches when business rules depend on them.
 
-Frequently filtered/joined fields may deserve typed relational columns or curated projections. Keep the raw payload when auditability and schema evolution matter.
+Frequently filtered/joined fields may deserve typed relational columns or curated projections. Keep the raw payload when auditability and schema evolution matter. Validate casts explicitly (for example, TRY_TO_NUMBER plus a rejected-record path) rather than silently converting malformed values to NULL. Track schema versions or observed field/type changes and decide whether unknown fields are accepted, quarantined, or rejected.
+
+Parquet and Avro are typed, schema-bearing formats; they are not simply JSON text files. Inspect inferred types and nested structures before assuming every field can be represented identically in VARIANT. Snowflake's structured OBJECT/ARRAY/MAP types and schema-evolution options can be useful where supported, but they have different type-enforcement and compatibility behavior from flexible VARIANT storage.
 
 ### Evaluation
 
@@ -170,3 +194,145 @@ Scaling a warehouse can help when compute or memory is insufficient, but it does
 ### Evaluation
 
 A strong answer uses measured evidence, distinguishes scan/compute/queueing, and reports both latency and cost. Avoid simplistic “always use a larger warehouse” advice.
+
+
+<a id="q-sf-proc-001"></a>
+
+## Q-SF-PROC-001 — Design and Choose Snowflake Stored Procedures
+
+[Back to question](../questions/01-snowflake-architecture-ingestion-and-cdc.md#q-sf-proc-001)
+
+### 1. Correct the language misconception
+
+Snowflake stored procedures are not JavaScript-only. Current supported handler languages include:
+
+- **Snowflake Scripting (SQL):** a natural choice for SQL-centric control flow, variables, branching, loops, exception handling, and SQL execution close to the data.
+- **JavaScript:** executes procedural logic through Snowflake's JavaScript stored-procedure API, including issuing SQL statements and consuming result sets. It is useful in established JavaScript procedure estates, but it is not the only option.
+- **Python (Snowpark):** useful when Python libraries and Python-oriented logic are valuable. The handler runs in Snowflake's managed procedure environment; it is not equivalent to an unrestricted Python process on a VM.
+- **Java and Scala (Snowpark):** useful for JVM/Snowpark ecosystems and packaged application logic.
+
+The correct choice depends on the work, dependency requirements, team skills, deployment model, and runtime constraints. Do not choose a language merely because it is familiar.
+
+### 2. Procedure versus function versus task versus external orchestration
+
+A stored procedure is appropriate for imperative workflows: validate inputs, execute multiple SQL statements, manage explicit control flow, handle errors, and return a status/result.
+
+A UDF is intended to compute and return a value as part of a SQL expression; it is not a substitute for a multi-statement workflow with side effects. A Task schedules work and can call SQL or a procedure; it is a scheduling/orchestration primitive, not a procedural language. External orchestration is usually preferable when the workflow must coordinate APIs, multiple databases, object storage, human approvals, or an organization's cross-platform retry and deployment controls.
+
+Prefer set-based SQL over row-by-row loops. A procedure that issues one statement per record usually creates avoidable statement overhead and poor scalability. Let SQL process sets; use procedural code to coordinate meaningful steps.
+
+### 3. Minimal SQL Scripting example
+
+This example demonstrates input validation, a transaction, and exception propagation. It assumes the target and audit tables already exist and that the caller has the necessary privileges.
+
+~~~sql
+CREATE OR REPLACE PROCEDURE apply_customer_batch(p_batch_id STRING)
+RETURNS STRING
+LANGUAGE SQL
+EXECUTE AS CALLER
+AS
+$$
+DECLARE
+    v_rows NUMBER DEFAULT 0;
+BEGIN
+    IF (p_batch_id IS NULL OR TRIM(p_batch_id) = '') THEN
+        RAISE STATEMENT_ERROR WITH MESSAGE = 'batch_id is required';
+    END IF;
+
+    BEGIN TRANSACTION;
+
+    MERGE INTO curated.customer AS tgt
+    USING (
+        SELECT customer_id, customer_name, source_version, event_id
+        FROM staging.customer_batch
+        WHERE batch_id = :p_batch_id
+        QUALIFY ROW_NUMBER() OVER (
+            PARTITION BY customer_id
+            ORDER BY source_version DESC, event_id DESC
+        ) = 1
+    ) AS src
+      ON tgt.customer_id = src.customer_id
+    WHEN MATCHED THEN UPDATE SET
+        customer_name = src.customer_name,
+        source_version = src.source_version
+    WHEN NOT MATCHED THEN INSERT
+        (customer_id, customer_name, source_version)
+        VALUES (src.customer_id, src.customer_name, src.source_version);
+
+    v_rows := SQLROWCOUNT;
+
+    INSERT INTO ops.batch_audit(batch_id, status, affected_rows, completed_at)
+    VALUES (:p_batch_id, 'APPLIED', :v_rows, CURRENT_TIMESTAMP());
+
+    COMMIT;
+    RETURN 'APPLIED: ' || v_rows || ' rows';
+
+EXCEPTION
+    WHEN OTHER THEN
+        ROLLBACK;
+        RAISE;
+END;
+$$;
+~~~
+
+This is a teaching example, not a complete production framework. It assumes source_version plus event_id defines a stable order and that the batch is a complete, validated input. The audit design must distinguish an attempted batch from an applied batch and support reconciliation after an ambiguous client disconnect. Validate SQL Scripting diagnostic-variable semantics and the exact procedure signature in the target Snowflake release before adopting code in production.
+
+### 4. Rights are part of the API contract
+
+- **Owner's rights** (the default) execute mostly with the procedure owner's privileges. This supports controlled delegation, but can expose powerful operations if the procedure accepts arbitrary object names or SQL.
+- **Caller's rights** execute with the caller's privileges and are appropriate when the procedure should not exceed the caller's access.
+- **Restricted caller's rights** provide a constrained caller-rights model for supported scenarios, allowing the procedure owner to limit which caller privileges can be used.
+- These modes are mutually exclusive for a procedure. They are not a replacement for a carefully designed role model.
+
+Use least privilege, validate allowed operations and object scope, and avoid turning a privileged owner's-rights procedure into a generic arbitrary-SQL endpoint. Where appropriate, use references to constrain which objects are accessed.
+
+### 5. Dynamic SQL and error handling
+
+Bind values rather than concatenating user-provided values into SQL text. Identifiers (database, schema, table, and column names) generally cannot be treated as ordinary value binds; validate them against an allow-list and use the language's identifier-safe facilities where available.
+
+Handle expected business conditions explicitly and allow unexpected errors to fail visibly. Return structured error/status information only when the caller can act on it; do not swallow errors and report success. Capture query IDs and diagnostic context where practical, while excluding secrets and sensitive payloads from logs.
+
+### 6. Transaction boundaries are not nested-transaction magic
+
+Stored procedures are not automatically atomic: a failure in one statement does not by itself guarantee that all earlier successful statements are rolled back. Use an explicit transaction when a group of DML statements must commit or roll back as one unit. Transaction scope has important rules:
+
+- A transaction can be entirely inside a procedure or a procedure can execute entirely inside a transaction opened by its caller.
+- A transaction cannot be started outside a procedure and completed inside it, or started inside and completed after returning from it.
+- A transaction started in one procedure cannot be committed or rolled back by another procedure.
+- Scoped transactions in nested procedure calls are separate transactions, not ordinary nested savepoints.
+- DDL and other statements that implicitly commit can conflict with an active transaction in another scope.
+
+Pair each BEGIN with its COMMIT or ROLLBACK in the same scope. Do not assume that a procedure call makes several external systems atomic. A Python audit write, for example, is not automatically part of a Snowflake transaction.
+
+### 7. Testing and operational design
+
+Test at several levels:
+
+- **Unit/logic tests:** input validation, branching, deterministic deduplication, and returned status.
+- **Snowflake integration tests:** actual SQL behavior, transaction rollback, stream consumption where relevant, data types, and procedure rights.
+- **Negative tests:** missing batch, duplicate source keys, malformed values, missing grants, invalid identifiers, and injected SQL strings.
+- **Concurrency tests:** two invocations for the same batch, overlapping keys, and lock/contention behavior.
+- **Recovery tests:** procedure commits but client loses the response; retry must inspect durable batch evidence instead of assuming failure.
+
+Record procedure version, batch/run ID, caller/role, query IDs, start/end times, row counts, status, and error class. Make the procedure's retry contract explicit.
+
+### 8. Evaluation signals
+
+- **Weak:** Claims JavaScript is mandatory, treats procedures as unrestricted server scripts, or assumes nested transactions/savepoints behave like another RDBMS.
+- **Competent:** Knows multiple languages, basic rights modes, and exception handling.
+- **Strong:** Chooses the abstraction based on execution needs, explains rights and transaction scope, uses set-based SQL, and tests failure/replay behavior.
+- **Exceptional:** Designs a narrow privilege boundary, safe dynamic SQL, deployment/version strategy, observability, concurrency behavior, and reconciliation for ambiguous outcomes.
+
+**Red flags:** arbitrary SQL through metadata; owner's-rights procedures with broad privileges and no allow-list; per-row SQL loops; swallowed exceptions; claiming cross-system atomicity.
+
+### 9. Authoritative references
+
+- [Stored procedures overview and supported languages](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
+- [CREATE PROCEDURE reference](https://docs.snowflake.com/en/sql-reference/sql/create-procedure)
+- [Caller's rights and owner's rights](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights)
+- [Transactions and stored procedures](https://docs.snowflake.com/en/sql-reference/transactions)
+- [Streams and change metadata](https://docs.snowflake.com/en/user-guide/streams-intro)
+- [Stream staleness and retention](https://docs.snowflake.com/en/user-guide/streams-intro#data-retention-period-and-staleness)
+- [Query Profile](https://docs.snowflake.com/en/user-guide/ui-query-profile)
+- [EXPLAIN](https://docs.snowflake.com/en/sql-reference/sql/explain)
+- [Loading data with schema detection and evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution)
