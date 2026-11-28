@@ -21,14 +21,14 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **51 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and fifteen additional questions consolidated from the senior-engineer interview discussion: one EMR, three file-format/XML, three GenAI/agentic, two practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **52 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and fifteen additional questions consolidated from the senior-engineer interview discussion: one EMR, three file-format/XML, three GenAI/agentic, two practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
 A source-text audit of the current default branch verified:
 
-- 51 primary question headings across 18 question files.
-- 51 corresponding answer headings across 18 answer files.
+- 52 primary question headings across 19 question files.
+- 52 corresponding answer headings across 19 answer files.
 - No duplicate primary question IDs.
 - Every question has one explicit ID anchor and one answer link using that ID.
 - Every answer has its matching explicit ID anchor and one backlink to the corresponding question file.
@@ -49,6 +49,10 @@ Added Q-PRACTICAL-SPARK-001 under practical challenges with a linked detailed an
 ## Snowflake and Python framework engineering increment
 
 Added Q-SF-FWK-001 and Q-PY-FWK-001 as separate progressive interview sequences with detailed worked answers and reciprocal explicit anchors. The Snowflake scenario covers workload isolation, Query Profile diagnosis, clustering decisions, file-level ingestion tracking, deterministic MERGE/replay semantics, transaction and audit recovery, Streams/Tasks, platform security, and cost attribution. The Python scenario covers package layout, dependency and artifact management, dependency inversion, metadata boundaries, bounded concurrency, retry classification, structured observability, unit versus integration testing, CI, and consumer deprecation. The contribution extends existing Snowflake and Python topic collections rather than duplicating the general senior ownership question. The examples are instructional; no Snowflake or external integration tests were executed as part of this repository update.
+
+## End-to-end metadata-driven ingestion framework exercise
+
+Added Q-PRACTICAL-FW-001 as an implementation-oriented interview exercise with a reciprocal detailed answer. It deliberately integrates existing Python, ingestion, object-storage publication, Snowflake, and testing material rather than restating their standalone questions. The scenario supplies a CDC event contract and expected current-state output, then probes metadata boundaries, immutable batch publication, deterministic version handling, delete tombstones, ambiguous commit recovery, concurrency limits, reconciliation, and failure-injection tests. The answer explicitly distinguishes platform guarantees from application-level protocols and calls out that a physical delete without retained version state can allow an older event to resurrect a row. The SQL/Python snippets are instructional and have not been executed against Snowflake or cloud infrastructure.
 
 ## Progress rules
 
