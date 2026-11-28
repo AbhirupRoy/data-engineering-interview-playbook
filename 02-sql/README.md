@@ -24,3 +24,7 @@
 - Large-volume analytical SQL and database-specific behavior.
 
 SQL exercises should include schemas, representative rows, expected results, and a clear explanation of query logic and edge cases.
+
+## Additional analytical SQL coverage
+
+The [analytical SQL collection](questions/01-analytical-sql-and-window-functions.md) also covers running totals, LAG/LEAD, frequency ranking, ROLLUP, GROUPING, genuine NULL versus subtotal NULL, and large-aggregation performance.
