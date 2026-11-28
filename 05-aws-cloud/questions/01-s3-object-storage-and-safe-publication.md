@@ -45,3 +45,38 @@ A daily ingestion job writes partitioned Parquet data to S3. The job can fail af
 6. When would you use a table format instead of a custom manifest protocol?
 
 **Answer:** [Read the detailed answer](../answers/01-s3-object-storage-and-safe-publication-answers.md#q-aws-s3-002)
+
+
+<a id="q-aws-obj-001"></a>
+
+## Q-AWS-OBJ-001 — Design Safe Dataset Publication Across Amazon S3 and Google Cloud Storage
+
+**Difficulty:** Senior  
+**Category:** Cloud object storage, concurrency, and data publication  
+**Question type:** Comparative design + failure analysis
+
+**Primary question**
+
+A data ingestion framework must publish large, multi-file Parquet datasets to either Amazon S3 or Google Cloud Storage (GCS). Consumers must never treat an incomplete run as a committed dataset. Jobs can fail midway, retry, or run concurrently for the same logical batch.
+
+Design a provider-aware publication protocol. Explain which guarantees are provided by each object store for an individual object, which guarantees do not extend across a collection of objects, and how you would make retries and concurrent publication safe.
+
+Your answer should compare:
+- Object visibility and read-after-write consistency.
+- The meaning and limitations of rename/copy/delete.
+- Conditional writes and generation/version preconditions.
+- Staging prefixes, manifests, commit markers, and reader behavior.
+- Retry handling, stale writers, cleanup, and reconciliation.
+
+**Progressive follow-ups**
+
+1. If GCS makes an individual object replacement atomic and strongly consistent, why is that not enough to publish a dataset containing hundreds of Parquet files?
+2. How would you implement create-if-absent for a commit marker in S3 and GCS?
+3. How would you protect a mutable latest pointer from a stale writer overwriting a newer publication?
+4. Why should an S3 ETag not automatically be treated as a content checksum?
+5. What happens if a job uploads all data files but crashes before publishing the manifest?
+6. How should readers behave when a manifest exists but one referenced object is missing or has an unexpected generation/version?
+7. How would your design change if two workers legitimately publish corrections for the same logical batch?
+8. What would you test with injected failures and concurrent writers?
+
+**Answer:** [Read the detailed answer](../answers/01-s3-object-storage-and-safe-publication-answers.md#q-aws-obj-001)
