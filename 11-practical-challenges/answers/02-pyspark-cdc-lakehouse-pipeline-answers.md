@@ -103,6 +103,7 @@ def transform_cdc(
         & F.col("customer_id").isNotNull()
         & F.col("event_sequence").isNotNull()
         & F.col("event_ts").isNotNull()
+        & F.col("operation").isNotNull()
         & F.col("operation").isin("I", "U", "D")
     )
 
@@ -114,8 +115,35 @@ def transform_cdc(
 
     valid_events = normalized.filter(structurally_valid)
 
-    # event_sequence is the business ordering. event_ts and event_id are
-    # deterministic tie-breakers under the stated source contract.
+    # A repeated event at the same transaction/revision is acceptable only
+    # when its business payload is identical. Conflicting payloads at one
+    # sequence have no defensible winner and must be quarantined.
+    payload_versions = (
+        valid_events
+        .groupBy("transaction_id", "event_sequence")
+        .agg(
+            F.countDistinct(
+                F.struct("customer_id", "operation", "event_ts", "amount_raw")
+            ).alias("_payload_versions")
+        )
+        .filter(F.col("_payload_versions") > 1)
+        .select("transaction_id", "event_sequence")
+    )
+
+    conflicting_rejects = (
+        valid_events
+        .join(payload_versions, ["transaction_id", "event_sequence"], "inner")
+        .withColumn("reject_reason", F.lit("CONFLICTING_CDC_SEQUENCE"))
+    )
+
+    unambiguous_events = valid_events.join(
+        payload_versions,
+        ["transaction_id", "event_sequence"],
+        "left_anti",
+    )
+
+    # event_sequence is the business ordering. event_ts and event_id only
+    # make identical same-sequence replays deterministic.
     latest_per_transaction = Window.partitionBy("transaction_id").orderBy(
         F.col("event_sequence").desc(),
         F.col("event_ts").desc(),
@@ -123,7 +151,7 @@ def transform_cdc(
     )
 
     latest_events = (
-        valid_events
+        unambiguous_events
         .withColumn("_event_rank", F.row_number().over(latest_per_transaction))
         .filter(F.col("_event_rank") == 1)
         .drop("_event_rank")
@@ -201,6 +229,7 @@ def transform_cdc(
 
     quarantine = (
         structural_rejects
+        .unionByName(conflicting_rejects)
         .unionByName(amount_rejects)
         .unionByName(unknown_customer_rejects)
     )
@@ -211,7 +240,7 @@ def transform_cdc(
 **Important production considerations**
 
 - The dimension uniqueness checks trigger Spark actions. For a very large dimension, enforce uniqueness in an upstream quality gate or validated dimension publication process rather than rescanning it in every fact job.
-- If multiple events can share transaction_id and event_sequence with conflicting values, detect that before row_number. The example assumes the source contract makes ordering deterministic.
+- Conflicting payloads for the same transaction_id and event_sequence are detected and quarantined before row_number. event_ts and event_id only break ties among identical payload replays; they do not invent business precedence for conflicting revisions.
 - try_cast deliberately converts invalid amounts to NULL so they can be quarantined. It does not define whether a negative amount is valid; that is a separate business rule.
 - A NULL city is not automatically an unknown customer. Decide whether a known customer with no city is allowed, rejected, or mapped to a governed unknown-city value.
 - The left join makes unknown customer IDs observable. An inner join would silently drop them.
@@ -235,7 +264,7 @@ Expected aggregate:
 | 2026-01-01 | Kolkata | 3 | 24.00 |
 | 2026-01-02 | Pune | 1 | 3.00 |
 
-The expected quarantine categories are INVALID_OR_OVERFLOWING_AMOUNT and UNKNOWN_CUSTOMER_ID. Add a null transaction/customer key to verify INVALID_EVENT_STRUCTURE.
+The expected quarantine categories are INVALID_OR_OVERFLOWING_AMOUNT and UNKNOWN_CUSTOMER_ID. Add a null transaction/customer key to verify INVALID_EVENT_STRUCTURE and CONFLICTING_CDC_SEQUENCE.
 
 ### 6. Write partitioned output with a publication contract
 
@@ -426,7 +455,7 @@ def test_duplicate_customer_dimension_fails(spark):
 Additional tests worth adding:
 - Null transaction_id/customer_id/event_sequence/event_ts/event_id.
 - Unsupported operation values and whitespace/lowercase operations.
-- Conflicting payloads with the same transaction_id and event_sequence.
+- Conflicting payloads with the same transaction_id and event_sequence; verify they are quarantined with CONFLICTING_CDC_SEQUENCE.
 - Amount overflow and negative amounts according to the business contract.
 - A known customer with null city.
 - Empty input and multiple Parquet input files.
