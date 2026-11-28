@@ -343,7 +343,7 @@ Useful Spark UI evidence includes:
 
 A long-tail task is a clue, not proof of skew. Correlate task input/shuffle sizes with key distribution and the physical plan.
 
-See the official [Spark 3.5.9 configuration reference](https://spark.apache.org/docs/3.5.9/configuration.html) and [Spark SQL performance tuning guide](https://spark.apache.org/docs/3.5.5/sql-performance-tuning.html) for AQE and skew-join behavior.
+See the official [Spark 3.5.9 configuration reference](https://spark.apache.org/docs/3.5.9/configuration.html), [Spark SQL performance tuning guide](https://spark.apache.org/docs/3.5.7/sql-performance-tuning.html), and [ANSI compliance guide](https://spark.apache.org/docs/3.5.8/sql-ref-ansi-compliance.html) for AQE, skew-join behavior, and `try_cast` semantics.
 
 ### 8. Partition sizing and file layout
 
