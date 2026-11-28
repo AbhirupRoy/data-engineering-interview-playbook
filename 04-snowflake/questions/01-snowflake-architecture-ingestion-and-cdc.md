@@ -15,6 +15,8 @@ Explain how Snowflake stores table data in micro-partitions and how metadata ena
 **Follow-ups**
 
 1. What information in the query profile indicates pruning effectiveness?
+2. How does EXPLAIN differ from the actual Query Profile? What can each tell you before and after execution?
+3. Which operator-level statistics would you inspect for scan volume, join cardinality, spill, and expensive steps?
 2. What is the role of clustering, and when can reclustering cost more than it saves?
 3. How do selective predicates and data layout interact?
 4. How would you distinguish poor pruning from warehouse resource contention?
@@ -61,6 +63,8 @@ Design an incremental pipeline in Snowflake that captures inserts, updates, and 
 
 1. What does a Stream represent, and how does its offset advance?
 2. What happens when a transaction consumes stream data but the target MERGE fails?
+3. How are UPDATE records represented in a standard stream, and how do METADATA$ACTION and METADATA$ISUPDATE affect delete handling?
+4. How would you prove replay safety when a task or client fails around commit?
 3. How do you handle delete records and update ordering?
 4. What are the implications of multiple consumers?
 5. When would you use append-only streams or another CDC source?
@@ -82,7 +86,8 @@ A VARIANT column contains nested JSON with optional fields and arrays. Show how 
 
 **Follow-ups**
 
-1. What is the difference between a missing path and an explicit JSON null?
+1. How would you load and query JSON, Avro, and Parquet, and when would you retain raw records in VARIANT versus project typed columns?
+2. What is the difference between a missing path and an explicit JSON null?
 2. How does FLATTEN change row cardinality?
 3. How do you avoid accidental row multiplication when flattening multiple arrays?
 4. When should frequently queried fields be projected into typed columns?
@@ -111,3 +116,28 @@ A query became slower and more expensive after a data-volume increase. Walk thro
 5. How do you prove a tuning change improved the workload rather than just moving the cost?
 
 **Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-ops-001)
+
+
+<a id="q-sf-proc-001"></a>
+
+## Q-SF-PROC-001 — Design and Choose Snowflake Stored Procedures
+
+**Difficulty:** Senior  
+**Category:** Procedural SQL, platform extensibility, security, and transactions  
+**Question type:** Comparative design + implementation
+
+**Primary question**
+
+You need to implement reusable operational logic in Snowflake: validate a batch, apply transformations, write audit information, and return a structured status. How would you choose between Snowflake Scripting, JavaScript, Python, Java, or Scala stored procedures? Explain execution rights, transaction boundaries, error handling, testing, and when a stored procedure is the wrong abstraction.
+
+**Progressive follow-ups**
+
+1. Is JavaScript the only language available for Snowflake stored procedures? Compare the supported handler languages and their practical trade-offs.
+2. When would you choose a SQL UDF, stored procedure, task, Snowpark code, or an external orchestration service?
+3. Explain owner's rights versus caller's rights. How can a procedure become a privilege-escalation boundary if designed carelessly?
+4. Can a transaction begin outside a procedure and be committed inside it? What happens with nested procedure calls and scoped transactions?
+5. How would you bind values safely when constructing dynamic SQL? Why are identifiers a separate problem?
+6. How would you test success, SQL errors, rollback, privilege failures, and concurrent invocations?
+7. A procedure performs a long loop and executes one SQL statement per row. How would you redesign it?
+
+**Answer:** [Read the detailed answer](../answers/01-snowflake-architecture-ingestion-and-cdc-answers.md#q-sf-proc-001)
