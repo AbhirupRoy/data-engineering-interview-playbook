@@ -15,28 +15,28 @@ Track which interview material has been recovered from Project chat sessions, co
 | Hive and warehouse engineering discussion | Hive data model design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, query optimization, security, and split-brain diagnosis | SQL: Q-SQL-HIVE-001/002 (including authorization follow-up); dimensional modeling: Q-SQL-MODEL-001; service-specific HA depth remains a gap |
 | Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
-| Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Evaluation approach and Snowflake question development |
+| Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Snowflake: Q-SF-FWK-001; Python: Q-PY-FWK-001; detailed answer collections in both topics |
 | Snowflake Interview Questions | Stored procedures, query execution plans/profiles, CDC, and semi-structured data | Snowflake |
 
 The accessible context includes summaries of some older chats rather than every complete transcript. Do not claim verbatim recovery where only a summary is available. Preserve exact prompts and follow-ups whenever their original chat content is available; otherwise identify additions as consolidated, reconstructed, or extended.
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions add fifteen primary questions, bringing the current total to **49 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions add fifteen primary questions, bringing the current total to **51 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
-| Python and testing | 11 |
+| Python and testing | 12 |
 | SQL, Hive, and dimensional modeling | 7 |
 | PySpark | 8 |
-| Snowflake | 5 |
+| Snowflake | 6 |
 | AWS/S3 and EMR | 3 |
 | Data ingestion | 4 |
 | Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 2 |
 | Interview evaluation | 1 |
-| **Total** | **49** |
+| **Total** | **51** |
 
 ## Provenance labels
 
@@ -54,7 +54,7 @@ The following areas from the interview discussion still need deeper coverage or 
 - Hive: deeper service-specific HA/split-brain scenarios tied to a concrete metastore, catalog, and coordination architecture; authorization concepts are covered at an introductory level.
 - GenAI: deeper Qdrant/vector retrieval, evaluation datasets, agent workflow orchestration, and security threat models.
 - Practical exercises: complete runnable PySpark/SQL test fixtures and a larger skewed-data exercise.
-- The complete Snowflake experienced-level question set and original progressive answers.
+- Further Snowflake depth remains: stored procedures, Time Travel/Fail-safe recovery, Snowpipe/Snowpipe Streaming, Dynamic Tables, Snowpark, secure sharing, and version-specific operational details. The new framework-engineering sequence covers a substantial subset of the experienced-level material, but not the entire Snowflake platform.
 - Any additional historical Python, SQL, Snowflake, or system-design questions not represented in the accessible summaries.
 
 ## Migration integrity
