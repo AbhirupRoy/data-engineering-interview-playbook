@@ -23,12 +23,12 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **62 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **63 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
 | Python and testing | 13 |
-| SQL, Hive, and dimensional modeling | 9 |
+| SQL, Hive, and dimensional modeling | 10 |
 | PySpark | 9 |
 | Snowflake | 11 |
 | AWS/S3, Glue, and EMR | 4 |
@@ -37,7 +37,7 @@ The initial consolidated tranche contained 32 primary questions across six domai
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 3 |
 | Interview evaluation | 1 |
-| **Total** | **62** |
+| **Total** | **63** |
 
 ## Provenance labels
 
@@ -70,3 +70,5 @@ The following areas from the interview discussion still need deeper coverage or 
 | Current session — Python, SQL, Pandas, PySpark, and platform interview discussion | Mutable defaults and __init__ behavior; shallow/deep copy; generators; Pandas practical operations; running totals, frequency ranking, LEAD/LAG, ROLLUP/GROUPING; Spark driver/executor OOM, GC, caching and optimization; Glue DynamicFrame/DataFrame, Glue security, data modeling, JSON parsing, Scala/Java concepts | Existing Q-PY-ADV-001/002/003 reused; new Pandas Q-PY-DATA-001, SQL Q-SQL-WIN-003 and Q-SQL-AGG-001, and Spark Q-SPARK-MEM-001 added. Remaining prompts require relevance and duplication review. This row records session provenance; it does not claim every historical prompt has been added.
 
 | Current session — AWS Glue prompts | DynamicFrame versus Spark DataFrame; encryption and security in Glue processing pipelines | Added Q-AWS-GLUE-001 with detailed developer-oriented answer covering schema resolution, bookmark limitations, IAM/KMS/TLS, logging, replay safety, tests, and performance. |
+
+| Current session — SQL window aggregation follow-up | Daily sales, month-to-date running total, and per-order percentage contribution to monthly sales; optimization for 500 million rows | Added Q-SQL-WIN-004 to the analytical SQL question/answer collection with sample data, expected output, grain clarification, edge cases, and large-scale optimization reasoning. |
