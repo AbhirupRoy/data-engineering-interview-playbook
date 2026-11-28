@@ -21,7 +21,7 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **65 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **66 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
@@ -117,3 +117,8 @@ The current session adds five primary question-answer pairs: Q-PY-DATA-001 (Pand
 ## SQL window aggregation extension
 
 Added Q-SQL-WIN-004 for daily sales, month-to-date cumulative sales, and each order's percentage of its full calendar-month total. The answer defines the order-grain output, aggregates to daily grain before the MTD window, includes sample data and expected output, and addresses partial-month filters, NULLs, refunds, decimal precision, and zero denominators. The 500-million-row follow-up covers pruning, early aggregation, output grain, CTE materialization, maintained summaries, and actual-plan validation. SQL is illustrative; date-truncation and bind syntax must be adapted to the target engine.
+
+
+## Cross-engine SQL tuning addition
+
+Added Q-SQL-TUNE-001 as a new SQL question-and-answer pair. It uses one shared query for Spark SQL and Snowflake, with a monthly product/category revenue scenario, threshold-before-ranking semantics, deterministic tie handling, sample data, expected output, join-cardinality and SCD2 caveats, and engine-specific plan diagnosis. The answer distinguishes logical query portability from physical execution differences. SQL is instructional and has not been executed against Spark or Snowflake in this contribution.
