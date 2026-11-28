@@ -21,13 +21,13 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **57 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **62 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
 The last recorded repository-wide source-text audit verified 52 primary question headings across 19 question files and 52 corresponding answer headings across 19 answer files, with no duplicate IDs, missing answers, or orphan answer headings at that time.
 
-Five subsequent Snowflake contributions—Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, Q-SF-DT-001, and Q-SF-SP-001—bring the maintained inventory to 57 primary question-and-answer pairs across 24 question files and 24 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A new repository-wide duplicate-ID and broken-link audit has not been run in this update.
+Five subsequent Snowflake contributions—Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, Q-SF-DT-001, and Q-SF-SP-001—bring the maintained inventory to 62 primary question-and-answer pairs across 24 question files and 24 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A new repository-wide duplicate-ID and broken-link audit has not been run in this update.
 
 This is a source-text and link-target check, not a claim that SQL/Python/Spark examples were executed, every external platform behavior was tested, or GitHub's rendered Markdown was browser-tested. No CI run is implied.
 
@@ -108,3 +108,8 @@ Extended existing Python coverage for mutable defaults, instance initialization,
 ## AWS Glue developer coverage
 
 Added Q-AWS-GLUE-001 for developer-facing Glue ETL design: DynamicFrame/DataFrame boundaries, schema ambiguity and drift, bookmarks versus sink idempotency, IAM/KMS/TLS/logging security, testing, and worker/performance trade-offs. This is implementation and pipeline engineering coverage, not an AWS administrator question.
+
+
+## Latest cross-domain additions
+
+The current session adds five primary question-answer pairs: Q-PY-DATA-001 (Pandas), Q-SQL-WIN-003 (running totals/LAG/LEAD/frequency), Q-SQL-AGG-001 (ROLLUP/GROUPING), Q-SPARK-MEM-001 (driver/executor memory and GC), and Q-AWS-GLUE-001 (Glue developer engineering). Existing Python questions Q-PY-ADV-001/002/003 were reused rather than duplicated. Reciprocal anchors and topic navigation were added for the new pairs. Repository-wide link validation remains to be completed after these additions.
