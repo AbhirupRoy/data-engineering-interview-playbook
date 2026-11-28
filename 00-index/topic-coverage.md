@@ -9,7 +9,7 @@ This map defines intended scope and current content status. Status refers to the
 | [Advanced Python](../01-python/README.md) | Language internals, data structures, concurrency, APIs, reliability, testing | In progress |
 | [SQL and databases](../02-sql/README.md) | Query reasoning, windows, transactions, modeling, Hive, optimization | In progress |
 | [PySpark and Apache Spark](../03-pyspark/README.md) | Execution model, serialization, optimization, memory, skew, streaming | In progress |
-| [Snowflake](../04-snowflake/README.md) | Architecture, ingestion, CDC, performance, governance, cost | In progress |
+| [Snowflake](../04-snowflake/README.md) | Developer-focused SQL, Snowpark/Python, ingestion and CDC implementation, query performance, pipeline reliability, and application-level cost/security decisions; exclude administrator training | In progress |
 | [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, EMR, Glue, messaging, operations, cost | In progress |
 | [Data ingestion](../06-data-ingestion/README.md) | APIs, databases, files, metadata-driven frameworks, recovery | In progress |
 | [Streaming](../07-streaming/README.md) | Kafka, delivery semantics, event time, state, fault tolerance | Planned |
@@ -86,3 +86,10 @@ Added Q-SF-LOAD-001 with a separate detailed answer comparing bulk COPY INTO, Sn
 ## Snowflake Dynamic Tables, Streams, and Tasks increment
 
 Added Q-SF-DT-001 with a detailed answer comparing declarative Dynamic Tables with explicit Streams/Tasks orchestration. It covers target-lag semantics, refresh modes and incrementalization, dependency graphs, refresh monitoring and recovery, stream offsets/staleness/multiple consumers, triggered tasks, streams on incrementally refreshed Dynamic Tables, and transactional outbox design for external side effects. The question and answer use matching explicit anchors and reciprocal relative links. SQL is illustrative and has not been executed against a Snowflake account; version-sensitive platform details should be rechecked against the linked current Snowflake documentation before production use. Snowflake remains In progress.
+
+
+## Snowflake developer-track scope decision
+
+The Snowflake collection is explicitly scoped to experienced developers and data engineers who implement data pipelines, transformations, and Python integrations. Administrator-oriented topics such as account/user provisioning and organization-level configuration are not roadmap goals. Security, governance, and operational topics remain only where they materially affect application implementation.
+
+The bounded next milestone is **Snowflake Developer Core v1**: add a substantive Snowpark Python question-and-answer pair, review and close only genuine Snowflake-specific advanced SQL gaps by extending existing material where possible, and update navigation/coverage. Then pause Snowflake expansion. The Python Connector and developer-level operational/security topics remain later backlog rather than prerequisites for this milestone.
