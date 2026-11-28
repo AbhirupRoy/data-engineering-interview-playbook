@@ -286,6 +286,97 @@ Expected aggregate:
 
 The expected quarantine categories are INVALID_OR_OVERFLOWING_AMOUNT and UNKNOWN_CUSTOMER_ID. Add a null transaction/customer key to verify INVALID_EVENT_STRUCTURE and CONFLICTING_CDC_SEQUENCE.
 
+### Minimal job entry point
+
+The following wrapper connects the input reads, transformation, and two output datasets. The attempt ID should be unique for each execution attempt; the orchestrator publishes a run-level pointer only after both writes and validation succeed.
+
+~~~python
+import argparse
+
+from pyspark.sql import SparkSession
+
+
+def run_pipeline(
+    spark: SparkSession,
+    events_path: str,
+    customers_path: str,
+    output_root: str,
+    run_id: str,
+    attempt_id: str,
+) -> str:
+    events = spark.read.schema(EVENT_SCHEMA).parquet(events_path)
+    customers = spark.read.schema(CUSTOMER_SCHEMA).parquet(customers_path)
+
+    aggregates, quarantine = transform_cdc(events, customers)
+
+    attempt_path = (
+        f"{output_root.rstrip('/')}/run_id={run_id}/attempt_id={attempt_id}"
+    )
+
+    # Do not overwrite a previous attempt. A failed attempt remains
+    # unpublished and can be investigated or cleaned up by retention policy.
+    (
+        aggregates.write
+        .mode("errorifexists")
+        .format("parquet")
+        .partitionBy("event_date")
+        .save(f"{attempt_path}/aggregates")
+    )
+    (
+        quarantine.write
+        .mode("errorifexists")
+        .format("parquet")
+        .save(f"{attempt_path}/quarantine")
+    )
+
+    return attempt_path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--events", required=True)
+    parser.add_argument("--customers", required=True)
+    parser.add_argument("--output-root", required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--attempt-id", required=True)
+    args = parser.parse_args()
+
+    spark = (
+        SparkSession.builder
+        .appName("transaction-cdc-aggregation")
+        .getOrCreate()
+    )
+    try:
+        completed_attempt_path = run_pipeline(
+            spark=spark,
+            events_path=args.events,
+            customers_path=args.customers,
+            output_root=args.output_root,
+            run_id=args.run_id,
+            attempt_id=args.attempt_id,
+        )
+        print(f"Output written to unpublished attempt: {completed_attempt_path}")
+    finally:
+        spark.stop()
+
+
+if __name__ == "__main__":
+    main()
+~~~
+
+Example invocation:
+
+~~~bash
+spark-submit pipeline.py \
+  --events s3a://company-data/bronze/transaction-cdc/run_date=2026-01-02/ \
+  --customers s3a://company-data/reference/customers/current/ \
+  --output-root s3a://company-data/silver/daily-city-transactions \
+  --run-id 2026-01-02 \
+  --attempt-id attempt-001
+~~~
+
+This wrapper deliberately does not create the final publication marker. The orchestration layer must validate both outputs and publish a manifest/pointer using a conditional or transactional operation. Readers must ignore attempt paths that are not referenced by a successful run-level publication record.
+
 ### 6. Write partitioned output with a publication contract
 
 For a one-off local exercise, a direct write is enough to inspect the result:
