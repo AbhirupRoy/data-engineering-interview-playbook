@@ -21,7 +21,7 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **62 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **63 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
@@ -113,3 +113,7 @@ Added Q-AWS-GLUE-001 for developer-facing Glue ETL design: DynamicFrame/DataFram
 ## Latest cross-domain additions
 
 The current session adds five primary question-answer pairs: Q-PY-DATA-001 (Pandas), Q-SQL-WIN-003 (running totals/LAG/LEAD/frequency), Q-SQL-AGG-001 (ROLLUP/GROUPING), Q-SPARK-MEM-001 (driver/executor memory and GC), and Q-AWS-GLUE-001 (Glue developer engineering). Existing Python questions Q-PY-ADV-001/002/003 were reused rather than duplicated. Reciprocal anchors and topic navigation were added for the new pairs. Repository-wide link validation remains to be completed after these additions.
+
+## SQL window aggregation extension
+
+Added Q-SQL-WIN-004 for daily sales, month-to-date cumulative sales, and each order's percentage of its full calendar-month total. The answer defines the order-grain output, aggregates to daily grain before the MTD window, includes sample data and expected output, and addresses partial-month filters, NULLs, refunds, decimal precision, and zero denominators. The 500-million-row follow-up covers pruning, early aggregation, output grain, CTE materialization, maintained summaries, and actual-plan validation. SQL is illustrative; date-truncation and bind syntax must be adapted to the target engine.
