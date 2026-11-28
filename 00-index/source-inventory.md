@@ -31,7 +31,7 @@ The initial consolidated tranche contained 32 primary questions across six domai
 | SQL, Hive, and dimensional modeling | 10 |
 | PySpark | 9 |
 | Snowflake | 11 |
-| AWS/S3, Glue, and EMR | 4 |
+| AWS/S3, Glue, and EMR | 5 |
 | Data ingestion | 4 |
 | Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
@@ -72,3 +72,6 @@ The following areas from the interview discussion still need deeper coverage or 
 | Current session — AWS Glue prompts | DynamicFrame versus Spark DataFrame; encryption and security in Glue processing pipelines | Added Q-AWS-GLUE-001 with detailed developer-oriented answer covering schema resolution, bookmark limitations, IAM/KMS/TLS, logging, replay safety, tests, and performance. |
 
 | Current session — SQL window aggregation follow-up | Daily sales, month-to-date running total, and per-order percentage contribution to monthly sales; optimization for 500 million rows | Added Q-SQL-WIN-004 to the analytical SQL question/answer collection with sample data, expected output, grain clarification, edge cases, and large-scale optimization reasoning. |
+
+
+| Current session — cross-cloud object publication follow-up | Provider-aware safe publication of multi-object Parquet datasets across S3 and GCS; conditional writes, manifests, generation/version preconditions, stale writers, and failure recovery | Q-AWS-OBJ-001 is paired with a detailed answer section in the existing S3/object-storage answer collection. |
