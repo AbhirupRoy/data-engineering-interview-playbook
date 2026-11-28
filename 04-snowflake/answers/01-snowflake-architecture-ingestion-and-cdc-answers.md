@@ -281,6 +281,7 @@ This is a teaching example, not a complete production framework. It assumes sour
 
 - **Owner's rights** (the default) execute mostly with the procedure owner's privileges. This supports controlled delegation, but can expose powerful operations if the procedure accepts arbitrary object names or SQL.
 - **Caller's rights** execute with the caller's privileges and are appropriate when the procedure should not exceed the caller's access.
+- **Restricted caller's rights** provide a constrained caller-rights model for supported scenarios, allowing the procedure owner to limit which caller privileges can be used.
 - These modes are mutually exclusive for a procedure. They are not a replacement for a carefully designed role model.
 
 Use least privilege, validate allowed operations and object scope, and avoid turning a privileged owner's-rights procedure into a generic arbitrary-SQL endpoint. Where appropriate, use references to constrain which objects are accessed.
@@ -293,7 +294,7 @@ Handle expected business conditions explicitly and allow unexpected errors to fa
 
 ### 6. Transaction boundaries are not nested-transaction magic
 
-Snowflake supports transactions in stored procedures, but transaction scope has important rules:
+Stored procedures are not automatically atomic: a failure in one statement does not by itself guarantee that all earlier successful statements are rolled back. Use an explicit transaction when a group of DML statements must commit or roll back as one unit. Transaction scope has important rules:
 
 - A transaction can be entirely inside a procedure or a procedure can execute entirely inside a transaction opened by its caller.
 - A transaction cannot be started outside a procedure and completed inside it, or started inside and completed after returning from it.
@@ -326,7 +327,12 @@ Record procedure version, batch/run ID, caller/role, query IDs, start/end times,
 
 ### 9. Authoritative references
 
-- [Stored procedures overview](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
+- [Stored procedures overview and supported languages](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-overview)
 - [CREATE PROCEDURE reference](https://docs.snowflake.com/en/sql-reference/sql/create-procedure)
 - [Caller's rights and owner's rights](https://docs.snowflake.com/en/developer-guide/stored-procedure/stored-procedures-rights)
 - [Transactions and stored procedures](https://docs.snowflake.com/en/sql-reference/transactions)
+- [Streams and change metadata](https://docs.snowflake.com/en/user-guide/streams-intro)
+- [Stream staleness and retention](https://docs.snowflake.com/en/user-guide/streams-intro#data-retention-period-and-staleness)
+- [Query Profile](https://docs.snowflake.com/en/user-guide/ui-query-profile)
+- [EXPLAIN](https://docs.snowflake.com/en/sql-reference/sql/explain)
+- [Loading data with schema detection and evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution)
