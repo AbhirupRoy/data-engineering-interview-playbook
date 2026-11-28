@@ -25,16 +25,11 @@ The repository now contains **54 primary questions across ten domains with subst
 
 ## Repository integrity review
 
-A source-text audit of the current default branch verified:
+The last recorded repository-wide source-text audit verified 52 primary question headings across 19 question files and 52 corresponding answer headings across 19 answer files, with no duplicate IDs, missing answers, or orphan answer headings at that time.
 
-- 54 primary question headings across 21 question files.
-- 54 corresponding answer headings across 21 answer files.
-- No duplicate primary question IDs.
-- Every question has one explicit ID anchor and one answer link using that ID.
-- Every answer has its matching explicit ID anchor and one backlink to the corresponding question file.
-- No missing or orphan answer headings were found in the inventory.
+Two subsequent Snowflake contributions—Q-SF-PROC-001 and Q-SF-REC-001—bring the maintained inventory to 54 primary question-and-answer pairs across 21 question files and 21 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A new repository-wide duplicate-ID and broken-link audit has not been run in this update.
 
-This is a repository-content and link-target audit. It does not claim that SQL/Python/Spark examples were executed, that every external platform behavior was tested, or that GitHub's rendered Markdown was browser-tested. No CI run is implied.
+This is a source-text and link-target check, not a claim that SQL/Python/Spark examples were executed, every external platform behavior was tested, or GitHub's rendered Markdown was browser-tested. No CI run is implied.
 
 ## Focused PySpark quality pass
 
