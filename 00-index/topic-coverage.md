@@ -21,7 +21,7 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **63 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **65 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
