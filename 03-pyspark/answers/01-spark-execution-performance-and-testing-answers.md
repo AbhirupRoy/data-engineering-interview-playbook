@@ -424,3 +424,49 @@ For a file-source integration test, write a bounded set of input files, start wi
 - **Exceptional:** Walks through ambiguous commit failures, batch identity, state/watermark semantics, and failure-injection tests.
 
 **Red flag:** claiming exactly-once output to ordinary append-only files solely because a checkpoint directory exists.
+
+<a id="q-spark-mem-001"></a>
+## Q-SPARK-MEM-001 — Diagnose Driver/Executor Memory Pressure and GC
+
+[Back to question](../questions/01-spark-execution-performance-and-testing.md#q-spark-mem-001)
+
+### Diagnose from evidence
+
+Correlate slow stages with executor GC time, peak execution/storage memory, memory and disk spill, shuffle read/write, task duration distribution, failed/retried tasks, executor loss reason, and physical-plan operators (Exchange, Sort, Aggregate, Join, Python evaluation). A few extreme tasks suggest skew; uniformly high spill suggests broad memory/shuffle pressure. GC is a symptom, not proof the collector is misconfigured.
+
+### Driver versus executor
+
+Driver pressure commonly follows collect(), large toPandas(), unbounded driver-side iteration, oversized broadcast construction, retained Python objects, or huge numbers of tiny tasks/partitions. The driver coordinates; it should not hold the full distributed dataset.
+
+Executor pressure occurs while tasks process partitions. Causes include oversized partitions, skewed joins/aggregations, shuffle/sort state, excessive caching, object-heavy RDD code, Python worker allocations, and too many concurrent tasks. JVM heap, Python worker memory, native allocations, and container limits are distinct.
+
+### A practical sequence
+
+1. Identify the failing process and exact failure: driver JVM OOM, executor JVM OOM, Python worker crash, container kill, or node OOM.
+2. Locate the failing stage and compare median/p95/max task duration, input, shuffle, spill, and GC.
+3. Inspect df.explain("formatted") for exchanges, sorts, joins, aggregates, broadcasts, and Python evaluation.
+4. Inspect partition sizes and key distribution; do not repartition blindly because repartition itself shuffles.
+5. Remove unused cache, choose persistence levels based on reuse and memory, and unpersist when finished.
+6. Reduce rows/columns before exchanges, prefer built-in expressions, pre-aggregate where correct, and handle hot keys explicitly.
+7. Re-run representative workloads and compare correctness, elapsed time, spill, GC, and peak memory.
+
+### JVM and memory configuration
+
+Frequent young collections may indicate high short-lived allocation; long old-generation/full collections can indicate retained objects or heap pressure. G1 may improve pause behavior for some workloads, but measure first and validate against the deployed Spark/JDK distribution. CMS is obsolete and removed from modern JDKs. Tune JVM options only after examining GC logs and identifying the affected driver/executor process.
+
+JVM heap holds JVM/Spark objects. Spark unified memory manages execution/storage usage within its configured region. Memory overhead covers non-heap/container needs; Python workers and native libraries can consume it. Increasing executor heap alone may not fix a container kill caused by Python/native memory. Off-heap is not a universal fix. Defaults and deploy-mode behavior vary by Spark version and cluster manager.
+
+| Evidence | Likely response |
+|---|---|
+| Driver OOM after collect/toPandas | Keep work distributed; aggregate/sample before transfer; bound driver results |
+| Few tasks dominate and spill | Diagnose skew; salt/split hot keys only when semantics permit |
+| All tasks spill after exchange | Reduce shuffled data; tune partition count using measured partition sizes |
+| GC high with many cached blocks | Remove unnecessary persistence; unpersist promptly |
+| Container killed while JVM heap appears below limit | Inspect Python/native/off-heap use and memory overhead |
+| Excessive tiny tasks | Reduce pathological partition counts carefully |
+
+repartition(n) causes a shuffle. coalesce(n) can reduce partitions with less movement but may create uneven, oversized partitions. Neither is automatically the right answer.
+
+### Evaluation
+
+Weak: immediately increases memory or changes GC flags. Competent: distinguishes driver/executor and knows common anti-patterns. Strong: uses stage/task metrics, plans, partition distributions, and process logs. Exceptional: separates JVM/Python/native/container memory and proves a targeted change fixes the bottleneck without changing results.
