@@ -168,14 +168,23 @@ The exact stage, path, file format, and COPY options depend on the deployment. A
 First detect conflicting payloads at the same logical key and source version. A conflict must not be resolved by arbitrary file order:
 
 ~~~sql
-SELECT order_id, source_version, COUNT(DISTINCT event_id) AS event_count
-FROM RAW.ORDERS_STAGE
-WHERE batch_id = :batch_id
-GROUP BY order_id, source_version
-HAVING COUNT(DISTINCT event_id) > 1;
+SELECT DISTINCT a.order_id, a.source_version
+FROM RAW.ORDERS_STAGE AS a
+JOIN RAW.ORDERS_STAGE AS b
+  ON a.order_id = b.order_id
+ AND a.source_version = b.source_version
+ AND a.batch_id = b.batch_id
+ AND a.event_id < b.event_id
+WHERE a.batch_id = :batch_id
+  AND (
+       a.event_ts IS DISTINCT FROM b.event_ts
+    OR a.operation IS DISTINCT FROM b.operation
+    OR a.customer_id IS DISTINCT FROM b.customer_id
+    OR a.amount IS DISTINCT FROM b.amount
+  );
 ~~~
 
-This is only a first conflict signal: if event_id uniqueness is guaranteed, compare the business payload as well and detect repeated event IDs with different payloads. A robust implementation compares a canonical payload hash or explicit business columns and quarantines contradictions.
+This query compares the business payload columns with NULL-safe comparisons. It deliberately does not treat a different event_id by itself as a conflict: two deliveries with different identifiers but identical business content at the same key/version are semantically equivalent under this exercise's stated rule. Also validate the inverse condition: the same event_id must never be associated with different payloads or keys. In production, include every source-defined payload field in this comparison and define canonicalization for decimals, timestamps, and JSON before comparing or hashing. A hash can accelerate comparison, but do not make correctness depend on an undocumented collision-free assumption.
 
 After conflicts are excluded or the batch is failed according to policy, choose the newest event per order deterministically:
 
@@ -309,28 +318,46 @@ Example pure-Python ordering test:
 
 ~~~python
 def latest_event(events):
-    conflicts = {}
+    payload_by_key_version = {}
+    payload_by_event_id = {}
+    latest_by_order = {}
+
     for event in events:
-        key = (event["order_id"], event["source_version"])
+        order_id = event["order_id"]
+        version = event["source_version"]
+        event_id = event["event_id"]
+
+        # Include every business payload field defined by this contract.
         payload = (
+            event["event_ts"],
             event["operation"],
             event.get("customer_id"),
             event.get("amount"),
         )
-        if key in conflicts and conflicts[key] != payload:
-            raise ValueError(f"conflicting event for {key}")
-        conflicts[key] = payload
+        key_version = (order_id, version)
 
-    return {
-        order_id: max(
-            (e for e in events if e["order_id"] == order_id),
-            key=lambda e: e["source_version"],
+        previous_payload = payload_by_key_version.setdefault(
+            key_version, payload
         )
-        for order_id in {e["order_id"] for e in events}
-    }
+        if previous_payload != payload:
+            raise ValueError(f"conflicting payload for {key_version}")
+
+        previous_event = payload_by_event_id.setdefault(event_id, (key_version, payload))
+        if previous_event != (key_version, payload):
+            raise ValueError(f"event_id reused with different content: {event_id}")
+
+        current = latest_by_order.get(order_id)
+        # event_id is only a deterministic tie-breaker after equal-version
+        # payload conflicts have been rejected.
+        if current is None or (version, event_id) > (
+            current["source_version"], current["event_id"]
+        ):
+            latest_by_order[order_id] = event
+
+    return latest_by_order
 ~~~
 
-This is a small illustrative function; production code should avoid repeated full scans, define duplicate event-ID handling, validate types, and return explicit quarantine details.
+This is a small illustrative function. It raises on the first conflict for clarity; a production implementation should collect structured reject records, validate types and canonical representations, and decide whether the entity/batch fails or quarantines records according to its declared policy.
 
 **Adapter contract tests**
 - Source adapter respects frozen extraction boundaries and pagination.
