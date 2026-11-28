@@ -33,3 +33,5 @@ Question files are the primary interview navigation surface. Each question entry
 Question files contain candidate-facing prompts and grouped follow-ups; answer files contain interviewer expectations, worked examples, edge cases, and evaluation signals. Do not add empty question or answer files simply to make the directory tree look complete.
 
 - [Pandas questions](../01-python/questions/01-pandas-interview-questions.md) | [Pandas answers](../01-python/answers/01-pandas-interview-answers.md)
+
+- [AWS Glue questions](../05-aws-cloud/questions/01-aws-glue-interview-questions.md) | [AWS Glue answers](../05-aws-cloud/answers/01-aws-glue-answers.md)
