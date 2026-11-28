@@ -5,10 +5,12 @@
 ## Question collections
 
 - [Snowflake architecture, ingestion, and CDC](questions/01-snowflake-architecture-ingestion-and-cdc.md) — micro-partition pruning, high-volume Snowflake-to-Oracle ingestion, Streams/Tasks/MERGE, semi-structured JSON, and query profiling.
+- [Snowflake framework engineering](questions/02-snowflake-framework-engineering.md) — shared warehouse strategy, query diagnosis, clustering trade-offs, file ingestion, replay safety, MERGE semantics, transaction/audit recovery, security, and cost attribution.
 
 ## Detailed answer collections
 
 - [Snowflake architecture, ingestion, and CDC — detailed answers](answers/01-snowflake-architecture-ingestion-and-cdc-answers.md)
+- [Snowflake framework engineering — detailed answers](answers/02-snowflake-framework-engineering-answers.md)
 
 ## Planned coverage
 
