@@ -4,7 +4,7 @@
 
 ## Question collections
 
-- [Analytical SQL and window functions](questions/01-analytical-sql-and-window-functions.md) — top-N with category thresholds, deterministic deduplication, NULL-safe anti-joins, and late-arriving SCD Type 2 history.
+- [Analytical SQL and window functions](questions/01-analytical-sql-and-window-functions.md) — top-N with category thresholds, deterministic deduplication, NULL-safe anti-joins, late-arriving SCD Type 2 history, running totals, LAG/LEAD, ROLLUP/GROUPING, and daily/month-to-date sales with order contribution (Q-SQL-WIN-004).
 - [Hive data warehouse engineering](questions/02-hive-data-warehouse.md) — large-table design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, and execution diagnosis.
 - [Dimensional modeling](questions/03-dimensional-modeling.md) — fact grain, dimensions, additive measures, surrogate keys, SCD, and many-to-many bridges.
 
@@ -27,6 +27,4 @@ SQL exercises should include schemas, representative rows, expected results, and
 
 ## Additional analytical SQL coverage
 
-The [analytical SQL collection](questions/01-analytical-sql-and-window-functions.md) also covers running totals, LAG/LEAD, frequency ranking, ROLLUP, GROUPING, genuine NULL versus subtotal NULL, and large-aggregation performance.
-
-- [Q-SQL-WIN-004 — Daily sales, month-to-date running totals, and order contribution](questions/01-analytical-sql-and-window-functions.md#q-sql-win-004) — daily versus order grain, monthly denominators, and 500-million-row optimization.
+The analytical SQL collection also covers frequency ranking, genuine NULL versus subtotal NULL, and large-aggregation performance. Every primary question links to its detailed answer, and every answer links back using its stable question ID.
