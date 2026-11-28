@@ -4,13 +4,15 @@
 
 ## Question collections
 
-- [S3, object storage, and safe publication](questions/01-s3-object-storage-and-safe-publication.md) — rename semantics, incomplete uploads, manifests, commit markers, idempotency, and restartable file ingestion.
+- [S3, object storage, and safe publication](questions/01-s3-object-storage-and-safe-publication.md) — POSIX differences, idempotent ingestion, and provider-aware S3/GCS dataset publication with manifests and conditional writes.
 - [EMR and EMR Serverless engineering](questions/02-emr-and-emr-serverless-engineering.md) — deployment-model choice, Spark resource tuning, Spot capacity, diagnostics, security, and cost.
+- [AWS Glue developer engineering](questions/01-aws-glue-interview-questions.md) — DynamicFrame/DataFrame decisions, schema drift, bookmarks, security, encryption, testing, and performance.
 
 ## Detailed answer collections
 
 - [S3, object storage, and safe publication — detailed answers](answers/01-s3-object-storage-and-safe-publication-answers.md)
 - [EMR and EMR Serverless — detailed answers](answers/02-emr-and-emr-serverless-engineering-answers.md)
+- [AWS Glue — detailed answers](answers/01-aws-glue-answers.md)
 
 ## Planned coverage
 
@@ -21,6 +23,3 @@
 - Monitoring, failure recovery, scaling, capacity, and cost optimization.
 
 Be precise about object-store semantics; do not assume that rename, multi-object writes, or filesystem transactions behave like local POSIX operations.
-
-- [AWS Glue interview questions](questions/01-aws-glue-interview-questions.md) — DynamicFrame versus DataFrame, schema drift, bookmarks, security, encryption, testing, and performance.
-- [AWS Glue detailed answers](answers/01-aws-glue-answers.md)
