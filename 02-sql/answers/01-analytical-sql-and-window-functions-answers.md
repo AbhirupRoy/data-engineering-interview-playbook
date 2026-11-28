@@ -486,3 +486,133 @@ ROLLUP(department, product) is equivalent to grouping sets (department, product)
 ROLLUP does not inherently multiply raw input into a Cartesian product. It adds aggregation levels. Cost depends on input scan, number and cardinality of grouping sets, sort/hash aggregation state, memory, spill, and data distribution. HAVING may reduce returned rows but should not be assumed to avoid computing those grouping levels. Push selective predicates before aggregation where semantically valid, use partition pruning when predicates align with physical layout, pre-aggregate or maintain summary tables for repeated workloads when freshness allows, and inspect actual plans/profiles for scans, exchanges, aggregation, spill, skew, and cardinality-estimation errors. Indexes are not a universal answer for full-table analytics.
 
 **Evaluation:** Weak candidates classify all NULLs as subtotals or claim exponential raw-row growth. Strong candidates explain grouping-set cardinality, genuine NULLs, plan evidence, and pre-aggregation trade-offs. Syntax and plan details vary by database.
+
+<a id="q-sql-win-004"></a>
+
+## Q-SQL-WIN-004 — Daily Sales, Month-to-Date Running Totals, and Order Contribution
+
+[Back to question](../questions/01-analytical-sql-and-window-functions.md#q-sql-win-004)
+
+### 1. Grain and calculation order
+
+The requested output is at **order grain** (one output row per order), but the MTD calculation is defined at **daily grain**.
+
+1. Aggregate orders to one row per date to calculate daily sales.
+2. Calculate the MTD sum over those daily rows, partitioned by calendar month and ordered by date.
+3. Calculate the monthly denominator.
+4. Join daily metrics and monthly totals back to order rows to calculate each order's percentage.
+
+A running sum directly over order rows advances after each order, not once per day. Orders sharing a date would receive different intermediate values. That is not the required daily MTD metric.
+
+### 2. Query
+
+This example uses `DATE_TRUNC('MONTH', ...)`, supported by several analytical databases (including Snowflake and PostgreSQL). Adapt date-truncation and bind-parameter syntax to the target SQL dialect.
+
+```sql
+WITH filtered_orders AS (
+    SELECT order_id, order_date, customer_id, amount,
+           DATE_TRUNC('MONTH', order_date) AS month_start
+    FROM orders
+    WHERE order_date >= :start_date
+      AND order_date <  :end_date
+),
+daily_sales AS (
+    SELECT month_start, order_date, SUM(amount) AS daily_sales
+    FROM filtered_orders
+    GROUP BY month_start, order_date
+),
+daily_metrics AS (
+    SELECT month_start, order_date, daily_sales,
+           SUM(daily_sales) OVER (
+               PARTITION BY month_start
+               ORDER BY order_date
+               ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) AS mtd_sales
+    FROM daily_sales
+),
+monthly_totals AS (
+    SELECT month_start, SUM(daily_sales) AS monthly_sales
+    FROM daily_sales
+    GROUP BY month_start
+)
+SELECT
+    o.order_id,
+    o.order_date,
+    o.customer_id,
+    o.amount,
+    d.daily_sales,
+    d.mtd_sales,
+    CAST(100.0 * o.amount / NULLIF(m.monthly_sales, 0) AS DECIMAL(9,2))
+        AS order_month_pct
+FROM filtered_orders AS o
+JOIN daily_metrics AS d
+  ON d.month_start = o.month_start
+ AND d.order_date = o.order_date
+JOIN monthly_totals AS m
+  ON m.month_start = o.month_start
+ORDER BY o.order_date, o.order_id;
+```
+
+January's monthly total is 500.00 and February's is also 500.00. January MTD progresses 300.00, 450.00, 500.00; February restarts at 400.00. The percentage is order amount divided by its month's total, multiplied by 100.
+
+The output is one row per order. Daily and MTD values repeat for orders on the same date. For a daily report, select from `daily_metrics` directly without joining back to orders.
+
+### 3. Correctness decisions and edge cases
+
+- **Complete-month denominator:** The date filter must include every date in each month whose total is required. For January, use January 1 inclusive to February 1 exclusive. A January 10–20 filter yields only the selected interval's total. If the display period is partial but the denominator must be the full month, derive monthly totals from a separate full-month scan or maintained monthly aggregate.
+- **NULL amount:** This example assumes non-NULL amounts. SUM ignores NULL, but the order-level percentage becomes NULL. Define whether NULL amounts are invalid and quarantined or have an explicit meaning; do not silently coalesce them.
+- **Refunds/negative amounts:** Negative amounts produce negative contributions and net sales. Gross sales require a separate business rule.
+- **Zero monthly net sales:** `NULLIF(monthly_sales, 0)` prevents division by zero and returns NULL percentage. The business may instead require a status such as UNDEFINED.
+- **Precision:** Keep money in DECIMAL/NUMERIC, not floating point. Choose precision/scale for the expected volume and database.
+- **Uniqueness/grain:** If an order has multiple lines, first aggregate to order grain or include the correct line-level key. Duplicate order identifiers can multiply output rows.
+
+### 4. Daily-only result
+
+For one row per date, return `daily_metrics` directly. No order-level join is needed.
+
+### 5. Optimizing for 500 million rows
+
+There is no universal best index or partition key. Establish the date range, latency/freshness SLA, concurrency, storage format, engine, and whether order-level detail is required.
+
+**Reduce data scanned**
+- Filter on the stored `order_date` using a half-open range (`>= start`, `< end`). Avoid wrapping the filtered column in DATE_TRUNC in the WHERE clause, which can inhibit pruning or index access in some engines.
+- Partition or organize by order_date when date-range filtering dominates and the engine can prune those partitions/micro-partitions. Select granularity based on volume and platform guidance; too many tiny partitions add metadata and maintenance overhead.
+- Project only required columns. Columnar storage can skip unrelated columns.
+- For recurring recent-period reporting, consider summaries while retaining a correct path for backfills and history.
+
+**Reduce rows before windowing**
+- Aggregate to one row per date before the MTD window. This reduces window input from potentially hundreds of millions of orders to the number of dates in the requested range.
+- The order-level output still requires order-level rows. If consumers only need daily reporting, return daily grain and avoid expanding back to order grain.
+- For frequent order-level percentage reporting, a maintained monthly/daily aggregate can supply the denominator, but detail orders still need reading unless stored in a suitable serving structure.
+
+**Do not assume CTE materialization**
+- Optimizers may inline, recompute, spool, or materialize CTEs. Here filtered_orders is referenced more than once. Inspect the actual plan to see whether the base scan is repeated.
+- If repeated scans are expensive, benchmark a temporary/staging table or maintained aggregate. Include write/read cost, freshness, and maintenance.
+- A daily aggregate table makes MTD calculation cheap, but its maintenance must handle late orders, corrections, deletes, and idempotent reruns.
+
+**Inspect actual plan/profile**
+- Confirm partition pruning and bytes/partitions scanned.
+- Check hash/sort aggregation and spill.
+- Inspect exchanges/shuffles, sorts, skew, memory pressure, and estimated versus actual row counts.
+- Check whether CTEs are recomputed and whether joins preserve expected cardinality.
+- Benchmark representative month ranges and concurrency; compare elapsed time, scanned bytes, spill, compute usage, and correctness.
+
+A conventional B-tree index on order_date is not automatically the answer for a 500-million-row analytical scan. Its value depends on selectivity, engine, physical layout, and workload. Columnar warehouses may favor partition pruning, clustering, zone maps, or micro-partition pruning.
+
+### 6. Reconciliation and tests
+
+For each complete month, verify:
+- Sum of daily_sales equals source monthly sales.
+- Final MTD equals the month's total (when the result includes the final date with orders).
+- Sum of order_month_pct is approximately 100%, subject to rounding and NULL/negative amount policy.
+- Each order appears exactly once.
+- Daily and MTD metrics are identical for all orders on the same date.
+
+Test month boundaries, multiple orders per date, missing calendar dates, partial-month filters, NULLs, refunds, zero-net months, duplicate identifiers, and late-arriving corrections.
+
+### 7. Evaluation signals
+
+- **Weak:** Runs a cumulative SUM over order rows and calls it daily MTD; recommends an index without knowing the engine or inspecting a plan.
+- **Competent:** Aggregates daily, then applies a month-partitioned window and calculates monthly contribution.
+- **Strong:** Explains grain, month boundaries, NULL/refund/zero semantics, decimal precision, and why daily aggregation reduces window work.
+- **Exceptional:** Distinguishes scanned input from output cardinality, reasons about CTE materialization and physical layout, proposes maintained aggregates with late-data recovery, and validates optimization using actual execution metrics.
