@@ -127,3 +127,70 @@ Given `sales(department, product, revenue)`, return detail rows, department subt
 6. How do cardinality, spill, partition pruning, pre-aggregation, and query plans affect performance?
 
 **Answer:** [Detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-agg-001)
+
+<a id="q-sql-win-004"></a>
+
+## Q-SQL-WIN-004 — Daily Sales, Month-to-Date Running Totals, and Order Contribution
+
+**Difficulty:** Advanced  
+**Category:** Window functions, aggregation, and large-scale SQL performance  
+**Question type:** SQL coding + query optimization
+
+**Schema**
+
+```sql
+CREATE TABLE orders (
+    order_id INT,
+    order_date DATE,
+    customer_id INT,
+    amount DECIMAL(12,2)
+);
+```
+
+Assume `order_id` uniquely identifies an order, `order_date` and `amount` are populated, and the report covers complete calendar months.
+
+**Primary question**
+
+Write a query that returns one row per order with:
+
+1. **Daily sales:** total sales across all orders on that date.
+2. **Month-to-date sales:** cumulative daily sales from the first day of that month through the order's date.
+3. **Order contribution:** the order's amount as a percentage of the total sales for its calendar month.
+
+Daily and MTD values repeat for orders placed on the same date. Explain why daily aggregation must occur before the MTD window calculation.
+
+**Sample data**
+
+```sql
+INSERT INTO orders (order_id, order_date, customer_id, amount) VALUES
+(1, '2025-01-01', 101, 100.00),
+(2, '2025-01-01', 102, 200.00),
+(3, '2025-01-02', 101, 150.00),
+(4, '2025-01-03', 103,  50.00),
+(5, '2025-02-01', 101, 400.00),
+(6, '2025-02-02', 104, 100.00);
+```
+
+**Expected output**
+
+| order_id | order_date | amount | daily_sales | mtd_sales | order_month_pct |
+|---:|---|---:|---:|---:|---:|
+| 1 | 2025-01-01 | 100.00 | 300.00 | 300.00 | 20.00 |
+| 2 | 2025-01-01 | 200.00 | 300.00 | 300.00 | 40.00 |
+| 3 | 2025-01-02 | 150.00 | 150.00 | 450.00 | 30.00 |
+| 4 | 2025-01-03 | 50.00 | 50.00 | 500.00 | 10.00 |
+| 5 | 2025-02-01 | 400.00 | 400.00 | 400.00 | 80.00 |
+| 6 | 2025-02-02 | 100.00 | 100.00 | 500.00 | 20.00 |
+
+**Follow-ups**
+
+1. Why is the MTD window partitioned by month rather than customer?
+2. What incorrect result can occur if you calculate a running sum directly over order rows and label it as daily MTD?
+3. How would you handle refunds, negative amounts, NULL amounts, and a month whose net total is zero?
+4. If the report covers only part of a month, how do you ensure the denominator still represents the full calendar-month total?
+5. How would you adapt the query to return one row per date instead of one row per order?
+6. The table contains 500 million rows. How would you reduce scan, shuffle, sort, and memory costs? What would you inspect in the execution plan?
+7. Would you use date partitioning, clustering, a daily aggregate table, or a materialized view? Explain the trade-offs and freshness requirements.
+8. How would you validate that daily totals, MTD totals, and order contribution reconcile to the source?
+
+**Answer:** [Read the detailed answer](../answers/01-analytical-sql-and-window-functions-answers.md#q-sql-win-004)
