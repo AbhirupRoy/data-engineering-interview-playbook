@@ -180,7 +180,10 @@ def transform_cdc(
     )
     unknown_customer_rejects = (
         unknown_customers
-        .select(*valid_amounts.columns)
+        # Keep the same raw source columns as the structural and amount
+        # quarantine branches; do not leak the parsed amount column into
+        # only one branch of the union.
+        .select(*normalized.columns)
         .withColumn("reject_reason", F.lit("UNKNOWN_CUSTOMER_ID"))
     )
 
