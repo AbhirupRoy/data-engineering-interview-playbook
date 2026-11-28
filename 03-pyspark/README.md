@@ -24,6 +24,10 @@
 
 Distinguish logical correctness from distributed execution efficiency in every practical exercise.
 
+## End-to-end CDC pipeline practical exercise
+
+The cross-topic [end-to-end PySpark CDC pipeline exercise](../11-practical-challenges/questions/02-pyspark-cdc-lakehouse-pipeline.md) applies the topic concepts in one integrated scenario. Its [detailed answer](../11-practical-challenges/answers/02-pyspark-cdc-lakehouse-pipeline-answers.md) covers explicit Parquet schemas, CDC ordering and deletes, quarantine, dimension integrity, skew-aware joins, partitioned output, publication safety, and pytest.
+
 ## Engineering examples and review notes
 
 The detailed answers include worked examples for:
