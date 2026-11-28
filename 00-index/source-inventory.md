@@ -23,7 +23,7 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **63 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **65 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
@@ -35,9 +35,9 @@ The initial consolidated tranche contained 32 primary questions across six domai
 | Data ingestion | 4 |
 | Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
-| Practical challenges | 3 |
+| Practical challenges | 4 |
 | Interview evaluation | 1 |
-| **Total** | **63** |
+| **Total** | **65** |
 
 ## Provenance labels
 
@@ -75,3 +75,8 @@ The following areas from the interview discussion still need deeper coverage or 
 
 
 | Current session — cross-cloud object publication follow-up | Provider-aware safe publication of multi-object Parquet datasets across S3 and GCS; conditional writes, manifests, generation/version preconditions, stale writers, and failure recovery | Q-AWS-OBJ-001 is paired with a detailed answer section in the existing S3/object-storage answer collection. |
+
+
+### Inventory correction after link audit
+
+A structural audit counted primary question anchors in the maintained question collections and found two questions omitted from the previous summary table: Q-AWS-OBJ-001 (S3/GCS object publication) and Q-PRACTICAL-SPARK-001 (PySpark CDC lakehouse pipeline). Both have corresponding detailed answer sections and reciprocal links after this repair. The corrected inventory is 65 primary questions: AWS/cloud 5 and practical challenges 4. This count is based on the question/answer collections inspected, not on the number of historical prompts across every chat.
