@@ -23,7 +23,7 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions add fifteen primary questions, bringing the current total to **52 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions add eighteen primary questions, bringing the current total to **52 primary questions across ten domains with substantive question collections**.
 
 | Domain | Questions |
 |---|---:|
