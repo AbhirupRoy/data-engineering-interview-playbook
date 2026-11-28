@@ -42,6 +42,10 @@ The PySpark collections received an initial technical-depth review and worked-ex
 
 PySpark remains **In progress**. The examples have been reviewed for conceptual consistency but have not been executed against a Spark runtime as part of this repository update. Remaining gaps are listed in the [PySpark topic README](../03-pyspark/README.md).
 
+## End-to-end PySpark CDC pipeline exercise
+
+Added Q-PRACTICAL-SPARK-001 under practical challenges with a linked detailed answer. The scenario covers multi-file Parquet/S3 input, deterministic CDC deduplication and delete handling, malformed-value and unknown-key quarantine, dimension uniqueness, skew-aware joins, aggregation, partitioned output, safe run publication, pytest, and Spark UI/physical-plan diagnosis. Question and answer use explicit reciprocal anchors. This is an instructional worked solution; the repository update did not execute it against a Spark runtime or S3 integration environment.
+
 ## Progress rules
 
 - **Planned:** scope is defined; substantive content has not yet been added.
