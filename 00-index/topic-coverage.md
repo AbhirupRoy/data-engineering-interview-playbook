@@ -27,8 +27,8 @@ The repository now contains **54 primary questions across ten domains with subst
 
 A source-text audit of the current default branch verified:
 
-- 54 primary question headings across 20 question files.
-- 54 corresponding answer headings across 20 answer files.
+- 54 primary question headings across 21 question files.
+- 54 corresponding answer headings across 21 answer files.
 - No duplicate primary question IDs.
 - Every question has one explicit ID anchor and one answer link using that ID.
 - Every answer has its matching explicit ID anchor and one backlink to the corresponding question file.
