@@ -11,6 +11,7 @@
 - [Snowflake data protection and recovery](questions/03-snowflake-data-protection-and-recovery.md) — Time Travel, UNDROP, Fail-safe boundaries, zero-copy cloning, retention, storage cost, and incident recovery.
 - [Snowflake ingestion patterns](questions/04-snowflake-ingestion-patterns.md) — COPY INTO, Snowpipe auto-ingest, Snowpipe Streaming high-performance architecture, channels, checkpoints, replay, monitoring, and cost.
 - [Dynamic Tables, Streams, and Tasks](questions/05-snowflake-dynamic-tables-vs-streams-tasks.md) — declarative refresh, target lag, incrementalization, CDC offsets, task orchestration, hybrid pipelines, recovery, and outbox patterns.
+- [Snowpark Python](questions/06-snowflake-snowpark-python.md) — lazy DataFrame execution, set-based transformations, generated SQL, UDF/UDTF/procedure choices, testing, deployment, performance, and safe pipeline writes.
 
 ## Detailed answer collections
 
@@ -19,14 +20,15 @@
 - [Snowflake data protection and recovery — detailed answers](answers/03-snowflake-data-protection-and-recovery-answers.md)
 - [Snowflake ingestion patterns — detailed answers](answers/04-snowflake-ingestion-patterns-answers.md)
 - [Dynamic Tables, Streams, and Tasks — detailed answers](answers/05-snowflake-dynamic-tables-vs-streams-tasks-answers.md)
+- [Snowpark Python — detailed answers](answers/06-snowflake-snowpark-python-answers.md)
 
 ## Developer-focused roadmap
 
 The roadmap is deliberately ordered around implementation skills for experienced data engineers. It is not an administrator certification syllabus.
 
-### Priority 1 — Snowpark Python
+### Priority 1 — Snowpark Python <badge>Completed</badge>
 
-Create a practical question-and-answer sequence covering:
+Added Q-SF-SP-001 with a detailed answer covering:
 - Snowpark DataFrame API, lazy evaluation, action boundaries, and generated SQL.
 - Pushdown and execution in Snowflake versus local Python processing.
 - When to use Snowpark DataFrames, SQL, Python UDFs, UDTFs, and stored procedures.
@@ -35,9 +37,11 @@ Create a practical question-and-answer sequence covering:
 - Testing transformations locally where possible and validating behavior in Snowflake.
 - Anti-patterns such as collecting large datasets to the client, row-wise Python work, and unnecessary UDF boundaries.
 
-### Priority 2 — Advanced Snowflake SQL for pipeline developers
+### Priority 2 — Advanced Snowflake SQL for pipeline developers <badge>Reviewed — existing coverage retained</badge>
 
-Review the existing SQL and Snowflake questions first; extend them rather than create duplicates. Close material gaps with implementation scenarios covering:
+A review of the existing SQL and Snowflake collections found that the core intended scenarios are already represented: deterministic window-based deduplication and tie handling (Q-SQL-WIN-002), analytical windows and ranking (Q-SQL-WIN-001), CDC/MERGE ordering and delete handling (Q-SF-CDC-001), semi-structured FLATTEN/type handling (Q-SF-SEM-001), and Query Profile-driven performance diagnosis (Q-SF-ARCH-001 and Q-SF-OPS-001). No extra question was added just to duplicate this material. Extend those entries if a concrete missing implementation case emerges.
+
+The reviewed coverage includes:
 - Deterministic `MERGE`, deduplication, late/out-of-order events, deletes, and SCD patterns.
 - Window functions, top-N/latest-record logic, and tie/NULL behavior.
 - `LATERAL FLATTEN`, nested `VARIANT` extraction, type conversion, and schema drift.
@@ -61,13 +65,13 @@ Cover only what application developers need to make sound implementation decisio
 
 **Explicitly out of scope for this playbook's developer track:** user and role provisioning procedures, organization/account administration, account-level network/security configuration, resource-monitor administration, and administrator-only operational runbooks. Keep a narrow developer-facing explanation when a platform feature directly affects code or pipeline behavior.
 
-## Current stopping milestone — Snowflake Developer Core v1
+## Current stopping milestone — Snowflake Developer Core v1 <badge color="success">Reached</badge>
 
-For the current consolidation effort, stop after:
-1. A complete Snowpark Python question and detailed answer are added.
-2. Existing SQL/Snowflake material is reviewed and any genuine advanced SQL gap is extended with correct reciprocal links (do not add a duplicate merely to meet a count).
-3. The Snowflake README, master index, and coverage notes reflect the completed scope.
+This bounded milestone is complete:
+1. Q-SF-SP-001 and its detailed answer have been added with reciprocal anchors and links.
+2. Existing advanced SQL/Snowflake material has been reviewed. The core window/deduplication, CDC/MERGE, semi-structured FLATTEN, and Query Profile scenarios are already covered, so no duplicate question was created.
+3. Snowflake topic navigation, master index, repository counts, and coverage notes have been updated.
 
-At that point, pause Snowflake expansion and return to the broader playbook. The Python Connector topic and developer-level governance/operations can remain future backlog. Do not try to make Snowflake exhaustive in this pass.
+**Stop Snowflake expansion here for now.** Return to the broader interview playbook rather than continuing to add Snowflake topics. The Python Connector contribution and any genuinely missing developer-level operational/security scenarios are future backlog, not prerequisites for this milestone. Do not try to make Snowflake exhaustive in this pass.
 
 Version-sensitive platform behavior should be checked against current Snowflake documentation.
