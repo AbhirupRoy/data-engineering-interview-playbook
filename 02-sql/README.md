@@ -28,3 +28,5 @@ SQL exercises should include schemas, representative rows, expected results, and
 ## Additional analytical SQL coverage
 
 The [analytical SQL collection](questions/01-analytical-sql-and-window-functions.md) also covers running totals, LAG/LEAD, frequency ranking, ROLLUP, GROUPING, genuine NULL versus subtotal NULL, and large-aggregation performance.
+
+- [Q-SQL-WIN-004 — Daily sales, month-to-date running totals, and order contribution](questions/01-analytical-sql-and-window-functions.md#q-sql-win-004) — daily versus order grain, monthly denominators, and 500-million-row optimization.
