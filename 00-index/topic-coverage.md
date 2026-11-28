@@ -21,14 +21,14 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **49 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and fifteen additional questions consolidated from the senior-engineer interview discussion: one EMR, three file-format/XML, three GenAI/agentic, two practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository now contains **51 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and fifteen additional questions consolidated from the senior-engineer interview discussion: one EMR, three file-format/XML, three GenAI/agentic, two practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
 A source-text audit of the current default branch verified:
 
-- 49 primary question headings across 16 question files.
-- 49 corresponding answer headings across 16 answer files.
+- 51 primary question headings across 18 question files.
+- 51 corresponding answer headings across 18 answer files.
 - No duplicate primary question IDs.
 - Every question has one explicit ID anchor and one answer link using that ID.
 - Every answer has its matching explicit ID anchor and one backlink to the corresponding question file.
@@ -45,6 +45,10 @@ PySpark remains **In progress**. The examples have been reviewed for conceptual 
 ## End-to-end PySpark CDC pipeline exercise
 
 Added Q-PRACTICAL-SPARK-001 under practical challenges with a linked detailed answer. The scenario covers multi-file Parquet/S3 input, deterministic CDC deduplication and delete handling, malformed-value and unknown-key quarantine, dimension uniqueness, skew-aware joins, aggregation, partitioned output, safe run publication, pytest, and Spark UI/physical-plan diagnosis. Question and answer use explicit reciprocal anchors. This is an instructional worked solution; the repository update did not execute it against a Spark runtime or S3 integration environment.
+
+## Snowflake and Python framework engineering increment
+
+Added Q-SF-FWK-001 and Q-PY-FWK-001 as separate progressive interview sequences with detailed worked answers and reciprocal explicit anchors. The Snowflake scenario covers workload isolation, Query Profile diagnosis, clustering decisions, file-level ingestion tracking, deterministic MERGE/replay semantics, transaction and audit recovery, Streams/Tasks, platform security, and cost attribution. The Python scenario covers package layout, dependency and artifact management, dependency inversion, metadata boundaries, bounded concurrency, retry classification, structured observability, unit versus integration testing, CI, and consumer deprecation. The contribution extends existing Snowflake and Python topic collections rather than duplicating the general senior ownership question. The examples are instructional; no Snowflake or external integration tests were executed as part of this repository update.
 
 ## Progress rules
 
