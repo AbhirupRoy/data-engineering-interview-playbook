@@ -21,6 +21,26 @@ A candidate should ask these questions instead of inventing semantics.
 
 Use a stable ordering field, not an arbitrary partition order:
 
+Before ranking, enforce the same-sequence conflict rule. This preflight identifies a transaction revision whose payload is not identical across duplicate deliveries:
+
+~~~sql
+SELECT
+    transaction_id,
+    event_sequence
+FROM transactions
+GROUP BY transaction_id, event_sequence
+HAVING COUNT(DISTINCT customer_id) > 1
+    OR COUNT(*) <> COUNT(customer_id)
+    OR COUNT(DISTINCT transaction_ts) > 1
+    OR COUNT(*) <> COUNT(transaction_ts)
+    OR COUNT(DISTINCT transaction_amount) > 1
+    OR COUNT(*) <> COUNT(transaction_amount);
+~~~
+
+If this query returns any rows, quarantine the conflicting revisions and **do not publish the batch** until the source contract or conflict policy resolves them. This gate also catches NULL-versus-non-NULL payload differences; identical duplicate deliveries remain safe to collapse.
+
+After the gate passes, rank the events:
+
 ~~~sql
 WITH ranked_events AS (
   SELECT t.*,
