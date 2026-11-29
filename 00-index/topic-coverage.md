@@ -21,7 +21,7 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository inventory previously recorded 77 primary questions before the two additions documented below; the current total is **79 primary questions**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository inventory previously recorded 77 primary questions before the two additions documented below; the current total is **80 primary questions**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
@@ -35,7 +35,7 @@ This is a source-text and link-target check, not a claim that SQL/Python/Spark e
 
 Added Q-SPARK-STREAM-002 for stateful Structured Streaming design, event-time watermark semantics, bounded deduplication, multiple-input watermark policy, state observability, checkpoint compatibility, and late-event testing. Its answer explicitly distinguishes the one-sided watermark guarantee from a promise to drop every older event, and flags version-dependent API support.
 
-Added Q-AWS-PIPE-001 for developer-facing event-driven ingestion architecture across SQS, Kinesis Data Streams, EventBridge, DMS CDC, S3 notifications, Lambda, Step Functions, Glue, and EMR. Its answer focuses on delivery semantics, ordering scope, idempotency, partial batch failures, DLQs, backpressure, replay, and safe dataset publication—not account administration.
+Added Q-AWS-PIPE-001 for developer-facing event-driven ingestion architecture across SQS, Kinesis Data Streams, EventBridge, DMS CDC, S3 notifications, Lambda, Step Functions, Glue, and EMR. Added Q-AWS-LAKE-001 for Glue Data Catalog, Athena, Redshift Spectrum, Lake Formation, partition projection, Parquet pruning, schema deployment, and governed data access. Its answer focuses on delivery semantics, ordering scope, idempotency, partial batch failures, DLQs, backpressure, replay, and safe dataset publication—not account administration.
 
 Both additions have dedicated question and answer files, matching stable IDs, explicit reciprocal anchors, and topic/master-index entries. Examples are instructional and have not been executed against an AWS account or Spark runtime.
 
