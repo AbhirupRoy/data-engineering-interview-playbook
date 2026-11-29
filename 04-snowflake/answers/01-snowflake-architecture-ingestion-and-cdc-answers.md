@@ -255,12 +255,22 @@ BEGIN
         ) = 1
     ) AS src
       ON tgt.customer_id = src.customer_id
-    WHEN MATCHED THEN UPDATE SET
+    WHEN MATCHED AND (
+        src.source_version > tgt.source_version
+        OR (
+            src.source_version = tgt.source_version
+            AND src.event_id > tgt.last_event_id
+        )
+    ) THEN UPDATE SET
         customer_name = src.customer_name,
-        source_version = src.source_version
+        source_version = src.source_version,
+        last_event_id = src.event_id
     WHEN NOT MATCHED THEN INSERT
-        (customer_id, customer_name, source_version)
-        VALUES (src.customer_id, src.customer_name, src.source_version);
+        (customer_id, customer_name, source_version, last_event_id)
+        VALUES (
+            src.customer_id, src.customer_name,
+            src.source_version, src.event_id
+        );
 
     v_rows := SQLROWCOUNT;
 
@@ -282,7 +292,7 @@ END;
 $$;
 ~~~
 
-This is a teaching example, not a complete production framework. It assumes `source_version` and `event_id` are non-NULL and together define a stable, unique order for each `customer_id`; validate those conditions before the MERGE and quarantine invalid or conflicting source rows rather than silently filtering them. It also assumes the batch is a complete, validated input. The audit design must distinguish an attempted batch from an applied batch and support reconciliation after an ambiguous client disconnect. The custom exception and guarded rollback illustrate Snowflake Scripting's declared-exception and transaction-scope model; validate the full procedure against the target Snowflake release before adopting it in production.
+This is a teaching example, not a complete production framework. It assumes the target stores `last_event_id` and that the lexicographic pair `(source_version, event_id)` defines a stable, unique order for each `customer_id`; validate non-NULL values and conflicting payloads before the MERGE, and quarantine invalid rows rather than silently filtering them. If event_id is not a meaningful ordering field, require a strictly increasing unique source_version and reject ties instead. The source batch must also be complete and validated. The version predicate prevents an older replay from regressing the target. The audit design must distinguish an attempted batch from an applied batch and support reconciliation after an ambiguous client disconnect. The custom exception and guarded rollback illustrate Snowflake Scripting's declared-exception and transaction-scope model; validate the full procedure against the target Snowflake release before adopting it in production.
 
 ### 4. Rights are part of the API contract
 
