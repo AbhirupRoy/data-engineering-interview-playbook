@@ -59,9 +59,14 @@ valid_events = parsed.select(
     & F.col("event_time").isNotNull()
 )
 
+watermarked_events = valid_events.withWatermark("event_time", "45 minutes")
+
+# Requires Spark 3.5.0 or later. The watermark bounds deduplication state;
+# duplicate events outside the supported horizon are not guaranteed to be suppressed.
+deduplicated_events = watermarked_events.dropDuplicatesWithinWatermark(["event_id"])
+
 windowed_counts = (
-    valid_events
-    .withWatermark("event_time", "45 minutes")
+    deduplicated_events
     .groupBy(
         F.window("event_time", "10 minutes"),
         F.col("page_id"),
