@@ -12,6 +12,10 @@
 - [Snowflake ingestion patterns](questions/04-snowflake-ingestion-patterns.md) — COPY INTO, Snowpipe auto-ingest, Snowpipe Streaming high-performance architecture, channels, checkpoints, replay, monitoring, and cost.
 - [Dynamic Tables, Streams, and Tasks](questions/05-snowflake-dynamic-tables-vs-streams-tasks.md) — declarative refresh, target lag, incrementalization, CDC offsets, task orchestration, hybrid pipelines, recovery, and outbox patterns.
 - [Snowpark Python](questions/06-snowflake-snowpark-python.md) — lazy DataFrame execution, set-based transformations, generated SQL, UDF/UDTF/procedure choices, testing, deployment, performance, and safe pipeline writes.
+- [Performance folklore, clustering, and caching](questions/07-snowflake-performance-and-caching.md) — natural clustering and clustering metrics, warehouse-sizing arithmetic, result and warehouse caches, auto-suspend trade-offs, and fair benchmarking.
+- [Data integrity without enforced constraints](questions/08-snowflake-data-integrity-and-constraints.md) — which constraints are enforced, duplicate detection, deterministic MERGE rules, `ERROR_ON_NONDETERMINISTIC_MERGE`, and idempotent load design.
+- [Schema deployment and environments](questions/09-snowflake-schema-deployment-and-environments.md) — `CREATE OR REPLACE` consequences, versioned migrations, expand and contract, realistic rollback, drift, and safe non-production data.
+- [Python Connector integration](questions/10-snowflake-python-connector.md) — service authentication, connection lifecycle, binding versus identifiers, large results, ambiguous timeouts, retry layering, and query tags.
 
 ## Detailed answer collections
 
@@ -21,6 +25,10 @@
 - [Snowflake ingestion patterns — detailed answers](answers/04-snowflake-ingestion-patterns-answers.md)
 - [Dynamic Tables, Streams, and Tasks — detailed answers](answers/05-snowflake-dynamic-tables-vs-streams-tasks-answers.md)
 - [Snowpark Python — detailed answers](answers/06-snowflake-snowpark-python-answers.md)
+- [Performance folklore, clustering, and caching — detailed answers](answers/07-snowflake-performance-and-caching-answers.md)
+- [Data integrity without enforced constraints — detailed answers](answers/08-snowflake-data-integrity-and-constraints-answers.md)
+- [Schema deployment and environments — detailed answers](answers/09-snowflake-schema-deployment-and-environments-answers.md)
+- [Python Connector integration — detailed answers](answers/10-snowflake-python-connector-answers.md)
 
 ## Developer-focused roadmap
 
@@ -54,13 +62,17 @@ The reviewed coverage includes:
 
 ### Priority 3 — Python application integration
 
-Add a focused Snowflake Connector for Python contribution when the first two priorities are complete:
+**Status:** Completed as a user-directed session addition (Q-SF-PYCONN-001). The original scope is retained below for reference:
+
+A focused Snowflake Connector for Python contribution covering:
 - Connection/session lifecycle, parameter binding, transactions, and safe SQL construction.
 - Large-result fetching, batching, query IDs, asynchronous execution, and cancellation.
 - Retry classification, ambiguous commit handling, idempotency, and connection recovery.
 - Unit/integration testing and observability in reusable ingestion frameworks.
 
 ### Priority 4 — Developer-level operational concerns
+
+**Status:** Partially covered by Q-SF-PERF-001 (warehouse sizing, caches, clustering), Q-SF-DEPLOY-001 (deployment and environments), and an added cost-investigation follow-up in Q-SF-FWK-001. Masking and row-access policy behavior and secure sharing from a consumer perspective remain backlog.
 
 Cover only what application developers need to make sound implementation decisions:
 - Query tags, workload isolation concepts, warehouse selection, concurrency symptoms, and cost attribution.

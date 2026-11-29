@@ -216,3 +216,234 @@ Separate orchestration from adapters, inject warehouse/storage interfaces, valid
 ### 15. Interviewer calibration
 
 Accept different layouts and tools when trade-offs are explained. The signal is not whether the candidate names Protocol, pytest, uv, or ThreadPoolExecutor; it is whether they explain the boundary each supports, the guarantee it provides, and the failure it does not solve.
+
+
+---
+
+<a id="q-py-fwk-002"></a>
+
+## Q-PY-FWK-002 — Decide What Belongs in Configuration, What Belongs in Code, and When an Abstraction Is Not Worth Its Cost
+
+[Back to question](../questions/03-python-framework-engineering.md#q-py-fwk-002)
+
+### 1. What this tests
+
+Judgment about where complexity should live. Anyone can generate a factory and a base class; the signal is whether the candidate can explain what an abstraction buys, what it costs, and when to say no. This is especially useful for candidates whose designs look like AI output: layered, generic, and unmotivated.
+
+### 2. When configuration becomes a programming language
+
+Configuration is the right home for facts that change often and are the same shape every time: which entities to load, their source and target, business keys, schedule, load mode, watermark column, and validation thresholds.
+
+Warning signs that YAML has become a poor language:
+- conditionals, loops, or expressions (`condition: "amount > 100"`),
+- string templating that builds SQL or paths,
+- fields whose meaning depends on the order of other fields,
+- a `python_expression`, `sql`, or `script` field.
+
+Costs: errors surface at runtime instead of review; there is no debugger, type checker, or unit test for logic written in strings; behavior is versioned with data instead of code; and executable fields create a security boundary problem (an author of config can run code or SQL). The framework author now maintains an undocumented language.
+
+### 3. What goes where
+
+| In metadata (what) | In code (how) |
+|---|---|
+| Entities, sources, targets | Source adapters and connectors |
+| Business keys, load mode, watermark column | Merge and deduplication logic |
+| Schedules and thresholds | Transformations that need logic |
+| Name of an approved transform | The transform itself, registered, reviewed, and tested |
+
+**Extension point instead of an expression field:** metadata names a transform that exists in a registry of reviewed code; it never carries code. The example below validates configuration with a strict schema (unknown keys are rejected), checks cross-field rules, and resolves transform names only against a registry. It ran with `pytest` (8 tests):
+
+~~~python
+from __future__ import annotations
+
+from dataclasses import dataclass, fields
+from typing import Any, Callable, Mapping
+
+LOAD_MODES = frozenset({"full", "incremental"})
+TRANSFORMS: dict[str, Callable[[list[dict]], list[dict]]] = {}
+
+
+def register_transform(name: str):
+    """Extension point: behavior is code that is reviewed, versioned and tested."""
+    def decorator(fn):
+        if name in TRANSFORMS:
+            raise ValueError(f"duplicate transform: {name}")
+        TRANSFORMS[name] = fn
+        return fn
+    return decorator
+
+
+@dataclass(frozen=True)
+class EntityConfig:
+    """Metadata says WHAT to load. It carries no expressions, no SQL, no code."""
+
+    name: str
+    source: str
+    target: str
+    keys: tuple[str, ...]
+    load_mode: str
+    watermark_column: str | None = None
+    transform: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.load_mode not in LOAD_MODES:
+            raise ValueError(f"load_mode must be one of {sorted(LOAD_MODES)}")
+        if not self.keys:
+            raise ValueError("at least one business key is required")
+        if self.load_mode == "incremental" and not self.watermark_column:
+            raise ValueError("incremental loads need a watermark_column")
+        if self.transform is not None and self.transform not in TRANSFORMS:
+            raise ValueError(f"unknown transform: {self.transform!r}")
+
+    @classmethod
+    def from_mapping(cls, raw: Mapping[str, Any]) -> "EntityConfig":
+        known = {f.name for f in fields(cls)}
+        unknown = set(raw) - known
+        if unknown:  # unknown keys fail loudly; they are never silently ignored
+            raise ValueError(f"unknown config keys: {sorted(unknown)}")
+        data = dict(raw)
+        data["keys"] = tuple(data.get("keys", ()))
+        return cls(**data)
+~~~
+
+Tests include rejecting `python_expression` and `sql` keys, unknown transforms, a missing watermark on incremental loads, and duplicate registrations:
+
+~~~python
+import pytest
+
+from framework import EntityConfig, TRANSFORMS, register_transform
+
+
+@register_transform("trim_names")
+def trim_names(rows):
+    return [{**r, "name": r["name"].strip()} for r in rows]
+
+
+GOOD = {"name": "customer", "source": "crm.customer", "target": "SALES.CUSTOMER",
+        "keys": ["customer_id"], "load_mode": "incremental", "watermark_column": "updated_at",
+        "transform": "trim_names"}
+
+
+def test_valid_config_loads_and_transform_resolves_to_registered_code():
+    cfg = EntityConfig.from_mapping(GOOD)
+    assert cfg.keys == ("customer_id",)
+    assert TRANSFORMS[cfg.transform]([{"name": " Asha "}]) == [{"name": "Asha"}]
+
+
+@pytest.mark.parametrize("patch, message", [
+    ({"load_mode": "sometimes"}, "load_mode"),
+    ({"watermark_column": None}, "watermark_column"),
+    ({"keys": []}, "business key"),
+    ({"transform": "drop_everything"}, "unknown transform"),
+    ({"python_expression": "__import__('os').system('x')"}, "unknown config keys"),
+    ({"sql": "DELETE FROM t"}, "unknown config keys"),
+])
+def test_invalid_or_code_carrying_config_is_rejected(patch, message):
+    with pytest.raises(ValueError, match=message):
+        EntityConfig.from_mapping({**GOOD, **patch})
+
+
+def test_duplicate_transform_names_are_rejected():
+    with pytest.raises(ValueError):
+        register_transform("trim_names")(lambda rows: rows)
+~~~
+
+Better YAML and a response to the `condition:` request:
+
+~~~yaml
+# Metadata says what; it contains no logic.
+entities:
+  - name: customer
+    source: crm.customer
+    target: SALES.CUSTOMER
+    keys: [customer_id]
+    load_mode: incremental
+    watermark_column: updated_at
+    transform: trim_names        # resolved against registered, tested code
+~~~
+
+Answer to the request: "A filter is behavior. Add a registered `high_value_eu` transform, or a named, reviewed rule, with tests, and reference it by name." Offer a short path for the team to add that code themselves.
+
+### 4. Validate and plan
+
+Validate configuration against a versioned schema in CI; fail on unknown keys; support a dry-run or plan output that shows exactly what a run would do (entities, targets, keys, mode); lint cross-field rules; and record the configuration schema version in run metadata so older configurations remain interpretable.
+
+### 5. Should you wrap the Snowflake connector?
+
+A thin wrapper is usually worth it, because some concerns are cross-cutting and easy to get wrong in many places:
+
+| Wrapper owns | Wrapper must not hide |
+|---|---|
+| Authentication and connection lifecycle | The SQL that runs |
+| Query tags and run context | Transaction boundaries |
+| Timeouts | Which statements are idempotent |
+| Retry classification and error mapping | Result sizes and fetch strategy |
+| Logging and redaction | Identifier validation rules (it enforces them but they remain visible) |
+
+A fourteen-method wrapper with `upsert()` and `smart_load()` that generates SQL from dictionaries hides the thing reviewers most need to read, makes `MERGE` semantics and ordering rules invisible, and tends to leak (callers eventually need an escape hatch, which defeats the abstraction). See [Q-SF-PYCONN-001](../../04-snowflake/questions/10-snowflake-python-connector.md#q-sf-pyconn-001) for a thin example.
+
+### 6. The test an abstraction must pass
+
+Accept an abstraction when at least one of these is true, and can be shown:
+
+1. **A second implementation exists today**, not hypothetically.
+2. **A test seam is needed**: it lets you replace slow or external behavior in tests with a fake.
+3. **A repeated, error-prone concern** is centralized (retries, tagging, redaction).
+4. **A stable contract with consumers** requires a boundary (versioned public API).
+
+If none applies, prefer a plain function. Duplication of two or three similar pieces is often cheaper than a base class that must accommodate all of them; abstract after the pattern is clear, not before.
+
+### 7. Smells of an over-abstracted, generated design
+
+- An abstract base class with one subclass.
+- A factory that returns exactly one type.
+- Configuration options that have only one value in use.
+- Names like `Manager`, `Handler`, `Processor`, `Helper` with no precise responsibility.
+- Deep inheritance to share a few lines.
+- Functions with many boolean flags that switch behavior.
+- Layers that pass arguments through unchanged.
+
+In review, ask for the concrete case each layer serves. If the author (or the assistant) cannot name a second implementation, a test seam, or a repeated defect it prevents, inline or delete it. "Can you show me the change that this abstraction makes easier?" is a fair and fast test.
+
+### 8. Choosing an extension mechanism
+
+| Mechanism | Strengths | Weaknesses |
+|---|---|---|
+| Registered plugins (entry points or a registry) | Third parties add behavior without editing the framework; metadata can name them | Needs a documented, versioned plugin contract |
+| Inheritance | Reuses shared behavior | Tight coupling and fragile base classes |
+| Structural protocols (see [Q-PY-ADV-004](../questions/02-python-duck-typing.md#q-py-adv-004)) | No shared base; checkable by type checkers; contract tests verify | Runtime does not enforce them without tests |
+
+Common choice: protocols for the contract, a registry for discovery, contract tests for every implementation.
+
+### 9. Retiring options
+
+Emit telemetry about which configuration keys and extension points are used. Mark unused options deprecated with a removal date, warn at validation time, migrate known users, then remove. Removing is part of design: every option is a promise and a support cost.
+
+### 10. Follow-up answers (summary)
+
+1. Config answers *what*; code answers *how*. YAML turns into a language when it gains expressions, templating, or order-dependent fields.
+2. Entities, keys, modes, thresholds in metadata; logic in registered code.
+3. Versioned schema, unknown keys rejected, cross-field rules, dry run.
+4. Yes, a thin wrapper for lifecycle, tagging, timeouts, retry mapping, and logging; do not hide SQL.
+5. Section 6.
+6. Section 7.
+7. Section 8.
+8. Section 9.
+
+**Challenge prompts**
+- Decline the expression and offer a registered, tested transform instead.
+- Reviewers lose sight of the exact `MERGE`, its ordering and tie rules, and cannot reason about idempotency.
+- Not automatically. Compare duplication cost with the coupling cost of a base class; a shared helper function or a protocol with two implementations is often enough.
+
+### 11. Evaluation signals
+
+- **Weak:** "Make everything configurable" or "make everything a class."
+- **Competent:** Separates config from code and validates configuration.
+- **Strong:** Uses a plugin registry, a thin wrapper, and a stated test for abstractions; rejects executable configuration.
+- **Exceptional:** Explains the maintenance and security costs of each option, plans retirement, and reviews generated architecture critically.
+
+**Red flags:** `eval` or SQL strings in config; factories with one product; wrappers that hide transaction and SQL semantics; adding options to avoid a design conversation.
+
+### 12. Interviewer calibration
+
+There is no single right split. Accept different boundaries when the candidate states the criteria used and can describe a concrete failure the boundary prevents. The code above is illustrative and ran as unit tests only; it is not a complete framework.

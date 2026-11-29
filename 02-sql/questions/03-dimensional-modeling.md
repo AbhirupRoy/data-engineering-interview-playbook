@@ -25,4 +25,4 @@ Explain the grain of each fact table, dimension keys, measures, slowly changing 
 7. How do you model a many-to-many relationship such as an order containing products with multiple promotions?
 8. How would you validate referential integrity and reconcile facts to source totals?
 
-**Answer:** [Read the detailed answer](../answers/02-dimensional-modeling-answers.md#q-sql-model-001)
+**Answer:** [Read the detailed answer](../answers/03-dimensional-modeling-answers.md#q-sql-model-001)

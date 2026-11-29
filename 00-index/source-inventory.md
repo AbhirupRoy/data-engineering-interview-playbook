@@ -15,29 +15,30 @@ Track which interview material has been recovered from Project chat sessions, co
 | Hive and warehouse engineering discussion | Hive data model design, partitioning, bucketing, ORC/Parquet, statistics, MapReduce versus Tez, query optimization, security, and split-brain diagnosis | SQL: Q-SQL-HIVE-001/002 (including authorization follow-up); dimensional modeling: Q-SQL-MODEL-001; service-specific HA depth remains a gap |
 | Python data engineering questions | Five-API extraction and transformation; unit/integration testing; S3/GCS safe writes; boto3 client patching; database-fetch tests; PySpark and SQL interview prompts | Python, SQL, PySpark, AWS/S3, and ingestion |
 | Advanced Python Interview Qs | Mutable default arguments; follow-up comparing function defaults with instance initialization; top-three products per category with a 10% category-revenue threshold | Python and SQL |
-| Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Snowflake: Q-SF-FWK-001; Python: Q-PY-FWK-001; detailed answer collections in both topics |
+| Snowflake Python Interview Questions | Experienced-level, subtle questions that reveal whether candidates understand their implementation or blindly follow GenAI; request for progressive answers and examples | Snowflake: Q-SF-FWK-001; Python: Q-PY-FWK-001; detailed answer collections in both topics. Extended by the later session below |
 | Current session — Snowflake Interview Questions | Stored procedures, execution plans/Query Profile, CDC, semi-structured JSON/Avro/Parquet, data recovery, file/row ingestion, and declarative transformation orchestration, plus Snowpark Python developer implementation | Snowflake: Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, Q-SF-DT-001, and Q-SF-SP-001 added; Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 extended with detailed answers and reciprocal links |
 | Current session — end-to-end ingestion framework interview exercise | Cross-topic practical exercise integrating Python orchestration, metadata contracts, object-store publication, Snowflake staging/CDC, replay, failure recovery, testing, and GenAI validation | Practical challenges: Q-PRACTICAL-FW-001; detailed answer in the paired answer collection |
+| Current session — Snowflake and Python interview guide, staged flow (user-directed upload) | An interviewer's guide of 27 staged questions (project anchor, framework setup, Snowflake scenarios, Python, testing, CI/CD, a code-review exercise, and AI-usage probes) with premise traps and a genuine-versus-recitation scoring sheet | Consolidated against existing entries first; only non-duplicate material was added: Snowflake Q-SF-PERF-001, Q-SF-INTEG-001, Q-SF-DEPLOY-001, Q-SF-PYCONN-001; Python Q-PY-TIME-001, Q-PY-TEST-004, Q-PY-TEST-005, Q-PY-FWK-002; practical Q-PRACTICAL-SF-001; evaluation Q-EVAL-FLOW-001, Q-EVAL-AI-001. Also a cost-investigation follow-up added to Q-SF-FWK-001. Question intent is **Recovered**; the answers, examples, and code are **New** and written for this repository |
 
 The accessible context includes summaries of some older chats rather than every complete transcript. Do not claim verbatim recovery where only a summary is available. Preserve exact prompts and follow-ups whenever their original chat content is available; otherwise identify additions as consolidated, reconstructed, or extended.
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the current total to **66 primary questions across ten domains with substantive question collections**.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the total to 66. The Snowflake and Python interview-guide integration adds eleven more (see the mapping below), bringing the current total to **77 primary questions across ten domains with substantive question collections**. A script-based structural check of this tree counted 77 question headings and 77 answer headings, with no duplicate IDs and every question and answer linked in both directions.
 
 | Domain | Questions |
 |---|---:|
-| Python and testing | 13 |
+| Python and testing | 17 |
 | SQL, Hive, and dimensional modeling | 11 |
 | PySpark | 9 |
-| Snowflake | 11 |
+| Snowflake | 15 |
 | AWS/S3, Glue, and EMR | 5 |
 | Data ingestion | 4 |
 | Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
-| Practical challenges | 4 |
-| Interview evaluation | 1 |
-| **Total** | **66** |
+| Practical challenges | 5 |
+| Interview evaluation | 3 |
+| **Total** | **77** |
 
 ## Provenance labels
 
@@ -55,8 +56,41 @@ The following areas from the interview discussion still need deeper coverage or 
 - Hive: deeper service-specific HA/split-brain scenarios tied to a concrete metastore, catalog, and coordination architecture; authorization concepts are covered at an introductory level.
 - GenAI: deeper Qdrant/vector retrieval, evaluation datasets, agent workflow orchestration, and security threat models.
 - Practical exercises: complete runnable PySpark/SQL test fixtures and a larger skewed-data exercise. Q-PRACTICAL-FW-001 adds an integrated design/implementation/recovery exercise; its illustrative SQL and Python snippets still need executable reference fixtures and environment-backed validation.
-- Further Snowflake depth remains: the Python Connector for Python application integration, secure sharing from a developer perspective, and any concrete version-specific implementation gaps. Snowpark Python now has a dedicated developer question. Dynamic Tables versus Streams/Tasks and COPY INTO/Snowpipe/Snowpipe Streaming also have dedicated questions. Stored-procedure language selection, rights, transaction boundaries, Time Travel/Fail-safe recovery, zero-copy cloning, query profiling, CDC, and semi-structured formats have dedicated or extended coverage. Snowflake Developer Core v1 is the current stopping point; do not treat complete platform coverage as a goal.
+- Further Snowflake depth remains: masking and row-access policy behavior and secure sharing from a developer perspective, and any concrete version-specific implementation gaps. Snowpark Python now has a dedicated developer question. Dynamic Tables versus Streams/Tasks and COPY INTO/Snowpipe/Snowpipe Streaming also have dedicated questions. Stored-procedure language selection, rights, transaction boundaries, Time Travel/Fail-safe recovery, zero-copy cloning, query profiling, CDC, and semi-structured formats have dedicated or extended coverage. Snowflake Developer Core v1 is the current stopping point; do not treat complete platform coverage as a goal.
 - Any additional historical Python, SQL, Snowflake, or system-design questions not represented in the accessible summaries.
+
+### Mapping of the staged interview guide to repository entries
+
+Every question from the staged guide is accounted for. Questions that duplicated existing material were not re-added; they point to the existing entry.
+
+| Guide stage and question | Repository entry |
+|---|---|
+| 1. Anchor in a real project | Existing: Q-EVAL-SENIOR-001; technique summarized in Q-EVAL-FLOW-001 |
+| 2. Day-one framework setup (Q1) | Existing: Q-PY-FWK-001 |
+| 2. Config-driven versus code-driven (Q2); over-abstraction and connector wrapper (Q3) | New: Q-PY-FWK-002 |
+| 3. Clustering trap (Q4), warehouse sizing (Q5), caching (Q6) | New: Q-SF-PERF-001 |
+| 3. Primary key not enforced (Q7), MERGE failure (Q8) | New: Q-SF-INTEG-001 |
+| 3. `CREATE OR REPLACE` deployment landmine (Q9) | New: Q-SF-DEPLOY-001 |
+| 3. Loading design (Q10) | Existing: Q-SF-LOAD-001 |
+| 3. Streams and `SELECT` (Q11) | Existing: Q-SF-CDC-001 and Q-SF-DT-001 |
+| 3. RBAC and pipeline role (Q12); connector authentication (Q14); identifier binding (Q15); retries and ambiguous timeouts (Q16); large-result handling (Q17) | New: Q-SF-PYCONN-001 (with the shared-framework angle in existing Q-SF-FWK-001) |
+| 3. Cost investigation (Q13) | Extended: Q-SF-FWK-001 follow-up 12 and answer section 10a |
+| 4. Logging and observability (Q18) | Existing: Q-PY-OBS-001 |
+| 4. Mutable defaults (Q19, first half) | Existing: Q-PY-ADV-001 |
+| 4. Naive versus aware datetimes (Q19, second half); time-dependent tests (Q24) | New: Q-PY-TIME-001 |
+| 5. Mock versus real (Q20) | Existing: Q-PY-TEST-002 and Q-PY-TEST-003 |
+| 5. Ephemeral integration environments (Q21); scenario matrix (Q22) | New: Q-PY-TEST-004 |
+| 5. 90% coverage (Q23) | New: Q-PY-TEST-005 |
+| 6. Schema promotion (Q25); production-like data (Q27) | New: Q-SF-DEPLOY-001 |
+| 6. Three days of bad data (Q26) | Existing: Q-SF-REC-001 |
+| 7. Code-review exercise | New: Q-PRACTICAL-SF-001 |
+| 8. AI usage questions; premise traps; scoring sheet | New: Q-EVAL-AI-001 and Q-EVAL-FLOW-001 |
+
+### Corrections made in this increment
+
+- Constraint enforcement: an early draft of the interview guide said Snowflake enforces only NOT NULL. Current documentation shows NOT NULL and CHECK are enforced on standard tables, and hybrid tables enforce primary, unique, and foreign keys. The repository entry reflects the documentation.
+- The previous inventory text said an audit "found 65" and later states 66; the structural check of the pre-increment tree counted 66 primary questions (SQL has 11), consistent with the 66 total.
+- Two cross-links between the dimensional-modeling question and answer files pointed to non-existent file names (`02-dimensional-modeling*.md`); they now point to the existing `03-dimensional-modeling` files.
 
 ## Migration integrity
 

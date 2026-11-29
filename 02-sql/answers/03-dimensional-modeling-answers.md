@@ -4,7 +4,7 @@
 
 ## Q-SQL-MODEL-001 — Design Fact and Dimension Tables for an Analytical Business Process
 
-[Back to question](../questions/02-dimensional-modeling.md#q-sql-model-001)
+[Back to question](../questions/03-dimensional-modeling.md#q-sql-model-001)
 
 ### 1. Declare grain first
 

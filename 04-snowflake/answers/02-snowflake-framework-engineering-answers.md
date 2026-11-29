@@ -110,6 +110,37 @@ Diagnostic chain: monthly increase → warehouse/workload → team/application �
 
 A retry defect may multiply query executions without changing SQL. A new transformation may legitimately scan more data. Compare query count, runtime, bytes scanned, queueing, retries, warehouse size, and credits over equivalent periods. Tags aid attribution; they are not security controls.
 
+### 10a. Concrete views for a cost investigation
+
+Work from the bill to the statement:
+
+| Question | Where to look (verify current view names and columns) |
+|---|---|
+| Which warehouse used more credits, and when? | `SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY`; billed credits by day in `METERING_DAILY_HISTORY` |
+| Which statements and tags drove it? | `ACCOUNT_USAGE.QUERY_HISTORY` (query tag, counts, elapsed and queued time, bytes scanned, retries); per-query compute attribution for standard warehouses in `QUERY_ATTRIBUTION_HISTORY` |
+| Did a serverless feature grow? | The history view for each feature, for example automatic clustering, Snowpipe, and serverless tasks have their own usage views |
+| Is something running right now? | `INFORMATION_SCHEMA.QUERY_HISTORY` table function and the current warehouse state |
+
+~~~sql
+-- Credits per warehouse per day (illustrative; not executed against an account)
+SELECT DATE_TRUNC('day', start_time) AS day, warehouse_name, SUM(credits_used) AS credits
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE start_time >= DATEADD('day', -30, CURRENT_TIMESTAMP())
+GROUP BY 1, 2
+ORDER BY 1, 3 DESC;
+
+-- Statement volume and scan volume per query tag
+SELECT query_tag, COUNT(*) AS statements,
+       SUM(total_elapsed_time) / 1000 AS elapsed_seconds,
+       SUM(bytes_scanned) AS bytes_scanned
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE start_time >= DATEADD('day', -7, CURRENT_TIMESTAMP())
+GROUP BY 1
+ORDER BY statements DESC;
+~~~
+
+**Why the two sources differ.** `ACCOUNT_USAGE` views include dropped objects and keep a year of history, but have a data latency that varies from about 45 minutes to a few hours by view (the query history view can lag by up to about 45 minutes). `INFORMATION_SCHEMA` views and table functions have no such latency but cover a much shorter window and, for query history, a limited number of rows. Use `INFORMATION_SCHEMA` for a runaway happening now and `ACCOUNT_USAGE` for yesterday's trend. A doubled bill often shows as a jump in statement *count* for one tag (a retry loop) rather than slower statements. Verify view names and latency against the current [Account Usage documentation](https://docs.snowflake.com/en/sql-reference/account-usage).
+
 ### 11. Production-readiness evidence
 
 Capture run_id, batch_id, team/application, entity, framework version, environment, query tag, source watermark/snapshot, target, file identities, rows staged/accepted/rejected/applied, reconciliation results, query IDs, warehouse, timings, retries, error class, and per-stage status.

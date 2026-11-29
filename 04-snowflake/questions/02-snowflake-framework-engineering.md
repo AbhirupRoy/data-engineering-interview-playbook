@@ -29,6 +29,7 @@ Design the Snowflake architecture and operating model. Explain workload isolatio
 9. How do you prevent Team A from reading Team B's data? Which controls belong in Snowflake rather than Python?
 10. Snowflake spend doubles. How do you attribute the increase and distinguish legitimate growth from a retry loop or inefficient query?
 11. What metrics, audit fields, reconciliation checks, and alerts are required before production release?
+12. Name the specific usage views you would query to investigate a doubled bill, including serverless features, and explain why `ACCOUNT_USAGE` and `INFORMATION_SCHEMA` give different answers for the same hour.
 
 **Challenge prompts**
 

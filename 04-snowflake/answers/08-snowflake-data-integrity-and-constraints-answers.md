@@ -1,0 +1,159 @@
+# Snowflake Data Integrity Without Enforced Constraints — Detailed Answers
+
+<a id="q-sf-integ-001"></a>
+
+## Q-SF-INTEG-001 — Prove Data Integrity When Constraints Are Not Enforced: Duplicates, Idempotent Loads, and MERGE Failures
+
+[Back to question](../questions/08-snowflake-data-integrity-and-constraints.md#q-sf-integ-001)
+
+### 1. What this tests
+
+Whether the candidate carries relational-database assumptions into an analytical platform. "A primary key prevents duplicates" is true in PostgreSQL and false on a standard Snowflake table. A strong candidate states the platform rule, predicts both incidents from it, and moves integrity checks into the pipeline.
+
+### 2. What Snowflake enforces
+
+| Constraint | Standard table | Hybrid table |
+|---|---|---|
+| NOT NULL | Enforced | Enforced |
+| CHECK | Enforced (supported on standard tables) | Not supported |
+| PRIMARY KEY | Defined, **not enforced** | Required, enforced |
+| UNIQUE | Defined, **not enforced** | Enforced |
+| FOREIGN KEY | Defined, **not enforced** | Enforced (referential integrity) |
+
+Snowflake does not enforce PRIMARY KEY, UNIQUE, or FOREIGN KEY on standard tables. The declarations remain useful as metadata, for tool integration, and for migrating DDL.
+
+The `RELY` property tells the optimizer it may trust a constraint (for example, to eliminate unnecessary joins). It is a promise by the engineer, not a check by the engine. Setting `RELY` on a key that actually contains duplicates can make queries return wrong results, so it belongs only on keys that a validation gate proves unique.
+
+Version note: constraint support differs by table type and changes over time; verify against the current [constraints overview](https://docs.snowflake.com/en/sql-reference/constraints-overview).
+
+### 3. Incident 1: the double insert
+
+With the declared primary key unenforced, running `INSERT INTO CUSTOMER SELECT ...` twice produces two copies of every row, and no error. Worked example (validated on DuckDB, which shares the SQL used here):
+
+Staging:
+
+| customer_id | name | source_seq | event_id |
+|---:|---|---:|---|
+| 101 | Asha K | 6 | e3 |
+| 101 | Asha | 5 | e2 |
+| 103 | Meera K | 3 | e4 |
+| 103 | Meera | 2 | e1 |
+
+De-duplicated source (latest per key):
+
+~~~sql
+SELECT customer_id, name, source_seq
+FROM STG_CUSTOMER
+QUALIFY ROW_NUMBER() OVER (
+  PARTITION BY customer_id
+  ORDER BY source_seq DESC, event_id DESC) = 1;
+~~~
+
+| customer_id | name | source_seq |
+|---:|---|---:|
+| 101 | Asha K | 6 |
+| 103 | Meera K | 3 |
+
+Inserting that result twice into an empty table leaves two rows each for 101 and 103. Detection:
+
+~~~sql
+SELECT customer_id, COUNT(*) AS copies
+FROM CUSTOMER
+GROUP BY customer_id
+HAVING COUNT(*) > 1;
+~~~
+
+Expected after the double run: `(101, 2)` and `(103, 2)`. Run this as a post-load gate that fails the batch, not as an occasional audit.
+
+### 4. Incident 2: when MERGE is deterministic
+
+Per Snowflake's documentation, a merge is deterministic when, for every target row, either:
+- one or more source rows satisfy `WHEN MATCHED ... THEN DELETE` and no other source rows satisfy any matched clause, **or**
+- exactly one source row satisfies a `WHEN MATCHED ... THEN UPDATE` clause and no other source rows satisfy any matched clause.
+
+When a target row joins several source rows that would update it, the result is nondeterministic. The session parameter `ERROR_ON_NONDETERMINISTIC_MERGE` defaults to `TRUE`, so the statement fails with a duplicate-row error. That is the safe outcome.
+
+*What changed after six months:* the source began to contain two rows for a key that already existed in the target. Until then it was unique, perhaps by luck rather than by contract.
+
+*Why `FALSE` is dangerous:* with the parameter set to `FALSE` the merge no longer errors; Snowflake picks one of the matching source rows to update the target, and which one is not defined. The job is green and the data may be wrong, differently on different runs. The error was reporting a real defect (a violated source contract), and silencing it hides the defect.
+
+*The insert-only case:* if the key is absent from the target and the source holds it twice, `WHEN NOT MATCHED THEN INSERT` does not fail. The target receives one row per source duplicate, which is the same silent duplication as incident 1.
+
+**Fix the input, not the parameter:** de-duplicate the source with a deterministic ordering (section 3's `QUALIFY`), or `GROUP BY` the key, so each target row meets at most one source row.
+
+### 5. Idempotent design
+
+Idempotency belongs to the whole operation:
+
+1. **Stable input boundary.** A batch ID and an immutable staged set; a retry reads the same rows.
+2. **Declared ordering contract.** For each business key, a version that is unique per key (for example `source_seq`), plus a stable tie-breaker such as `event_id`. If the source cannot guarantee it, that is a contract defect to raise with the producer.
+3. **Deterministic reduction** to one row per key before the merge.
+4. **MERGE on the full business key** with explicit `UPDATE`, `INSERT`, and (if applicable) `DELETE` rules.
+5. **Rerun behavior.** Running the same batch again updates the same rows to the same values and inserts nothing new. An alternative is to delete by batch ID and insert inside one transaction.
+6. **Validation gate.** After the merge, assert key uniqueness and compare counts.
+
+`INSERT ... WHERE NOT EXISTS (...)` is not a complete answer: two source rows for a key are both "not existing" when evaluated, so both are inserted, and two concurrent runs can race.
+
+### 6. Hybrid tables
+
+A hybrid table enforces PRIMARY KEY, UNIQUE, and FOREIGN KEY and fits transactional, low-latency, single-row patterns. It does not turn an analytical table into one: it has different performance characteristics, different feature support (for example, CHECK constraints are not supported on hybrid tables; verify other restrictions in current documentation), and it does not remove the need to validate upstream data. Choose it for operational lookups with enforced keys, not as a shortcut for de-duplication.
+
+### 7. Tests
+
+| Test | Setup | Assertion |
+|---|---|---|
+| Duplicate source rows | Two rows for one key, different versions | Exactly one target row, from the higher version |
+| Tie | Same key and version, different `event_id` | Same winner on every run and any input order |
+| Unresolvable tie | Same key, version, and `event_id` | Batch rejected by the contract check |
+| Rerun | Run the batch twice | Target identical after run 2; counts unchanged |
+| Preexisting duplicates in target | Seed a duplicate | Validation gate fails the run |
+| Parameter | Session with `ERROR_ON_NONDETERMINISTIC_MERGE = TRUE` and duplicate matching source | Statement errors (Snowflake integration test) |
+
+The last test needs a real Snowflake session; a generic SQL engine does not reproduce this behavior.
+
+### 8. Production safeguards
+
+- A uniqueness assertion after every load, failing the run on violation.
+- Row-count reconciliation between source batch, staged set, and applied counts.
+- Alerting on any change to `ERROR_ON_NONDETERMINISTIC_MERGE` in sessions or deployment code (review it like a security setting).
+- A documented source contract for versions and ordering.
+- Query tags carrying batch IDs so a bad batch can be isolated and replayed.
+
+### 9. Follow-up answers (summary)
+
+1. Yes, duplicates exist. NOT NULL and CHECK are enforced on standard tables; PRIMARY KEY, UNIQUE, FOREIGN KEY are not. Hybrid tables enforce keys.
+2. Metadata and migration compatibility; `RELY` lets the optimizer trust a key you have verified.
+3. The `GROUP BY ... HAVING` query in section 3, run as a gate after load.
+4. A source duplicate began matching a target row; see the determinism rules in section 4.
+5. It stops the error but leaves an arbitrary row choice in the data.
+6. No. It inserts both copies.
+7. Section 5.
+8. Operational lookups with enforced keys; it does not replace validation.
+9. Section 7.
+10. Section 8.
+
+**Challenge prompts**
+- The BI tool must not trust an unenforced key unless a gate proves uniqueness; if it relies on the key (for example through `RELY`), duplicate data can yield wrong query results.
+- The contract should guarantee a strictly ordered, unique version per key, or supply a deterministic tie-breaker.
+- The remaining problems are duplicates within the source and concurrent-run races.
+
+### 10. Evaluation signals
+
+- **Weak:** "The primary key prevents duplicates." Turns the parameter off to make the job pass.
+- **Competent:** Knows keys are not enforced; de-duplicates the source with `ROW_NUMBER`.
+- **Strong:** States the deterministic-merge rules, explains why `FALSE` hides data corruption, and builds a uniqueness gate and rerun test.
+- **Exceptional:** Ties constraint metadata (`RELY`) to proof obligations, designs the ordering contract with the producer, and knows when a hybrid table is and is not appropriate.
+
+**Red flags:** assuming RDBMS constraint semantics; silencing errors; treating MERGE alone as idempotent; relying on `NOT EXISTS` for uniqueness.
+
+### 11. Interviewer calibration
+
+Do not penalize a candidate who forgets the exact parameter name if they describe the behavior. Do penalize recommending the parameter change as a fix. Check version-sensitive details (supported constraint types, table types) against current documentation.
+
+### 12. References
+
+- [Overview of constraints](https://docs.snowflake.com/en/sql-reference/constraints-overview)
+- [CREATE | ALTER TABLE ... CONSTRAINT](https://docs.snowflake.com/en/sql-reference/sql/create-table-constraint)
+- [MERGE](https://docs.snowflake.com/en/sql-reference/sql/merge)
+
+The de-duplication and double-insert examples were run on DuckDB to confirm outputs; Snowflake-specific behavior (constraint enforcement, deterministic-merge errors) is taken from the documentation above and was not executed against a Snowflake account.

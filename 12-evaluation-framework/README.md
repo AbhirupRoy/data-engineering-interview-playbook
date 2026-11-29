@@ -5,10 +5,12 @@
 ## Question collections
 
 - [Senior engineer evidence-based evaluation](questions/01-senior-engineer-evaluation.md) — validate personal contribution, technical decisions, measurable outcomes, and independent engineering ownership.
+- [Interview loop design and detecting unverified AI reliance](questions/02-interview-loop-and-ai-reliance.md) — a staged 90-minute loop mapped to playbook questions, four follow-up techniques, genuine-versus-recitation signals, AI-usage questions, and a bank of premise traps linked to full answers.
 
 ## Detailed answer collections
 
 - [Senior engineer evaluation — detailed answers and rubric](answers/01-senior-engineer-evaluation-answers.md)
+- [Interview loop design and detecting unverified AI reliance — detailed answers](answers/02-interview-loop-and-ai-reliance-answers.md)
 
 ## Evaluation dimensions
 
