@@ -211,7 +211,15 @@ The connector has its own handling of some network and login errors. If the fram
 
 ### 11. Cancellation
 
-On shutdown or deadline, cancel running statements rather than leaving them consuming credits: the connector's cursor exposes `abort_query(query_id)`, and Snowflake provides `SYSTEM$CANCEL_QUERY` server-side. Track submitted query IDs so shutdown can cancel them.
+On shutdown or deadline, cancel running statements rather than leaving them consuming credits. The documented Python Connector API does **not** expose a `cursor.abort_query(query_id)` method. Use Snowflake's `SYSTEM$CANCEL_QUERY` function from a separate control connection, binding the query ID as a value:
+
+~~~python
+with control_connection.cursor() as cur:
+    cur.execute("SELECT SYSTEM$CANCEL_QUERY(%s)", (query_id,))
+    cancellation_result = cur.fetchone()
+~~~
+
+Track submitted query IDs so the framework can request cancellation and record the returned status. Cancellation is a request, not proof that a write did not commit; reconcile the query outcome before retrying.
 
 ### 12. Observability
 
