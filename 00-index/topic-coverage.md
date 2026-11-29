@@ -8,9 +8,9 @@ This map defines intended scope and current content status. Status refers to the
 |---|---|---|
 | [Advanced Python](../01-python/README.md) | Language internals, data structures, concurrency, APIs, reliability, testing | In progress |
 | [SQL and databases](../02-sql/README.md) | Query reasoning, windows, transactions, modeling, Hive, optimization | In progress |
-| [PySpark and Apache Spark](../03-pyspark/README.md) | Execution model, serialization, optimization, memory, skew, streaming | In progress |
+| [PySpark and Apache Spark](../03-pyspark/README.md) | Execution model, serialization, optimization, memory, skew, Structured Streaming event time, watermarks, state, and recovery | In progress |
 | [Snowflake](../04-snowflake/README.md) | Developer-focused SQL, Snowpark/Python, ingestion and CDC implementation, query performance, pipeline reliability, and application-level cost/security decisions; exclude administrator training | In progress |
-| [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, EMR, Glue, messaging, operations, cost | In progress |
+| [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, EMR, Glue, DMS CDC, SQS, Kinesis, EventBridge, Lambda, Step Functions, operations, and cost | In progress |
 | [Data ingestion](../06-data-ingestion/README.md) | APIs, databases, files, metadata-driven frameworks, recovery | In progress |
 | [Streaming](../07-streaming/README.md) | Kafka, delivery semantics, event time, state, fault tolerance | Planned |
 | [Lakehouse](../08-lakehouse/README.md) | File formats, XML, Parquet, Iceberg/Delta/Hudi, catalogs, metadata, evolution | In progress |
@@ -21,17 +21,17 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The repository now contains **77 primary questions across ten domains with substantive question collections**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
+The repository inventory previously recorded 77 primary questions before the two additions documented below; the current total is **79 primary questions**. This includes the original 32-question tranche, two Delta Lake questions, and eighteen additional questions consolidated or added from the senior-engineer interview discussions: one EMR, three file-format/XML, three GenAI/agentic, three practical-exercise, two Hive, one dimensional-modeling, one Python duck-typing, one PySpark serialization/schema, one Snowflake framework-engineering, one Python framework-engineering, and one senior-evaluation question. Every question has a separate detailed answer section and a backlink. See the [master index](README.md) and [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
 The last recorded repository-wide source-text audit verified 52 primary question headings across 19 question files and 52 corresponding answer headings across 19 answer files, with no duplicate IDs, missing answers, or orphan answer headings at that time.
 
-Five subsequent Snowflake contributions—Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, Q-SF-DT-001, and Q-SF-SP-001—bring the maintained inventory to 62 primary question-and-answer pairs across 24 question files and 24 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A new repository-wide duplicate-ID and broken-link audit has not been run in this update.
+Five subsequent Snowflake contributions—Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, Q-SF-DT-001, and Q-SF-SP-001—bring the maintained inventory to 62 primary question-and-answer pairs across 24 question files and 24 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A fresh repository-wide duplicate-ID and broken-link audit is still required after the current additions.
 
 This is a source-text and link-target check, not a claim that SQL/Python/Spark examples were executed, every external platform behavior was tested, or GitHub's rendered Markdown was browser-tested. No CI run is implied.
 
-## Focused PySpark quality pass
+## Current PySpark and AWS additions\n\nAdded Q-SPARK-STREAM-002 for stateful Structured Streaming design, event-time watermark semantics, bounded deduplication, multiple-input watermark policy, state observability, checkpoint compatibility, and late-event testing. Its answer explicitly distinguishes the one-sided watermark guarantee from a promise to drop every older event, and flags version-dependent API support.\n\nAdded Q-AWS-PIPE-001 for developer-facing event-driven ingestion architecture across SQS, Kinesis Data Streams, EventBridge, DMS CDC, S3 notifications, Lambda, Step Functions, Glue, and EMR. Its answer focuses on delivery semantics, ordering scope, idempotency, partial batch failures, DLQs, backpressure, replay, and safe dataset publication—not account administration.\n\nBoth additions have dedicated question and answer files, matching stable IDs, explicit reciprocal anchors, and topic/master-index entries. Examples are instructional and have not been executed against an AWS account or Spark runtime.\n\n## Focused PySpark quality pass
 
 The PySpark collections received an initial technical-depth review and worked-example expansion. Existing question IDs and two-way links were preserved. The answer material now includes deterministic hot-key salting, effective AQE/shuffle configuration inspection, output-layout trade-offs, schema-aware pytest comparisons, replay-safe foreachBatch design, native-expression versus Python-UDF comparison, and closure-capture guidance.
 
