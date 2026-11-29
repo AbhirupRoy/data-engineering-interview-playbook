@@ -18,7 +18,6 @@ Neither is universally faster or more correct. Choose based on source characteri
 Illustrative Glue PySpark pattern (exact APIs and supported choice actions depend on Glue runtime version):
 
 ```python
-from awsglue.dynamicframe import DynamicFrame
 from pyspark.sql import functions as F
 from pyspark.sql.types import DecimalType
 
