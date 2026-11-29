@@ -40,7 +40,7 @@ Source naive timestamps therefore need a declared zone, and ambiguous or nonexis
 
 ### 5. Reference implementation
 
-Code run and tested with `pytest` (11 tests, including the DST cases above):
+The original implementation was tested with `pytest` (11 tests, including the DST cases above). This revision adds invalid-policy and canonical-format checks; the expanded suite has not yet been rerun:
 
 ~~~python
 from __future__ import annotations
