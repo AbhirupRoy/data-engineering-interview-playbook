@@ -39,6 +39,7 @@ from typing import Any, Iterable, Iterator
 
 CI_PREFIX = "CI"
 _SAFE = re.compile(r"CI_[A-Z0-9]{1,12}_[A-F0-9]{8}")
+_SAFE_DATABASE = re.compile(r"[A-Za-z_][A-Za-z0-9_$]{0,254}")
 
 
 def make_schema_name(ci_ref: str, run_id: str | None = None) -> str:
@@ -62,6 +63,9 @@ def ephemeral_schema(conn: Any, database: str, name: str) -> Iterator[str]:
     """Create an isolated schema and drop it even if the test body fails."""
     if not is_ci_schema(name):
         raise ValueError(f"refusing to manage non-CI schema: {name}")
+    if not _SAFE_DATABASE.fullmatch(database):
+        raise ValueError(f"unsafe CI database identifier: {database}")
+    database = database.upper()
     cur = conn.cursor()
     try:
         cur.execute(f"CREATE SCHEMA {database}.{name} DATA_RETENTION_TIME_IN_DAYS = 0")
@@ -125,6 +129,14 @@ def test_non_ci_names_are_rejected(bad):
     with pytest.raises(ValueError):
         with ephemeral_schema(Conn(), "CI_DB", bad):
             pass
+
+
+def test_database_identifier_is_validated_before_ddl():
+    conn, name = Conn(), make_schema_name("PR7", "00000001")
+    with pytest.raises(ValueError):
+        with ephemeral_schema(conn, "CI_DB; DROP SCHEMA PROD", name):
+            pass
+    assert conn.log == []
 
 
 def test_schema_is_dropped_even_when_test_body_fails():
