@@ -57,7 +57,7 @@ Added Q-PRACTICAL-FW-001 as an implementation-oriented interview exercise with a
 
 ## Snowflake interview-session consolidation
 
-Extended the existing Snowflake architecture/ingestion/CDC collection with Q-SF-PROC-001 on stored-procedure language selection, rights, transaction scope, safe dynamic SQL, testing, and operational boundaries. Existing Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 now include deeper follow-ups and answer material for EXPLAIN versus actual Query Profile, standard-stream update/delete metadata, replay and staleness, and JSON/Avro/Parquet landing and schema handling. Existing IDs and reciprocal anchors were preserved. No Snowflake account was available to execute the illustrative SQL; platform claims were checked against current Snowflake documentation. The topic remains In progress because Snowpipe/Snowpipe Streaming, Dynamic Tables, Snowpark, secure sharing, and other planned areas remain incomplete.
+Extended the existing Snowflake architecture/ingestion/CDC collection with Q-SF-PROC-001 on stored-procedure language selection, rights, transaction scope, safe dynamic SQL, testing, and operational boundaries. Existing Q-SF-ARCH-001, Q-SF-CDC-001, and Q-SF-SEM-001 now include deeper follow-ups and answer material for EXPLAIN versus actual Query Profile, standard-stream update/delete metadata, replay and staleness, and JSON/Avro/Parquet landing and schema handling. Existing IDs and reciprocal anchors were preserved. No Snowflake account was available to execute the illustrative SQL; platform claims were checked against current Snowflake documentation. **Historical checkpoint:** at this stage, Snowpipe/Snowpipe Streaming, Dynamic Tables, Snowpark, and secure sharing were still listed as gaps. Later increments added dedicated coverage for ingestion, Dynamic Tables/Streams/Tasks, and Snowpark. Snowflake remains In progress for remaining developer-facing gaps, including secure sharing and concrete version-specific implementation gaps; complete platform coverage is not the goal.
 
 ## Progress rules
 
@@ -118,7 +118,7 @@ Added Q-AWS-GLUE-001 for developer-facing Glue ETL design: DynamicFrame/DataFram
 
 ## Latest cross-domain additions
 
-The current session adds five primary question-answer pairs: Q-PY-DATA-001 (Pandas), Q-SQL-WIN-003 (running totals/LAG/LEAD/frequency), Q-SQL-AGG-001 (ROLLUP/GROUPING), Q-SPARK-MEM-001 (driver/executor memory and GC), and Q-AWS-GLUE-001 (Glue developer engineering). Existing Python questions Q-PY-ADV-001/002/003 were reused rather than duplicated. Reciprocal anchors and topic navigation were added for the new pairs. Repository-wide link validation remains to be completed after these additions.
+The current session adds five primary question-answer pairs: Q-PY-DATA-001 (Pandas), Q-SQL-WIN-003 (running totals/LAG/LEAD/frequency), Q-SQL-AGG-001 (ROLLUP/GROUPING), Q-SPARK-MEM-001 (driver/executor memory and GC), and Q-AWS-GLUE-001 (Glue developer engineering). Existing Python questions Q-PY-ADV-001/002/003 were reused rather than duplicated. Reciprocal anchors and topic navigation were added for the new pairs. **Historical checkpoint:** repository-wide link validation was still pending immediately after this addition. The later repository-integrity review above records the source-text ID and link-target checks; GitHub rendered-page/browser validation remains unverified.
 
 ## SQL window aggregation extension
 
