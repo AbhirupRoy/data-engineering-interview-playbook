@@ -106,7 +106,7 @@ Do not equate a 45-minute watermark with a hard event-time cutoff that is guaran
 
 If the source provides a stable event ID, use it as the deduplication key. With no watermark, Spark may need to retain identifiers indefinitely to suppress duplicates that could arrive at any future time. With a watermark and a defensible lateness bound, state can be bounded, but duplicates outside the guaranteed horizon may no longer be suppressed.
 
-For Spark versions that support it, `dropDuplicatesWithinWatermark` expresses a bounded deduplication horizon directly. Otherwise, use the documented watermark-plus-deduplication pattern supported by the deployed version. Verify API availability and exact semantics rather than copying an example from a different Spark release.
+`dropDuplicatesWithinWatermark` is available from Spark 3.5.0. It requires a watermark on the input stream and bounds duplicate suppression using the configured event-time horizon; the watermark delay should exceed the maximum event-time distance expected between duplicate deliveries. In Append mode, Spark 3.5 supports chaining non-map-like stateful operations such as deduplication followed by aggregation, subject to the documented restrictions. For older Spark versions, use the documented watermark-plus-`dropDuplicates` pattern supported by that release, or split stateful stages into separate queries when necessary. Verify API availability and exact semantics against the deployed runtime.
 
 Deduplication is not a substitute for sink idempotency. A restarted query, a new checkpoint, or a downstream retry can still cause repeated effects unless the sink commit protocol is replay-safe.
 
