@@ -234,12 +234,15 @@ AS
 $$
 DECLARE
     v_rows NUMBER DEFAULT 0;
+    v_transaction_started BOOLEAN DEFAULT FALSE;
+    e_invalid_batch EXCEPTION (-20001, 'batch_id is required');
 BEGIN
     IF (p_batch_id IS NULL OR TRIM(p_batch_id) = '') THEN
-        RAISE STATEMENT_ERROR WITH MESSAGE = 'batch_id is required';
+        RAISE e_invalid_batch;
     END IF;
 
     BEGIN TRANSACTION;
+    v_transaction_started := TRUE;
 
     MERGE INTO curated.customer AS tgt
     USING (
@@ -265,11 +268,15 @@ BEGIN
     VALUES (:p_batch_id, 'APPLIED', :v_rows, CURRENT_TIMESTAMP());
 
     COMMIT;
+    v_transaction_started := FALSE;
     RETURN 'APPLIED: ' || v_rows || ' rows';
 
 EXCEPTION
     WHEN OTHER THEN
-        ROLLBACK;
+        IF (v_transaction_started) THEN
+            ROLLBACK;
+            v_transaction_started := FALSE;
+        END IF;
         RAISE;
 END;
 $$;
