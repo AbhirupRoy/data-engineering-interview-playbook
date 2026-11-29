@@ -38,7 +38,7 @@ events = (
 )
 
 event_schema = StructType([
-    StructField("event_id", StringType(), nullable=False),
+    StructField("event_id", StringType(), nullable=True),
     StructField("event_time", TimestampType(), nullable=True),
     StructField("page_id", StringType(), nullable=True),
 ])
