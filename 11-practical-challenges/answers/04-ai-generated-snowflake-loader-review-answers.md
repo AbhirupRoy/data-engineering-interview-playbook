@@ -110,8 +110,13 @@ def load_customers(
                 "WHEN MATCHED THEN UPDATE SET t.name = s.name "
                 "WHEN NOT MATCHED THEN INSERT (customer_id, name) VALUES (s.customer_id, s.name)"
             )
-            inserted, updated = cur.fetchone()
-            result = {"staged": len(params), "inserted": inserted, "updated": updated}
+            inserted, updated, deleted = cur.fetchone()
+            result = {
+                "staged": len(params),
+                "inserted": inserted,
+                "updated": updated,
+                "deleted": deleted,
+            }
             log.info("customer_load_done", extra={"run_id": run_id, "query_id": cur.sfqid, **result})
             return result
         finally:
@@ -134,7 +139,7 @@ ALLOWED = frozenset({"PROD.SALES.CUSTOMER"})
 
 
 class Cur:
-    def __init__(self, dup_count=0, merge_result=(2, 1)):
+    def __init__(self, dup_count=0, merge_result=(2, 1, 0)):
         self.executed, self.many, self.closed = [], [], False
         self.dup_count, self.merge_result, self._next, self.sfqid = dup_count, merge_result, None, "01-q"
 
@@ -179,7 +184,7 @@ ROWS = [{"id": 101, "name": "Meera O'Brien", "source_seq": 3}, {"id": 101, "name
 def test_values_are_bound_and_never_interpolated_into_sql():
     cur = Cur()
     result, holder = run(cur, ROWS)
-    assert result == {"staged": 2, "inserted": 2, "updated": 1}
+    assert result == {"staged": 2, "inserted": 2, "updated": 1, "deleted": 0}
     assert all("O'Brien" not in sql for sql in cur.executed)
     assert cur.many[0][1][0] == (101, "Meera O'Brien", 3)
     assert holder["conn"].closed and cur.closed
