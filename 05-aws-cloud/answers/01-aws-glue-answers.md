@@ -19,6 +19,8 @@ Illustrative Glue PySpark pattern (exact APIs and supported choice actions depen
 
 ```python
 from awsglue.dynamicframe import DynamicFrame
+from pyspark.sql import functions as F
+from pyspark.sql.types import DecimalType
 
 source_dyf = glue_context.create_dynamic_frame.from_catalog(
     database="landing",
@@ -29,15 +31,20 @@ source_dyf = glue_context.create_dynamic_frame.from_catalog(
 # Inspect schema and choice types before selecting a resolution policy.
 source_dyf.printSchema()
 
+# Resolve ambiguous source representations to strings first. Parse the
+# financial value into a fixed-precision decimal in the DataFrame layer.
 resolved_dyf = source_dyf.resolveChoice(
-    specs=[("event_id", "cast:string"), ("amount", "cast:double")],
+    specs=[("event_id", "cast:string"), ("amount", "cast:string")],
     transformation_ctx="resolve_source_types",
 )
 
-events_df = resolved_dyf.toDF()
+events_df = resolved_dyf.toDF().withColumn(
+    "amount",
+    F.col("amount").cast(DecimalType(18, 2)),
+)
 ```
 
-Casting is a business/data-contract decision. A cast may fail or produce nulls for malformed values depending on the operation and runtime. Profile invalid values, quarantine records that cannot meet the contract, and record metrics. Do not silently coerce identifiers or financial decimals to floating point where precision matters; use an appropriate decimal type.
+Casting is a business/data-contract decision. A cast may fail or produce nulls for malformed values depending on the operation and runtime. In the example, invalid amount strings become NULL when cast to `DecimalType(18, 2)`; detect and quarantine those rows before publication, and record metrics. Profile invalid values and do not silently coerce identifiers or financial decimals to floating point where precision matters; use an appropriate decimal type.
 
 DataFrame transformations should declare/select expected columns and types, validate required fields and uniqueness, and explicitly handle additive or breaking schema changes. Schema inference is not a durable contract.
 
