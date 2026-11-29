@@ -359,7 +359,7 @@ What fakes prove: the connection is closed on error, values are bound, identifie
 5. Iterate or fetch in batches; watch types.
 6. See the table in section 8.
 7. Section 9.
-8. `execute_async` plus status checks; cancel with `abort_query` or `SYSTEM$CANCEL_QUERY`.
+8. `execute_async` plus status checks; request cancellation with `SYSTEM$CANCEL_QUERY` from a separate control connection, then reconcile the statement outcome.
 9. Section 10.
 10. Section 12.
 11. Section 13.
