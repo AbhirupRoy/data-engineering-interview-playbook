@@ -282,7 +282,7 @@ END;
 $$;
 ~~~
 
-This is a teaching example, not a complete production framework. It assumes source_version plus event_id defines a stable order and that the batch is a complete, validated input. The audit design must distinguish an attempted batch from an applied batch and support reconciliation after an ambiguous client disconnect. Validate SQL Scripting diagnostic-variable semantics and the exact procedure signature in the target Snowflake release before adopting code in production.
+This is a teaching example, not a complete production framework. It assumes `source_version` and `event_id` are non-NULL and together define a stable, unique order for each `customer_id`; validate those conditions before the MERGE and quarantine invalid or conflicting source rows rather than silently filtering them. It also assumes the batch is a complete, validated input. The audit design must distinguish an attempted batch from an applied batch and support reconciliation after an ambiguous client disconnect. The custom exception and guarded rollback illustrate Snowflake Scripting's declared-exception and transaction-scope model; validate the full procedure against the target Snowflake release before adopting it in production.
 
 ### 4. Rights are part of the API contract
 
