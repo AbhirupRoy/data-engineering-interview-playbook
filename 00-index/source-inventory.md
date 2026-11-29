@@ -24,21 +24,21 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the total to 66. The Snowflake and Python interview-guide integration adds eleven more (see the mapping below), bringing the current total to **77 primary questions across ten domains with substantive question collections**. A script-based structural check of this tree counted 77 question headings and 77 answer headings, with no duplicate IDs and every question and answer linked in both directions.
+The initial consolidated tranche contained 32 primary questions across six domains. The Delta Lake increment added two, bringing the repository to 34. Subsequent contributions added eighteen primary questions, bringing the inventory to 52. The Snowflake stored-procedure contribution adds one, bringing the inventory to 53. The Snowflake data-protection and recovery contribution adds one more, bringing the inventory to 54. The Snowflake ingestion-pattern contribution adds one more, bringing the inventory to 55. The Dynamic Tables/Streams/Tasks contribution adds one more, bringing the total to 56. The Snowpark Python contribution adds one more, bringing the total to 66. The Snowflake and Python interview-guide integration adds eleven more (see the mapping below), bringing the total to 77. The subsequent PySpark stateful Structured Streaming and AWS event-driven ingestion additions bring the current inventory to **79 primary questions**. A script-based structural check of this tree counted 77 question headings and 77 answer headings, with no duplicate IDs and every question and answer linked in both directions.
 
 | Domain | Questions |
 |---|---:|
 | Python and testing | 17 |
 | SQL, Hive, and dimensional modeling | 11 |
-| PySpark | 9 |
+| PySpark | 10 |
 | Snowflake | 15 |
-| AWS/S3, Glue, and EMR | 5 |
+| AWS/S3, Glue, and EMR | 6 |
 | Data ingestion | 4 |
 | Lakehouse / Delta / file formats / XML | 5 |
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 5 |
 | Interview evaluation | 3 |
-| **Total** | **77** |
+| **Total** | **79** |
 
 ## Provenance labels
 
@@ -92,7 +92,7 @@ Every question from the staged guide is accounted for. Questions that duplicated
 - The previous inventory text said an audit "found 65" and later states 66; the structural check of the pre-increment tree counted 66 primary questions (SQL has 11), consistent with the 66 total.
 - Two cross-links between the dimensional-modeling question and answer files pointed to non-existent file names (`02-dimensional-modeling*.md`); they now point to the existing `03-dimensional-modeling` files.
 
-## Migration integrity
+## Latest PySpark and AWS additions\n\n| Current session — PySpark Structured Streaming follow-up | Event-time windows, watermark guarantees and limitations, bounded deduplication, state cleanup, stream-stream joins, multiple-watermark policy, checkpoint compatibility, state metrics, and late-event tests | Added Q-SPARK-STREAM-002 with a dedicated detailed answer. The answer is version-aware and explicitly avoids treating watermark delay as a hard guarantee to discard all older events. Examples are instructional and were not executed against a Spark runtime. |\n| Current session — AWS event-driven ingestion follow-up | Choosing between SQS, Kinesis Data Streams, and EventBridge; DMS CDC; S3 event notifications; Lambda versus Glue/EMR; Step Functions; retries, DLQs, backpressure, idempotency, and publication | Added Q-AWS-PIPE-001 with a dedicated detailed answer. The focus is data-engineering implementation and delivery semantics, not AWS administration. No AWS account integration tests were run. |\n\n## Migration integrity
 
 - The Project's prior chat sessions are the source material.
 - Keep each primary question and its follow-ups together in question files.
