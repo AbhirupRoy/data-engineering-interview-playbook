@@ -22,6 +22,12 @@ A representative batch-mode query is:
 
 ~~~python
 from pyspark.sql import functions as F
+from pyspark.sql.types import (
+    StringType,
+    StructField,
+    StructType,
+    TimestampType,
+)
 
 events = (
     spark.readStream
@@ -31,16 +37,26 @@ events = (
     .load()
 )
 
-parsed = (
-    events
-    .selectExpr("CAST(value AS STRING) AS json_payload")
-    # Parse and validate the payload using an explicit schema in the real pipeline.
+event_schema = StructType([
+    StructField("event_id", StringType(), nullable=False),
+    StructField("event_time", TimestampType(), nullable=True),
+    StructField("page_id", StringType(), nullable=True),
+])
+
+parsed = events.select(
+    F.from_json(
+        F.col("value").cast("string"),
+        event_schema,
+    ).alias("event")
 )
 
 valid_events = parsed.select(
-    F.col("event_id"),
-    F.col("event_time").cast("timestamp").alias("event_time"),
-    F.col("page_id"),
+    F.col("event.event_id").alias("event_id"),
+    F.col("event.event_time").alias("event_time"),
+    F.col("event.page_id").alias("page_id"),
+).filter(
+    F.col("event_id").isNotNull()
+    & F.col("event_time").isNotNull()
 )
 
 windowed_counts = (
@@ -63,7 +79,7 @@ query = (
 )
 ~~~
 
-The parsing step is intentionally abbreviated: the production implementation must parse with an explicit schema, quarantine malformed records, and validate event timestamps before stateful processing. The output path and checkpoint path must be durable and unique to this query.
+The example parses the Kafka value with an explicit schema and filters records missing required identity/time fields. A production pipeline should route malformed JSON, invalid timestamps, and semantically invalid events to a quarantine path with reason codes and source metadata before stateful processing. The output path and checkpoint path must be durable and unique to this query.
 
 For event-time window aggregation, Spark can retain partial aggregates so late events can update older windows. With Append mode, a window is emitted only after Spark considers it final under the watermark. With Update mode, changed aggregate values can be emitted before finalization; the sink must support the resulting update semantics or the application must make writes idempotent. Complete mode retains the full result table and therefore does not permit watermark-based removal of aggregation state in the same way.
 
