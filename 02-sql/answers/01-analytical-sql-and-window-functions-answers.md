@@ -305,6 +305,10 @@ ordered_events AS (
         status,
         event_ts,
         event_id,
+        ROW_NUMBER() OVER (
+            PARTITION BY customer_id
+            ORDER BY event_ts, event_id
+        ) AS event_rank,
         LAG(status) OVER (
             PARTITION BY customer_id
             ORDER BY event_ts, event_id
@@ -318,8 +322,10 @@ actual_changes AS (
         status,
         event_ts AS valid_from
     FROM ordered_events
-    WHERE previous_status IS NULL
+    WHERE event_rank = 1
        OR status <> previous_status
+       OR (status IS NULL AND previous_status IS NOT NULL)
+       OR (status IS NOT NULL AND previous_status IS NULL)
 ),
 intervals AS (
     SELECT
@@ -342,7 +348,7 @@ FROM intervals
 ORDER BY customer_id, valid_from;
 ~~~
 
-The `status <> previous_status` expression needs null-safe treatment if status itself can be NULL. Use the database's `IS DISTINCT FROM` where supported, or an explicit null-aware comparison. If multiple tracked attributes define the dimension state, compare the complete tracked attribute set or a stable canonical hash of those attributes.
+The example uses an explicit null-aware comparison and a separate `event_rank` to distinguish the first event from a real transition out of a NULL status. This avoids treating every row after a NULL status as a first row. If multiple tracked attributes define the dimension state, compare the complete tracked attribute set or a stable canonical hash of those attributes.
 
 ### 4. Why LEAD alone is insufficient
 
