@@ -292,6 +292,7 @@ The following wrapper connects the input reads, transformation, and two output d
 
 ~~~python
 import argparse
+import re
 
 from pyspark.sql import SparkSession
 
@@ -304,6 +305,15 @@ def run_pipeline(
     run_id: str,
     attempt_id: str,
 ) -> str:
+    # Keep timestamp-to-date derivation deterministic for this UTC example.
+    # Use the business timezone here if event_date is defined in another zone.
+    spark.conf.set("spark.sql.session.timeZone", "UTC")
+
+    # Treat run IDs as path components, not arbitrary path fragments.
+    safe_token = re.compile(r"[A-Za-z0-9_-]{1,64}")
+    if not safe_token.fullmatch(run_id) or not safe_token.fullmatch(attempt_id):
+        raise ValueError("run_id and attempt_id must be safe path tokens")
+
     events = spark.read.schema(EVENT_SCHEMA).parquet(events_path)
     customers = spark.read.schema(CUSTOMER_SCHEMA).parquet(customers_path)
 
