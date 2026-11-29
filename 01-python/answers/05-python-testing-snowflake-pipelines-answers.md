@@ -26,7 +26,7 @@ A schema per run in a dedicated CI database is a common balance. Names must be u
 
 ### 4. Helpers and fixtures
 
-The helper below generates safe names, creates and drops the schema in a `finally` block, refuses to manage anything not matching the CI naming pattern, and selects stale schemas for a janitor. It was run with `pytest` against a fake connection (7 tests passing); it does not touch a real account.
+The helper below generates safe names, validates the database identifier, creates and drops the schema in a `finally` block, refuses to manage anything not matching the CI naming pattern, and selects stale schemas for a janitor. The original version was run with `pytest` against a fake connection (7 tests passing); this revision adds a database-identifier test that has not yet been rerun. It does not touch a real account.
 
 ~~~python
 from __future__ import annotations
