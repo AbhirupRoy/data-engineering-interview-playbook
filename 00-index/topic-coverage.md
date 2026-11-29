@@ -31,7 +31,15 @@ Five subsequent Snowflake contributions—Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD
 
 This is a source-text and link-target check, not a claim that SQL/Python/Spark examples were executed, every external platform behavior was tested, or GitHub's rendered Markdown was browser-tested. No CI run is implied.
 
-## Current PySpark and AWS additions\n\nAdded Q-SPARK-STREAM-002 for stateful Structured Streaming design, event-time watermark semantics, bounded deduplication, multiple-input watermark policy, state observability, checkpoint compatibility, and late-event testing. Its answer explicitly distinguishes the one-sided watermark guarantee from a promise to drop every older event, and flags version-dependent API support.\n\nAdded Q-AWS-PIPE-001 for developer-facing event-driven ingestion architecture across SQS, Kinesis Data Streams, EventBridge, DMS CDC, S3 notifications, Lambda, Step Functions, Glue, and EMR. Its answer focuses on delivery semantics, ordering scope, idempotency, partial batch failures, DLQs, backpressure, replay, and safe dataset publication—not account administration.\n\nBoth additions have dedicated question and answer files, matching stable IDs, explicit reciprocal anchors, and topic/master-index entries. Examples are instructional and have not been executed against an AWS account or Spark runtime.\n\n## Focused PySpark quality pass
+## Current PySpark and AWS additions
+
+Added Q-SPARK-STREAM-002 for stateful Structured Streaming design, event-time watermark semantics, bounded deduplication, multiple-input watermark policy, state observability, checkpoint compatibility, and late-event testing. Its answer explicitly distinguishes the one-sided watermark guarantee from a promise to drop every older event, and flags version-dependent API support.
+
+Added Q-AWS-PIPE-001 for developer-facing event-driven ingestion architecture across SQS, Kinesis Data Streams, EventBridge, DMS CDC, S3 notifications, Lambda, Step Functions, Glue, and EMR. Its answer focuses on delivery semantics, ordering scope, idempotency, partial batch failures, DLQs, backpressure, replay, and safe dataset publication—not account administration.
+
+Both additions have dedicated question and answer files, matching stable IDs, explicit reciprocal anchors, and topic/master-index entries. Examples are instructional and have not been executed against an AWS account or Spark runtime.
+
+## Focused PySpark quality pass
 
 The PySpark collections received an initial technical-depth review and worked-example expansion. Existing question IDs and two-way links were preserved. The answer material now includes deterministic hot-key salting, effective AQE/shuffle configuration inspection, output-layout trade-offs, schema-aware pytest comparisons, replay-safe foreachBatch design, native-expression versus Python-UDF comparison, and closure-capture guidance.
 
