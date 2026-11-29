@@ -38,7 +38,7 @@ An S3 event notification identifies an object event. It is not a transaction ove
 The consumer should:
 1. Parse the bucket, key, event type, and object version/sequence information available in the notification.
 2. Fetch object metadata and verify that the object is complete and eligible for processing.
-3. Use a stable idempotency key based on bucket/key plus version ID or another immutable object identity. Do not use only the object key if it can be overwritten.
+3. Use a stable idempotency key based on bucket/key plus version ID or another immutable object identity. Do not use only the object key if it can be overwritten. When versioning is unavailable and notifications are used to maintain per-key state, compare the S3 event `sequencer` values to reject stale notifications; sequencers are comparable only for events on the same object key. Do not use them as a global ordering token.
 4. Record processing state durably and make retries safe.
 5. For multi-file batches, wait for an explicit manifest/commit marker rather than assuming that the first object notification means the whole dataset is ready.
 
@@ -130,4 +130,4 @@ Test:
 - [Lambda event source mappings and at-least-once processing](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html)
 - [Using Lambda with SQS, batching, visibility timeout, and partial batch responses](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html)
 - [Using Lambda with Kinesis Data Streams](https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html)
-- [Automating AWS Glue with EventBridge](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html)
+- [S3 event notification message structure and sequencer ordering](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html)\n- [Automating AWS Glue with EventBridge](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html)
