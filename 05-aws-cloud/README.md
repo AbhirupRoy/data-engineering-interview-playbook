@@ -6,19 +6,19 @@
 
 - [S3, object storage, and safe publication](questions/01-s3-object-storage-and-safe-publication.md) — POSIX differences, idempotent ingestion, and provider-aware S3/GCS dataset publication with manifests and conditional writes.
 - [EMR and EMR Serverless engineering](questions/02-emr-and-emr-serverless-engineering.md) — deployment-model choice, Spark resource tuning, Spot capacity, diagnostics, security, and cost.
-- [AWS Glue developer engineering](questions/01-aws-glue-interview-questions.md) — DynamicFrame/DataFrame decisions, schema drift, bookmarks, security, encryption, testing, and performance.
+- [AWS Glue developer engineering](questions/01-aws-glue-interview-questions.md) — DynamicFrame/DataFrame decisions, schema drift, bookmarks, security, encryption, testing, and performance.\n- [Event-driven data ingestion and orchestration](questions/02-event-driven-data-ingestion-and-orchestration.md) — SQS, Kinesis, EventBridge, DMS CDC, S3 notifications, Lambda, Step Functions, Glue/EMR integration, retries, DLQs, backpressure, and idempotent publication.
 
 ## Detailed answer collections
 
 - [S3, object storage, and safe publication — detailed answers](answers/01-s3-object-storage-and-safe-publication-answers.md)
 - [EMR and EMR Serverless — detailed answers](answers/02-emr-and-emr-serverless-engineering-answers.md)
-- [AWS Glue — detailed answers](answers/01-aws-glue-answers.md)
+- [AWS Glue — detailed answers](answers/01-aws-glue-answers.md)\n- [Event-driven ingestion and orchestration — detailed answers](answers/02-event-driven-data-ingestion-and-orchestration-answers.md)
 
 ## Planned coverage
 
 - S3 object semantics, consistency, multipart uploads, and safe publication patterns.
 - IAM, KMS, cross-account access, and least-privilege design.
-- Glue, EMR, EMR Serverless, Lambda, SQS, SNS, and Kinesis.
+- Glue, EMR, EMR Serverless, Lambda, SQS, SNS, Kinesis, EventBridge, Step Functions, and DMS CDC.
 - Data lake layouts, partitioning, lifecycle, and catalog integration.
 - Monitoring, failure recovery, scaling, capacity, and cost optimization.
 
