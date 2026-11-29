@@ -71,31 +71,44 @@ USING latest_customer_changes AS source
 ON target.customer_id = source.customer_id
 
 WHEN MATCHED
-  AND source.source_sequence > target.source_sequence
+  AND (
+    source.source_sequence > target.source_sequence
+    OR (
+      source.source_sequence = target.source_sequence
+      AND source.event_id > target.last_event_id
+    )
+  )
   AND source.operation = 'DELETE'
 THEN DELETE
 
 WHEN MATCHED
-  AND source.source_sequence > target.source_sequence
+  AND (
+    source.source_sequence > target.source_sequence
+    OR (
+      source.source_sequence = target.source_sequence
+      AND source.event_id > target.last_event_id
+    )
+  )
   AND source.operation IN ('INSERT', 'UPDATE')
 THEN UPDATE SET
   target.first_name = source.first_name,
   target.last_name = source.last_name,
   target.email = source.email,
-  target.source_sequence = source.source_sequence
+  target.source_sequence = source.source_sequence,
+  target.last_event_id = source.event_id
 
 WHEN NOT MATCHED
   AND source.operation IN ('INSERT', 'UPDATE')
 THEN INSERT (
-  customer_id, first_name, last_name, email, source_sequence
+  customer_id, first_name, last_name, email, source_sequence, last_event_id
 )
 VALUES (
   source.customer_id, source.first_name, source.last_name,
-  source.email, source.source_sequence
+  source.email, source.source_sequence, source.event_id
 )
 ~~~
 
-This is illustrative SQL; adapt syntax and qualification to the deployed engine. The sequence predicate prevents an older event from overwriting newer target state. A production design must also decide how to represent deletes. Physically deleting a row means a later stale insert may appear unmatched and be reinserted unless delete ordering is retained elsewhere. A tombstone or separate key/version ledger can preserve the latest delete sequence.
+This is illustrative SQL; adapt syntax and qualification to the deployed engine. It assumes the source contract defines the lexicographic pair `(source_sequence, event_id)` as a total order per customer, and that the target stores the last applied event ID as well as its sequence. If event_id is not a meaningful ordering field, require a strictly increasing unique source sequence and quarantine conflicting ties instead of inventing an order. The composite predicate prevents an older event from overwriting newer target state. A production design must also decide how to represent deletes. Physically deleting a row means a later stale insert may appear unmatched and be reinserted unless delete ordering is retained elsewhere. A tombstone or separate key/version ledger can preserve the latest delete sequence and event ID.
 
 For SCD Type 2, this current-state merge is insufficient. The design must close the active version and insert a new version with validity boundaries. Handle multiple changes for the same key in source order, and define how a late event changes already-recorded history. A carefully designed multi-step process may be clearer than forcing all history semantics into one simple merge.
 
