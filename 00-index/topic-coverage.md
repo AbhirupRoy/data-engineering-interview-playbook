@@ -25,9 +25,7 @@ The repository inventory previously recorded 77 primary questions before the thr
 
 ## Repository integrity review
 
-The last recorded repository-wide source-text audit verified 52 primary question headings across 19 question files and 52 corresponding answer headings across 19 answer files, with no duplicate IDs, missing answers, or orphan answer headings at that time.
-
-Five subsequent Snowflake contributions—Q-SF-PROC-001, Q-SF-REC-001, Q-SF-LOAD-001, Q-SF-DT-001, and Q-SF-SP-001—bring the maintained inventory to 62 primary question-and-answer pairs across 24 question files and 24 answer files. For Q-SF-REC-001, this update verified the unique explicit question and answer anchors, matching ID, reciprocal relative links, and topic/master-index navigation. A fresh repository-wide duplicate-ID and broken-link audit is still required after the current additions.
+The current structural audit identifies 80 unique primary question IDs across 38 question files and 80 matching answer IDs across 38 answer files. No duplicate, missing, or orphaned IDs were found. This ID inventory check is separate from runtime validation of SQL/Python/Spark examples and from browser-level rendering checks for Markdown links.
 
 This is a source-text and link-target check, not a claim that SQL/Python/Spark examples were executed, every external platform behavior was tested, or GitHub's rendered Markdown was browser-tested. No CI run is implied.
 
