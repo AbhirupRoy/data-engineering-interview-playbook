@@ -106,12 +106,14 @@ def classify_local(naive: datetime, zone: str) -> str:
 
 def wall_clock_to_utc(naive: datetime, zone: str, *, on_ambiguous: str = "reject") -> datetime:
     """Interpret a naive source timestamp in a *declared* zone, rejecting DST traps."""
+    if on_ambiguous not in {"reject", "earlier", "later"}:
+        raise ValueError("on_ambiguous must be 'reject', 'earlier', or 'later'")
     kind = classify_local(naive, zone)
     if kind == "nonexistent":
         raise ValueError(f"{naive} does not exist in {zone}")
     if kind == "ambiguous" and on_ambiguous == "reject":
         raise ValueError(f"{naive} is ambiguous in {zone}; source must carry an offset")
-    fold = 0 if on_ambiguous in ("reject", "earlier") else 1
+    fold = 1 if kind == "ambiguous" and on_ambiguous == "later" else 0
     return naive.replace(tzinfo=ZoneInfo(zone), fold=fold).astimezone(UTC)
 
 
@@ -126,7 +128,10 @@ def format_watermark(value: datetime) -> str:
 def parse_watermark(text: str) -> datetime:
     if not text.endswith("Z"):
         raise ValueError(f"watermark must be UTC and end with 'Z': {text!r}")
-    return datetime.strptime(text, _WM_FORMAT).replace(tzinfo=UTC)
+    parsed = datetime.strptime(text, _WM_FORMAT).replace(tzinfo=UTC)
+    if format_watermark(parsed) != text:
+        raise ValueError(f"watermark is not in canonical UTC format: {text!r}")
+    return parsed
 
 
 def extraction_window(
@@ -137,6 +142,8 @@ def extraction_window(
     safety_lag: timedelta,
 ) -> tuple[datetime, datetime] | None:
     """Half-open window [lower, upper). Upper is captured once, before reading."""
+    if lookback < timedelta(0) or safety_lag < timedelta(0):
+        raise ValueError("lookback and safety_lag must be non-negative")
     upper = to_utc(clock.now()) - safety_lag
     lower = to_utc(last_watermark) - lookback
     return None if lower >= upper else (lower, upper)
@@ -195,6 +202,8 @@ def test_wall_clock_conversion_rejects_traps_and_accepts_normal_times():
         wall_clock_to_utc(datetime(2026, 3, 8, 2, 30), "America/New_York")
     with pytest.raises(ValueError):
         wall_clock_to_utc(datetime(2026, 11, 1, 1, 30), "America/New_York")
+    with pytest.raises(ValueError):
+        wall_clock_to_utc(datetime(2026, 11, 1, 1, 30), "America/New_York", on_ambiguous="guess")
     # 01:30 EDT and 01:30 EST are one hour apart when the caller picks a rule explicitly
     first = wall_clock_to_utc(datetime(2026, 11, 1, 1, 30), "America/New_York", on_ambiguous="earlier")
     later = wall_clock_to_utc(datetime(2026, 11, 1, 1, 30), "America/New_York", on_ambiguous="later")
@@ -216,6 +225,8 @@ def test_watermark_round_trip_and_strictness():
     assert parse_watermark(text) == wm
     with pytest.raises(ValueError):
         parse_watermark("2026-11-28 10:15:30")  # no zone: reject instead of guessing
+    with pytest.raises(ValueError):
+        parse_watermark("2026-11-28T10:15:30.1Z")  # non-canonical fractional precision
 
 
 def test_extraction_window_is_deterministic_with_fixed_clock():
