@@ -279,7 +279,7 @@ If the business has a different conflict rule, implement that rule explicitly. A
 | 10 | ACTIVE | 2026-01-02 09:00 | 2026-01-04 12:00 | e3 |
 | 10 | CLOSED | 2026-01-04 09:00 | 2026-01-04 09:01 | e4 |
 
-The event for ACTIVE arrived late, but its effective time is earlier than CLOSED. The correct effective sequence is NEW, ACTIVE, CLOSED. The repeated NEW event does not create a new version if status is the only tracked attribute.
+The event for ACTIVE arrived late, but its effective time is earlier than the January 3 NEW event and the January 4 CLOSED event. The correct effective sequence is NEW, ACTIVE, NEW, CLOSED. The January 3 NEW event is a real transition back from ACTIVE to NEW, so it must create a new version even though NEW appeared earlier. Only consecutive events with the same tracked state are compressed into one Type 2 version.
 
 ### 3. SQL pattern
 
