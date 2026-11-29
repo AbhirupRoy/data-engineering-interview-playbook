@@ -26,7 +26,7 @@ A schema per run in a dedicated CI database is a common balance. Names must be u
 
 ### 4. Helpers and fixtures
 
-The helper below generates safe names, validates the database identifier, creates and drops the schema in a `finally` block, refuses to manage anything not matching the CI naming pattern, and selects stale schemas for a janitor. The original version was run with `pytest` against a fake connection (7 tests passing); this revision adds a database-identifier test that has not yet been rerun. It does not touch a real account.
+The helper below generates safe names, validates the database identifier, creates and drops the schema in a `finally` block, refuses to manage anything not matching the CI naming pattern, and selects stale schemas for a janitor. The original version was run with `pytest` against a fake connection (7 tests passing); this revision adds database-identifier and timezone-validation tests that have not yet been rerun. It does not touch a real account.
 
 ~~~python
 from __future__ import annotations
@@ -78,14 +78,25 @@ def ephemeral_schema(conn: Any, database: str, name: str) -> Iterator[str]:
             cur.close()
 
 
+def _aware_utc(value: datetime, label: str) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError(f"{label} must be timezone-aware")
+    return value.astimezone(timezone.utc)
+
+
 def stale_ci_schemas(
     rows: Iterable[tuple[str, datetime]], now: datetime, max_age: timedelta
 ) -> list[str]:
     """Janitor selection: only CI-named schemas older than max_age."""
-    return sorted(
-        name for name, created in rows
-        if is_ci_schema(name) and now - created.astimezone(timezone.utc) > max_age
-    )
+    now_utc = _aware_utc(now, "now")
+    if max_age < timedelta(0):
+        raise ValueError("max_age must be non-negative")
+
+    stale = []
+    for name, created in rows:
+        if is_ci_schema(name) and now_utc - _aware_utc(created, "created") > max_age:
+            stale.append(name)
+    return sorted(stale)
 
 
 JANITOR_SQL = (
@@ -157,6 +168,16 @@ def test_janitor_only_selects_old_ci_schemas():
         ("CI_X; DROP", now - timedelta(days=5)),          # not our naming pattern
     ]
     assert stale_ci_schemas(rows, now, timedelta(hours=24)) == ["CI_PR1_AAAAAAAA"]
+
+
+def test_janitor_rejects_naive_timestamps():
+    now = datetime(2026, 11, 28, 12, 0, tzinfo=UTC)
+    with pytest.raises(ValueError, match="created must be timezone-aware"):
+        stale_ci_schemas(
+            [("CI_PR1_AAAAAAAA", datetime(2026, 11, 27, 0, 0))],
+            now,
+            timedelta(hours=24),
+        )
 ~~~
 
 Illustrative `conftest.py` for a real account (not executed against Snowflake):
