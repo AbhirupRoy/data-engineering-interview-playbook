@@ -130,4 +130,5 @@ Test:
 - [Lambda event source mappings and at-least-once processing](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html)
 - [Using Lambda with SQS, batching, visibility timeout, and partial batch responses](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html)
 - [Using Lambda with Kinesis Data Streams](https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html)
-- [S3 event notification message structure and sequencer ordering](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html)\n- [Automating AWS Glue with EventBridge](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html)
+- [S3 event notification message structure and sequencer ordering](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html)
+- [Automating AWS Glue with EventBridge](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html)
