@@ -68,7 +68,7 @@ def build_customer_order_summary(session: Session) -> DataFrame:
         .filter(col("ORDER_ID").is_not_null())
         .with_column("_ROW_NUM", row_number().over(latest_order_window))
         .filter(col("_ROW_NUM") == 1)
-        .filter(col("EVENT_TYPE") != "CANCELLED")
+        .filter(col("EVENT_TYPE").is_not_null() & (col("EVENT_TYPE") != "CANCELLED"))
     )
 
     summary = (
@@ -104,6 +104,7 @@ This code illustrates the relational logic, not a complete production incrementa
 - `mode="overwrite"` is a full-rebuild example, not a safe default for every recurring pipeline.
 - If the target must preserve history or support concurrent writers, use a staged batch and a deterministic `MERGE` or another explicit publication protocol.
 - The example assumes cancelled latest events should remove an order from the aggregate. A business requirement to retain cancelled orders with zero revenue would produce different logic.
+- The example excludes rows whose latest `EVENT_TYPE` is NULL; a production pipeline should validate allowed event types and route NULL/unknown types to an explicit reject or quarantine path rather than silently discarding them.
 - Null amount behavior, currency, customer identity changes, late events, and source duplicates must be defined by the data contract.
 - A source sequence that is only unique per partition needs the partition key in the ordering and deduplication contract.
 
