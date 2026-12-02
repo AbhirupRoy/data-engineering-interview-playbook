@@ -436,3 +436,25 @@ A practical interview can be run in stages:
 5. 15 minutes: testing, concurrency, observability, and review of generated code.
 
 The final signal is not whether the candidate names Python, S3, and Snowflake. It is whether they can explain what is durable at each step, what constitutes a commit, how a retry behaves, how correctness is proven, and which guarantees are supplied by the platform versus implemented by the framework.
+
+---
+
+## Progressive interviewer follow-up answers
+
+These answers follow the 10-step interviewer sequence in the [end-to-end framework exercise](../questions/03-end-to-end-ingestion-framework.md).
+
+<a id="q-practical-fw-001-follow-ups"></a>
+
+### Q-PRACTICAL-FW-001 — Follow-up answers
+
+1. **Crash after three of five files:** The uploaded objects and attempt metadata may be durable, but the batch is not committed. Readers must ignore the attempt until a manifest/commit marker is published. Retry checks the batch/attempt ledger and resumes or creates a new attempt without publishing incomplete output.
+2. **COPY completes but response is lost:** Treat the outcome as ambiguous. Query Snowflake load history/query history and the durable run/file ledger using batch/file identity; inspect staging counts and file statuses. Do not blindly reload.
+3. **MERGE commits, external audit fails:** Do not replay automatically. Reconcile target state using batch ID/source version and expected counts; if committed, repair the external audit state. Target DML and an external audit service cannot be one atomic transaction; use an outbox/reconciliation protocol.
+4. **Replay older version 1 after version 2:** Use a version-aware MERGE predicate so only a strictly newer source_version updates the target. Retain tombstone/version state for deletes so old events cannot resurrect deleted orders.
+5. **Two workers same batch:** Use a durable lease/claim with fencing token or conditional create for batch ownership, immutable attempt IDs, and conditional manifest publication. Target application must also be idempotent and handle concurrent key updates.
+6. **Malformed event missing order_id:** Define policy by contract and severity. If key absence prevents safe attribution/application, quarantine the record and mark the batch degraded or failed according to completeness SLA; never silently discard it. The data owner defines business acceptability, while framework policy enforces it.
+7. **Arbitrary SQL in metadata:** Reject unrestricted SQL. Accept allow-listed operations, typed values, approved templates, and validated identifiers; keep transformations in reviewed code. Treat metadata as untrusted input and enforce least privilege at the database boundary.
+8. **Concurrency 20 to 100 reduces throughput:** Measure source latency/throttling, request rates, Python CPU/thread contention, memory, S3 request/throughput/errors, Snowflake queue/load/warehouse credits, connection counts, audit DB locks, retries, and end-to-end batch time. Find the saturated dependency and apply per-system concurrency limits/backpressure.
+9. **Metadata schema upgrade:** Version the metadata contract, support a compatibility window/reader for old and new versions, migrate configurations through validation, and deploy backward-compatible expand/contract changes. Record exact config version per run and reject unsupported combinations.
+10. **GenAI-generated orchestration/SQL:** Require provenance, code review, schema/SQL validation, unit/contract/integration tests, security checks, deterministic fixture outputs, failure injection, and reconciliation. Independently verify APIs and guarantees against current documentation. Passing model-generated tests alone is not evidence.
+
