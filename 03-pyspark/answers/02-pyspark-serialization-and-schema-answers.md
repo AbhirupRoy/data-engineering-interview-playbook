@@ -109,3 +109,22 @@ Use Spark UI and plans to identify Python evaluation nodes, stage time, serializ
 - **Competent:** Distinguishes driver communication from Python worker execution.
 - **Strong:** Explains closure capture, Python worker serialization, Arrow/Pandas UDFs, and native expressions.
 - **Exceptional:** Connects boundary costs to execution plans and proposes semantic regression tests and safe resource lifecycle management.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbered prompts in the [serialization and schema question](../questions/02-pyspark-serialization-and-schema.md).
+
+<a id="q-spark-int-001-follow-ups"></a>
+
+### Q-SPARK-INT-001 — Follow-up answers
+
+1. **Py4J and row transfer:** Py4J bridges Python driver API calls to the JVM-side Spark driver. It does not normally make one Py4J call per DataFrame row. Distributed Python execution uses executor-side Python workers and serialized batches/records.
+2. **What a closure serializes:** Spark must ship the function and the referenced values it needs to execute tasks, subject to Python serialization and Spark's closure-cleaning behavior. Captured objects can include configuration, helper instances, class state, and nested references; inspect what is actually captured rather than assuming only the function body is sent.
+3. **Large object or SparkSession capture:** A large object increases task serialization and distribution cost and may be copied/retained by workers. SparkSession/SparkContext and driver-side handles are not ordinary worker resources and should not be captured for executor use; use supported broadcast/configuration patterns and create worker-side resources deliberately.
+4. **Pickle and limitations:** PySpark uses Python serialization mechanisms including pickle/cloudpickle for Python objects, closures, and some RDD/UDF data paths. Pickle is Python-specific, can be version/class dependent, is not a durable cross-language data contract, and should never deserialize untrusted input. DataFrame storage formats such as Parquet are separate from closure serialization.
+5. **Python UDF, pandas UDF, native expressions:** A regular Python UDF crosses into Python workers and commonly processes Python objects with serialization overhead. A pandas UDF uses Arrow batches and vectorized Pandas operations, reducing some per-row overhead but retaining transfer, conversion, and Python memory costs. Native SQL/DataFrame expressions remain in Spark's optimized engine and are generally preferred when semantics can be expressed there.
+6. **Scala trade-offs:** Scala transformations can execute within the JVM and avoid Python worker serialization for the transformation itself. They still incur distributed shuffles, serialization between executors, and algorithmic costs; they also introduce JVM/Scala build, deployment, and team-maintenance trade-offs.
+7. **Schema-on-read versus schema-on-write:** Schema-on-read interprets and validates data when consumed, offering flexibility for raw/heterogeneous data but pushing drift and malformed-value handling to readers. Schema-on-write validates and conforms data before publication, improving downstream contracts but requiring explicit rejection/evolution policy. A lakehouse can retain permissive raw data and enforce stricter curated schemas.
+8. **Test serialization and semantics:** Test representative nested/custom objects, closure capture, nulls, decimals, timestamps, malformed values, and worker execution in the supported runtime. Compare optimized and baseline implementations for schema and row-level semantics, including boundary cases. Include an integration test on the deployed Spark/Python versions; a local unit test alone does not prove cluster serialization compatibility.
