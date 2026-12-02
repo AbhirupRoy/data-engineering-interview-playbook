@@ -72,6 +72,17 @@ Pandas is in-memory. Estimate footprint with `memory_usage(deep=True)`, select n
 
 ### Tests and evaluation
 
+### Follow-up answers
+
+1. **Merge cardinality:** Use `validate="one_to_one"`, `"one_to_many"`, or `"many_to_one"` to assert the intended relationship. Check unmatched rows with `indicator=True`, and compare row counts where the business contract expects preservation. Do not use `many_to_many` as a substitute for understanding duplicates.
+2. **Different missing-value policies:** A missing business key usually prevents reliable matching and should be rejected or quarantined. A missing measure may remain NULL or follow a documented imputation rule. A missing category may be represented as an explicit unknown bucket if reporting semantics require it. Zero is not a universal replacement.
+3. **Duplicate pivot pairs:** `pivot()` raises because it cannot choose one value for a non-unique index/column pair. Use `pivot_table()` only after selecting an appropriate aggregation function; aggregation changes the meaning of the result.
+4. **Ties and missing dates:** Choose a ranking method that matches the tie policy (`min`, `max`, `average`, `first`, or `dense`). Sort explicitly before using order-dependent methods. For rolling calculations, distinguish a fixed number of rows from a time-offset window; define how missing dates and duplicate timestamps are handled.
+5. **Row-wise apply:** It commonly invokes Python-level function calls per row and loses much of Pandas' vectorized execution advantage. Prefer vectorized Series/DataFrame operations, built-in groupby operations, or NumPy functions when semantics permit.
+6. **Data larger than memory:** Project only needed columns, choose efficient dtypes, and process chunks when the operation is composable across chunks. Global deduplication, exact quantiles, joins, and distinct counts need state or a shuffle; naive independent chunk processing changes their semantics. Move to a distributed engine when the working set or required global operation exceeds a safe single-process design.
+
+
+
 Test duplicate dimension keys, unmatched keys, NULL identifiers/measures, duplicate pivot keys, ties, empty frames, and output schema. Compare duplicate-preserving results; converting to a set can hide duplicate-row defects.
 
 Weak: blanket fillna(0), unchecked merges, or row-wise apply for simple vectorizable work. Strong: validates cardinality, preserves NULL meaning, handles ties, and explains memory. Exceptional: proposes chunked/distributed alternatives without changing global correctness and tests adversarial fixtures.
