@@ -614,3 +614,26 @@ Capture both the logical contract and performance baseline. A faster run is not 
 - Treating checkpointing or a successful Spark write as proof that the complete pipeline was published exactly once.
 - Calling collect() on the production dataset.
 - Claiming performance improvement without comparing plans and metrics.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the 11 prompts in the [PySpark CDC pipeline exercise](../questions/02-pyspark-cdc-lakehouse-pipeline.md).
+
+<a id="q-practical-spark-001-follow-ups"></a>
+
+### Q-PRACTICAL-SPARK-001 — Follow-up answers
+
+1. **Dedup before delete and amount validation:** First validate structural identity/version/operation enough to establish event order, then collapse exact replays and detect conflicting payloads at the same transaction/version. Select the latest event before applying its operation. A latest delete has no amount requirement; validating amount first would wrongly quarantine a valid delete or let an older insert survive.
+2. **Conflicting payloads at same sequence:** Quarantine/reject the transaction key as a source-contract violation. Do not select by event_id when business payloads conflict; event_id is only a stable replay tie-breaker for identical payloads.
+3. **Duplicate customer key:** Run a uniqueness gate on customer_id before joining and fail/quarantine the dimension snapshot if duplicates exist. Compare row counts and aggregate totals before/after join to detect fan-out.
+4. **Broadcast customer dimension:** Broadcast only when measured serialized/deserialized size fits executor memory under realistic concurrency and the plan confirms a broadcast join is selected. Consider memory overhead, concurrent tasks, and dimension growth; small on disk is not sufficient evidence.
+5. **Diagnose hot customer:** Inspect key-frequency distribution, task input rows/bytes, duration percentiles, shuffle read, spill, skewed partitions, executor GC, and physical plan exchanges. One or few outlier tasks indicate key skew.
+6. **AQE versus salting:** AQE skew-join handling can split skewed shuffle partitions for supported join patterns when enabled and thresholds are met. Manual salting is justified only when measured hot keys remain a bottleneck and the operation can be safely decomposed/re-aggregated. Do not salt ordered CDC selection without preserving per-key sequence.
+7. **Why repartition(customer_id) may worsen skew:** Hash partitioning sends all rows for the same hot customer to one partition; it balances distinct keys, not the rows within a single key. Salting or pre-aggregation may help only when semantics allow it.
+8. **Shuffle partitions/output files:** Start from input bytes, expected post-shuffle bytes, cluster parallelism, target task duration, and output file size. Measure partition-size distribution and avoid both huge tasks and excessive tiny files. AQE may coalesce/split supported partitions.
+9. **Files written before run commit:** Treat them as an uncommitted attempt under a unique run prefix. Readers ignore them until manifest/pointer publication succeeds. Retry validates/reuses or abandons the attempt; cleanup removes only unreferenced files.
+10. **Local and S3 tests:** Unit-test pure transforms with local Spark and deterministic schemas/fixtures. Integration-test IAM, S3 paths, object consistency/preconditions, actual file publication, and permissions in an isolated AWS account/bucket. Mocks do not prove cloud policy behavior.
+11. **Metrics:** Retain input/output/quarantine counts, duplicate/conflict counts, per-stage duration, task skew, shuffle read/write, spill, GC, executor failures, file counts/sizes, scanned bytes, run cost, and publication status.
+
