@@ -119,7 +119,9 @@ The last test needs a real Snowflake session; a generic SQL engine does not repr
 - A documented source contract for versions and ordering.
 - Query tags carrying batch IDs so a bad batch can be isolated and replayed.
 
-### 9. Follow-up answers (summary)
+<a id="q-sf-integ-001-follow-ups"></a>
+
+### Q-SF-INTEG-001 — Follow-up answers
 
 1. Yes, duplicates exist. NOT NULL and CHECK are enforced on standard tables; PRIMARY KEY, UNIQUE, FOREIGN KEY are not. Hybrid tables enforce keys.
 2. Metadata and migration compatibility; `RELY` lets the optimizer trust a key you have verified.
