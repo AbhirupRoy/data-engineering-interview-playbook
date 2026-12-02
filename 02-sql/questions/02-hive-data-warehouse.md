@@ -46,7 +46,7 @@ A Hive query that previously completed quickly now runs slowly. The team notices
 3. How can stale or missing statistics lead to poor join order or reducer sizing?
 4. What evidence would you collect from EXPLAIN and runtime counters?
 5. How would you distinguish a plan problem from queue/resource contention?
-6. What is a split-brain failure in a distributed data platform context, and why should a candidate clarify the specific service and failure mode before proposing a fix?
+6. A Tez DAG fails intermittently. How would you distinguish task-level data problems, skew, container/resource failures, and transient infrastructure errors before changing the query?
 7. How would you secure sensitive Hive data using platform authorization, least-privilege roles, audit logging, and column-level controls? Why are filesystem permissions alone insufficient?
 
 **Answer:** [Read the detailed answer](../answers/02-hive-data-warehouse-answers.md#q-sql-hive-002)
