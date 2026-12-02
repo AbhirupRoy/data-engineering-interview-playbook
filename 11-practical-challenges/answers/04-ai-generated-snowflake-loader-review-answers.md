@@ -279,3 +279,30 @@ What they do not prove: that Snowflake accepts the SQL as written, that the role
 Count findings, but weight order and reasoning more than total. A candidate who finds eight issues in a sensible priority order and fixes them correctly is stronger than one who lists twelve unordered. Do not require the exact repair above; accept any design that binds values, validates identifiers, isolates staging, defines ordering, and closes resources.
 
 The loader and tests were executed with `pytest` on Python 3.12 using fake connections and DuckDB. They were not run against a Snowflake account.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the eight numbered prompts in the [AI-generated Snowflake loader review](../questions/04-ai-generated-snowflake-loader-review.md).
+
+<a id="q-practical-sf-001-follow-ups"></a>
+
+### Q-PRACTICAL-SF-001 — Follow-up answers
+
+1. **Classify and prioritize:** Security blockers include hardcoded credentials, ACCOUNTADMIN, SQL injection through identifiers/values, and unsafe privilege scope. Correctness blockers include nondeterministic duplicate source handling, shared stage collisions, unsafe retries, and ambiguous commit behavior. Performance/maintainability issues include row-at-a-time inserts, no batching, unclosed resources, poor reporting, and untestable global connection creation. Block merge for security/correctness risks first.
+2. **O'Brien and malicious table name:** The name O'Brien breaks or changes the SQL literal when interpolated; bind it as a value. A table name containing SQL syntax can inject a second statement if concatenated; values cannot bind identifiers, so validate the qualified name against an allow-list and use safe identifier construction.
+3. **Concurrent runs:** Both runs can replace or write the same shared staging table, interleave rows, and merge each other's input. One run can drop another's staging data. Use run-scoped staging, batch identity, controlled ownership/leases, and idempotent target application.
+4. **Two rows for one customer:** If both source rows match one target row, Snowflake MERGE can be nondeterministic or error depending on matched action/session settings; if the target key is absent and only NOT MATCHED INSERT exists, both source rows can be inserted. Decide winner by source_seq and stable tie-breaker, reject conflicting ties, and deduplicate before MERGE.
+5. **fetchall after MERGE:** MERGE normally returns statement status/row-count metadata, not a result set of changed business rows; fetchall may fail or return no meaningful rows. Report structured status, query ID, rows inserted/updated/deleted, batch ID, and reconciliation result from statement metadata/history.
+6. **Credentials, role, warehouse:** Use key-pair/OAuth/workload identity where appropriate, secret manager/rotation, environment configuration, and a dedicated least-privilege role/warehouse. Never embed passwords or ACCOUNTADMIN in code.
+7. **Test without Snowflake:** Inject connection/cursor factories and test binding, identifier validation, transaction lifecycle, error classification, retry policy, and query tagging with fakes. Real Snowflake integration tests are required for SQL semantics, privileges, transactions, MERGE behavior, and ambiguous timeout recovery.
+8. **Ten million rows:** Avoid row-by-row INSERT. Use write_pandas or staged files plus COPY INTO, or a supported bulk binding/batch method. Choose based on row volume, file format, schema, and error handling; preserve run/file identity and reconciliation.
+9. **Why generated unit test passes:** It likely mocks cursor.execute and asserts that SQL was called, or mirrors the same incorrect assumptions as the implementation. It does not test actual Snowflake SQL, injection, concurrency, duplicate semantics, transaction commit, or replay. Add behavior-focused negative tests and account integration tests.
+
+### Challenge prompt answers
+
+- **Second-run-only issue:** CREATE OR REPLACE destroys/recreates the shared stage and may invalidate or disrupt concurrent/repeated runs; stale stage contents and duplicate source versions can also make the second MERGE behave differently. Isolate staging by run and avoid replacing shared state.
+- **CREATE TABLE IF NOT EXISTS:** It avoids dropping an existing stage but does not isolate runs or prevent concurrent writers from inserting into the same shared stage. Use run-scoped names/keys and a lock/claim protocol.
+- **Keep function signature:** Inject configuration/connection dependencies internally or via a factory, validate table identifiers, bind values, deduplicate by source_seq, use isolated staging and bulk writes, close resources, and return structured status. The signature does not justify keeping unsafe internals.
+
