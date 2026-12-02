@@ -391,3 +391,17 @@ Do not require every connector method name from memory. Require the *concepts*: 
 - [Account Usage and Information Schema differences](https://docs.snowflake.com/en/sql-reference/account-usage)
 
 The wrapper and tests ran against fake connections with the Python connector package installed (to import its error classes), and the connector API names used were checked against the installed package. No Snowflake account was available, so SQL and timeout behavior are not executed claims.
+
+---
+
+## Challenge prompt answers
+
+These responses map to the four challenge prompts in the [Python Connector question](../questions/10-snowflake-python-connector.md).
+
+<a id="q-sf-pyconn-001-challenges"></a>
+
+1. **Table name from trusted config:** Configuration is still an input boundary and can be modified, misconfigured, or populated from upstream metadata. Bind variables protect values, not SQL identifiers. Validate database/schema/table names against an allow-list and use identifier-safe construction; keep the runtime role least-privileged.
+2. **Retrying five times:** A write can commit in Snowflake while the client loses the response. The decorator interprets the timeout as failure and replays a non-idempotent INSERT, duplicating rows. Classify write timeouts as ambiguous, query by run/batch tag or durable marker, reconcile target state, and retry only when safe.
+3. **Pandas floats for NUMBER(18,2):** Pandas/NumPy conversion can represent numeric values as binary floating point, which cannot exactly represent every decimal fraction and can lose precision for large values. Use connector options/types that preserve Decimal where supported, or retain integer minor units for fixed-scale money; assert dtype and exact values in tests.
+4. **Fork pull requests and credentials:** Do not expose Snowflake secrets to untrusted fork workflows. Run unit/static tests without credentials; run account integration tests only on trusted branches or after an explicit approval gate in a protected environment, using short-lived least-privilege credentials and audit logging.
+
