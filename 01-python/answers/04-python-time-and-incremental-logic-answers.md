@@ -266,21 +266,22 @@ Converting `NTZ` to `LTZ` interprets the wall-clock value in the session zone, s
 
 If two rows share `updated_at` and the watermark is "greater than the maximum seen", the second row can be skipped when the first batch ends between them. Mitigations: an overlap window with de-duplication by key and version, a strictly increasing tiebreaker (a sequence or ID), and advancing the watermark only after the extracted interval is durably published. A time-only watermark is a weak ordering unless the source guarantees it.
 
-### 10. Follow-up answers (summary)
+### Follow-up answers
 
-1. Mixed comparison and subtraction raise `TypeError`; `==` is `False`; `utcnow()` is naive.
-2. Instant versus wall-clock; ambiguous (fall back) and nonexistent (spring forward) times.
-3. Declare the source zone; apply an explicit policy for DST traps.
-4. Section 7.
-5. UTC ISO 8601 with `Z`; half-open window with lookback and safety lag.
-6. Section 8.
-7. Inject a clock; avoid global freezes as the only technique.
-8. DST transitions, midnight boundaries, leap day, equal timestamps, empty window.
+1. A naive datetime has no time-zone information; an aware datetime has a usable `tzinfo` and offset. Ordering/subtraction between naive and aware values raises `TypeError`; equality returns false. `datetime.utcnow()` returns a naive value, so prefer `datetime.now(timezone.utc)`.
+2. An instant identifies one point on the timeline; a wall-clock value needs a zone to identify an instant. During a fall-back transition a local time can occur twice; during spring-forward a local time can be nonexistent. The New York examples are in section 4.
+3. Establish the source's IANA time-zone identifier and semantics first. Reject or quarantine nonexistent values; require an offset or apply a documented earlier/later policy to ambiguous values. Never infer the zone from the machine.
+4. `TIMESTAMP_NTZ` stores wall-clock fields without a zone; `TIMESTAMP_LTZ` stores an instant and displays/converts using the session time zone; `TIMESTAMP_TZ` stores an instant with an offset. Mixed types can create inconsistent interpretations, especially when NTZ is converted using different session zones. See section 7.
+5. Store a canonical aware UTC watermark, for example ISO 8601 with `Z`. Use a half-open interval `[lower, upper)`, capture upper once, subtract a safety lag, and overlap the lower bound for late commits; deduplicate the overlap. See section 5.
+6. "Yesterday" is defined in the business zone, not necessarily UTC. Convert the instant into the declared business zone before extracting its date. See section 8.
+7. Inject a clock interface and use a fixed clock in tests so the dependency is explicit and time can be advanced deterministically. Global clock patching can be useful for legacy code but should not hide code that reads time through other paths.
+8. Test both DST transitions (ambiguous and nonexistent local times), ordinary dates, UTC/business-zone midnight boundaries, leap day, equal timestamps, empty/reversed windows, and watermark serialization round trips.
 
-**Challenge prompts**
-- Equal timestamps can be split across batches; use overlap plus de-duplication and a tiebreaker.
-- A global freeze can hide code paths that read the clock elsewhere or rely on real elapsed time.
-- "Local time" is not a contract without the zone and a DST policy.
+### Challenge prompt answers
+
+1. A time-only watermark can split equal-timestamp rows across batches and skip one. Use an overlap window plus deterministic deduplication and a stable tiebreaker (such as source sequence/ID); advance the watermark only after the interval is durably published.
+2. A global freeze can hide code that reads the clock outside the patched path, mixes frozen and real time, or depends on elapsed-time behavior. Inject a clock into the logic under test and test explicit advancement.
+3. No. "Local time" must name the source time zone and define DST ambiguity/nonexistence handling, precision, and whether offsets are supplied. Without that contract the same string can represent different instants.
 
 ### 11. Evaluation signals
 
