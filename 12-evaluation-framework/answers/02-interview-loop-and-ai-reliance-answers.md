@@ -197,3 +197,35 @@ After a correct, well-reasoned answer, change one fact: "same query, but it alre
 Approach with curiosity, not suspicion. Ask the same questions of every candidate. The goal is to see whether the candidate understands what they build and can defend it, which is the repository's guiding principle.
 
 These two entries are interviewer guidance; they contain no executable claims. Each premise-to-answer link points to a playbook entry whose technical claims are sourced and labeled there.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the two question IDs in the [interview loop and AI reliance question collection](../questions/02-interview-loop-and-ai-reliance.md).
+
+<a id="q-eval-flow-001-follow-ups"></a>
+
+### Q-EVAL-FLOW-001 — Follow-up answers
+
+1. **Open with actual work:** Ask the candidate to choose one system they personally changed and walk through the original problem, their contribution, one concrete decision, and a failure they encountered. Ask for a specific artifact or metric rather than a polished overview.
+2. **Four non-hostile probes:** Change one constraint ("what if volume doubles?"); ask for a failure boundary ("what happens if commit succeeds but acknowledgement is lost?"); request a concrete artifact/metric ("which operator or log proved that?"); introduce a counterexample ("what if two source rows share the same version?"). Keep the tone curious and let the candidate reason.
+3. **Experience versus recitation:** In the first ten minutes, ask for precise ownership, timeline, constraints, a decision they personally made, and one unexpected failure. Experienced candidates can usually distinguish observed facts from assumptions and explain trade-offs; fluent recitation stays generic when details change.
+4. **Correct but generic answer:** Narrow the scenario and ask the candidate to apply the concept to specific data, scale, failure, or version constraints. Ask them to sketch SQL/code or identify the metric they would inspect.
+5. **Material versus immaterial error:** Assess whether the claim changes correctness, security, data loss, availability, or cost. A terminology slip that does not alter the design is less important than a false guarantee about exactly-once, transaction boundaries, or authorization.
+6. **Suspected AI use:** Do not accuse based on style. Follow the same interview policy for all candidates; ask them to explain, adapt, and verify the answer under a changed constraint. If external tools are prohibited, enforce the stated policy consistently and neutrally.
+7. **Calibration and fairness:** Use anchored scorecards, shared evidence notes, interviewer calibration examples, and independent scoring before debrief. Score demonstrated reasoning and job-relevant outcomes, not accent, fluency, confidence, personality similarity, or presentation polish.
+8. **Hire with a gap/reject polished candidate:** Hire with a bounded gap when fundamentals, ownership, learning, and safe reasoning are strong and the gap is trainable. Reject a polished candidate when they cannot explain their claimed work, correct false premises, implement a small solution, or reason about failure/correctness.
+
+<a id="q-eval-ai-001-follow-ups"></a>
+
+### Q-EVAL-AI-001 — Follow-up answers
+
+1. **AI use and verification:** Ask which tasks the candidate delegates, what context they provide, and how they verify output. A credible routine includes source inspection, running code, behavior-based tests, security review, dependency/API verification, and human review of business semantics.
+2. **Subtly wrong output story:** Require a concrete example: the claim, why it looked plausible, the evidence that exposed it, the correction, and the regression test/documentation update. Do not accept "I always double-check" without an example.
+3. **Never delegate:** Production authorization, access-control decisions, secret handling, unreviewed destructive actions, business-rule ownership, and final correctness sign-off should remain accountable human/system controls. AI can assist analysis but cannot own accountability.
+4. **Safe to merge:** Review diff and dependencies, verify source/API claims against current docs, run static checks and tests including edge/failure cases, inspect security/data movement, compare expected outputs, and obtain normal code-owner/CI approval. Passing generated tests alone is insufficient.
+5. **Premise trap:** Select a premise from the answer bank, state it neutrally, and ask the candidate to explain what is wrong and what source/experiment they would check. Score the correction mechanism and calibration, not whether they memorize the bank.
+6. **Perturbation:** Change one material fact—data volume, retry boundary, table size, cache state, version, or concurrency—and ask them to re-evaluate. Strong candidates update the design and explain why; reciters repeat the prior answer.
+7. **Hedging versus calibration:** A calibrated candidate makes a best-supported claim, states assumptions and confidence, names a verification step, and changes position when evidence changes. Unproductive hedging avoids taking a position or identifying what would resolve uncertainty.
+
