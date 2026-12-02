@@ -123,21 +123,17 @@ The last test needs a real Snowflake session; a generic SQL engine does not repr
 
 ### Q-SF-INTEG-001 — Follow-up answers
 
-1. Yes, duplicates exist. NOT NULL and CHECK are enforced on standard tables; PRIMARY KEY, UNIQUE, FOREIGN KEY are not. Hybrid tables enforce keys.
-2. Metadata and migration compatibility; `RELY` lets the optimizer trust a key you have verified.
-3. The `GROUP BY ... HAVING` query in section 3, run as a gate after load.
-4. A source duplicate began matching a target row; see the determinism rules in section 4.
-5. It stops the error but leaves an arbitrary row choice in the data.
-6. No. It inserts both copies.
-7. Section 5.
-8. Operational lookups with enforced keys; it does not replace validation.
-9. Section 7.
-10. Section 8.
+1. **After the double insert:** Standard Snowflake tables generally enforce NOT NULL but not PRIMARY KEY, UNIQUE, or FOREIGN KEY constraints; CHECK constraints are not enforced on standard tables either. A repeated INSERT can therefore create duplicate CUSTOMER_ID rows. Hybrid tables enforce primary/unique/foreign keys (subject to their supported constraints). Validate the table type and current documentation.
+2. **Why constraints are accepted and RELY:** Standard-table key declarations can document relationships and support metadata/optimizer reasoning without enforcing uniqueness. RELY tells Snowflake it may rely on the declared constraint for optimization; if the data violates it, query results can be incorrect. Set RELY only after independently proving and continuously maintaining the invariant.
+3. **Duplicate query and placement:** Use GROUP BY CUSTOMER_ID HAVING COUNT(*) > 1, scoped to the affected target or batch. Run a source uniqueness gate before MERGE and a target uniqueness/reconciliation gate after load; fail publication on violations.
+4. **Why MERGE changed after six months:** The source may previously have had one matching row per target key but now contains duplicates, changed ordering, or new target/source overlap. A MERGE is deterministic only when each target row matches at most one source row for an updating/deleting action (and source logic defines a unique winner); unmatched duplicate source rows can still each insert if only NOT MATCHED is specified.
+5. **ERROR_ON_NONDETERMINISTIC_MERGE=FALSE:** It suppresses the nondeterministic-merge error and allows an arbitrary matching source row to determine the update/delete result. It does not deduplicate the source or establish a correct winner, so it can hide data corruption.
+6. **Two source rows for absent key, insert-only clause:** It may insert both rows because neither source row matches an existing target row. Deduplicate and validate the source before MERGE; target-side matching alone does not protect against duplicate source keys.
+7. **Idempotent design:** Freeze a batch/source boundary, validate keys and versions, reject conflicting ties, reduce to one deterministic source row per target key, MERGE on the business key with a version predicate, and define delete/tombstone semantics. Replaying the same batch must leave target state unchanged; use a durable batch marker and post-merge uniqueness/reconciliation checks.
+8. **When hybrid table fits:** Use it for operational, low-latency transactional workloads that need enforced keys and point lookups. It does not automatically solve upstream duplicate events, batch deduplication, analytical-scale scans, or all relational constraints; check feature/scale limitations before choosing it.
+9. **Testing:** Test duplicate source keys, duplicate target keys, same-version conflicting payloads, deterministic tie-breaking under reordered input, absent target keys with duplicate source rows, rerunning the same batch, concurrent attempts, and the actual session parameter behavior in Snowflake.
+10. **Production safeguards:** Add pre-merge source uniqueness/conflict gates, post-merge target uniqueness checks, durable run/batch IDs, source version contracts, query tags, concurrency control, reconciliation, alerting on parameter changes, and an explicit quarantine/recovery process. Treat a green job status as insufficient without data-quality evidence.
 
-**Challenge prompts**
-- The BI tool must not trust an unenforced key unless a gate proves uniqueness; if it relies on the key (for example through `RELY`), duplicate data can yield wrong query results.
-- The contract should guarantee a strictly ordered, unique version per key, or supply a deterministic tie-breaker.
-- The remaining problems are duplicates within the source and concurrent-run races.
 
 ### 10. Evaluation signals
 
