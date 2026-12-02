@@ -136,7 +136,18 @@ Example:
 ...
 ```
 
-Answer depth should be appropriate to the question. Do not mechanically force every heading into every answer, but explain the reasoning a technically strong candidate should demonstrate.
+Answer depth should be appropriate to the question. Do not mechanically force unrelated headings into every answer, but **every progressive follow-up and every challenge prompt in the question file must receive a direct, traceable answer** in the corresponding answer section.
+
+For consistency:
+
+1. Add a clearly labelled `### Follow-up answers` subsection to each answer section when the question has progressive follow-ups. Preserve the question file's numbering and order.
+2. Answer each follow-up directly. A concise answer is acceptable when the main explanation already covers the detail; in that case, point to the exact answer subsection rather than repeating paragraphs.
+3. Add a clearly labelled `### Challenge prompt answers` subsection when challenge prompts are present. Address each prompt in the same order and make the reasoning explicit.
+4. Do not invent follow-ups or challenge prompts to fill a template. If the question has none, omit the corresponding subsection.
+5. Treat the question file as the source of truth for prompt wording and order. If a prompt is revised, update its corresponding answer in the same change.
+6. Keep the primary question ID, question-to-answer link, and answer-to-question backlink exact. A correct ID match alone is not enough if the answer discusses a different prompt.
+
+The goal is complete coverage without duplicated prose: a reader should be able to move from any primary question, follow-up, or challenge prompt to its answer and back to the originating question.
 
 ## 6. Two-way linking is mandatory
 
