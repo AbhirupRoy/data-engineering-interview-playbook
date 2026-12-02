@@ -9,6 +9,7 @@
 - [Python framework engineering](questions/03-python-framework-engineering.md) — package layout, dependency management, dependency injection, metadata boundaries, concurrency, retries, observability, testing, CI, and consumer versioning; plus configuration-versus-code judgment, thin wrappers, and spotting over-abstraction (Q-PY-FWK-002).
 - [Time, time zones, and incremental logic](questions/04-python-time-and-incremental-logic.md) — naive versus aware datetimes, DST traps, watermark representation, business dates, Snowflake timestamp types, and injected clocks.
 - [Testing Snowflake pipelines](questions/05-python-testing-snowflake-pipelines.md) — ephemeral integration environments, janitor cleanup, cost and credential control, scenario matrices, failure injection, and what a coverage target does and does not prove.
+- [Pandas practical questions](questions/01-pandas-interview-questions.md) — merge cardinality, missing-data policy, groupby/aggregation, pivoting, ranking, rolling calculations, vectorization, outliers, categorical encoding, and memory limits.
 
 ## Detailed answer collections
 
@@ -17,6 +18,7 @@
 - [Python framework engineering — detailed answers](answers/03-python-framework-engineering-answers.md)
 - [Time, time zones, and incremental logic — detailed answers](answers/04-python-time-and-incremental-logic-answers.md)
 - [Testing Snowflake pipelines — detailed answers](answers/05-python-testing-snowflake-pipelines-answers.md)
+- [Pandas practical questions — detailed answers](answers/01-pandas-interview-answers.md)
 
 ## Planned coverage
 
