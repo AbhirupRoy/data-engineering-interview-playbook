@@ -100,21 +100,17 @@ The "40x improvement" in the challenge prompt is usually a cached second executi
 
 ### Q-SF-PERF-001 — Follow-up answers
 
-1. Pruning is judged from partitions scanned versus total on the scan operator; clustering functions can evaluate any column set, not only a defined key.
-2. Chronological loads naturally group dates; backfills, heavy updates, and re-sorting erode that.
-3. Serverless automatic clustering credits recur as data changes; poor candidates are small, churning, or high-cardinality-key tables.
-4. For 5 GB the number of micro-partitions is small, so benefit shrinks.
-5. See the table above.
-6. Spill appears as bytes spilled to local or remote storage; heavy remote spill often makes a larger warehouse disproportionately effective.
-7. Scale up for a heavy single query; scale out for concurrency and queueing.
-8. See the cache table in section 4.
-9. Suspend clears the warehouse cache; choose the value by workload.
-10. See section 5.
+1. **Pruning evidence and clustering functions:** Query Profile's table scan operator shows partitions scanned versus total partitions and bytes scanned. SYSTEM$CLUSTERING_INFORMATION and SYSTEM$CLUSTERING_DEPTH can evaluate clustering information for a specified expression/column set even before it is defined as a clustering key. They describe overlap/depth, not guaranteed query speedup; correlate them with actual predicates and workload.
+2. **Natural clustering:** Chronological ingestion can place nearby event dates in the same micro-partitions, yielding good date pruning without an explicit key. Backfills, updates/deletes, mixed ingestion order, and transformations that rewrite data can scatter dates and increase overlap.
+3. **Automatic clustering cost:** Automatic clustering consumes serverless credits as it reclusters changed data and may add storage/maintenance churn. It is often unjustified for small tables, infrequently queried tables, low-selectivity predicates, high-churn tables, or tables already naturally clustered well. Compare ongoing credits with measured query savings.
+4. **If table is 5 GB:** There are relatively few micro-partitions and the absolute scan cost is usually small. Clustering maintenance is unlikely to repay itself unless there is a very high-frequency selective workload with clear measured latency/cost impact. Start with no clustering and prove otherwise.
+5. **Warehouse size arithmetic:** Warehouse credit rates scale with size, while elapsed-time speedup is workload-dependent. If MEDIUM takes 10 minutes, a perfect 2x speedup gives LARGE 5 minutes; 1.4x gives about 7.14 minutes; 3.3x gives about 3.03 minutes. A 2x speedup may be plausible for parallelizable compute-bound work; 1.4x can occur with serial, scan, or contention limits; 3.3x can occur when the larger warehouse avoids spill or unlocks much more parallelism, but must be measured. Compare credits = size multiplier × active runtime, including the minimum billing interval.
+6. **Spill and sizing:** Query Profile reports bytes spilled to local and remote storage on relevant operators. Remote spill is especially costly. A larger warehouse may provide more memory/compute and reduce spill, making scale-up plausible; first check join cardinality, skew, and unnecessary sort/shuffle because sizing does not fix bad SQL.
+7. **Scale up versus out:** Scale up for a single query limited by compute/memory or spilling. Scale out with multi-cluster for concurrent-query queueing. Multi-cluster does not make one query execute faster by itself and does not fix poor pruning or join explosion.
+8. **Result cache:** Persisted query results can be reused when Snowflake's eligibility conditions are met, commonly requiring matching query text and unchanged underlying data/role/semantics. Results generally remain reusable for up to 24 hours after last use, with a maximum of 31 days from initial execution under the documented extension behavior; reuse is not guaranteed. Data changes, query changes, privileges, or session settings can prevent reuse. This differs from warehouse local disk cache, which stores table data read from storage.
+9. **Suspend and auto-suspend:** Suspending a warehouse clears its local data cache; persisted result cache is a separate service and may remain eligible. Sporadic ETL that rarely rereads the same data usually favors short auto-suspend. A busy dashboard with frequent repeat scans may benefit from a longer suspend interval if saved compute exceeds idle credits. Warehouse resume has a minimum billing interval; measure the trade-off.
+10. **Fair cache benchmarking:** Disable persisted result reuse with USE_CACHED_RESULT=FALSE for execution comparisons. Decide whether cold or warm warehouse-cache performance is being measured, keep that condition consistent, use the same warehouse/data/query, run multiple trials, report first and subsequent runs separately, and compare scan bytes, partitions, spill, elapsed time, and credits.
 
-**Challenge prompts**
-- 95% scanned on `CUSTOMER_ID` versus 1% on `EVENT_DATE` is a fact about the data layout, not a decision. You also need how often customer lookups run, how selective they are, table size, churn, and the measured clustering cost.
-- The back-to-back demonstration most likely measured result-cache or warehouse-cache reuse.
-- A raw timestamp key has extremely high cardinality, so values barely group. Cluster on an expression that coarsens it, such as the date, and measure.
 
 ### 7. Evaluation signals
 
