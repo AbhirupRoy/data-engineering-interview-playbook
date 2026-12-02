@@ -108,3 +108,26 @@ Do not infer that every feature is available in every Athena engine version, Glu
 - [Athena performance tuning](https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html)
 - [Lake Formation permissions](https://docs.aws.amazon.com/lake-formation/latest/dg/lf-permissions-reference.html)
 - [Redshift Spectrum](https://docs.aws.amazon.com/redshift/latest/dg/c-using-spectrum.html)
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbering in the [AWS data lake question](../questions/03-aws-data-lake-catalog-and-query-engineering.md).
+
+<a id="q-aws-lake-001-follow-ups"></a>
+
+### Q-AWS-LAKE-001 — Follow-up answers
+
+1. **Glue Data Catalog:** It stores metadata such as databases, table definitions, schemas, partition metadata, and related catalog objects. It does not store the underlying Parquet bytes; those remain in S3. A table's location and schema describe how engines interpret the objects.
+2. **Crawler versus explicit deployment:** Crawlers infer schema/partitions from observed files and are useful for exploration or controlled discovery. Inference can change when new files contain different types, fields, or naming patterns, making a curated contract unstable. Prefer version-controlled explicit schemas and deployment for production datasets; use crawlers where discovery is intended and changes are reviewed.
+3. **Partition pruning, projection, file size:** Partition pruning limits reads to matching partition locations. Partition projection lets Athena derive partition values/locations from configured rules without registering every partition, useful for predictable high-volume partition layouts. It shifts responsibility to correct projection properties and can cause queries to enumerate large ranges or nonexistent locations if predicates are broad. File sizing affects planning, parallelism, and request overhead; compact small files without creating oversized objects.
+4. **Parquet pruning:** Columnar layout allows readers to skip unselected columns; row-group statistics and predicate pushdown can skip data blocks. Poor sort/locality, unsupported casts/functions, missing statistics, incompatible types, or predicates that do not align with stored values can reduce effectiveness. Check actual scanned bytes and plan/profile.
+5. **CTAS, UNLOAD, Spark/Glue:** CTAS creates a query result as a new table, useful for materializing curated subsets/aggregates. UNLOAD writes query results to S3 for downstream interchange/export. Spark/Glue is preferable for complex transformations, large-scale joins/stateful logic, custom validation, or repeatable ETL pipelines. Avoid repeatedly scanning raw data for the same transformation.
+6. **Redshift Spectrum:** Redshift uses an external schema/catalog integration to discover table metadata and reads external data from S3 through Spectrum. Redshift handles query planning and combines external and local data; the external scan layer performs S3 reads. Workload limits, pushdown, file format, partitioning, and permissions affect performance.
+7. **Lake Formation beyond IAM/S3:** Lake Formation centralizes data-lake permissions and can grant database/table/column/row/cell-level access for integrated engines. IAM still controls API/service actions and the execution role; S3 bucket/KMS policies still govern underlying object/key access. The effective path must authorize both catalog/data permissions and underlying access; direct S3 access can bypass intended governed query paths if not controlled.
+8. **Least privilege:** Register governed locations, grant only required databases/tables/columns/filters to named principals or LF-tags, and use separate roles for ingestion versus analyst query. Test as each consumer identity. Prevent broad direct S3/KMS access from bypassing Lake Formation controls; use supported credential-vending/integration patterns.
+9. **Iceberg versus plain Parquet:** Iceberg adds snapshots, atomic metadata commits, schema/partition evolution, and row-level delete/update semantics depending on engine support. Validate each engine's read/write version, catalog integration, format version, delete-file support, locking/commit behavior, and feature subset. A Parquet reader is not automatically an Iceberg-aware table reader.
+10. **Diagnose scans/duplicates/stale partitions:** Inspect Athena query stats/EXPLAIN, bytes scanned, partition predicates/projection, file count/size, Parquet schema/statistics, and duplicate-producing joins. Compare S3 inventory/manifest with catalog partitions and table metadata; repair/add partitions or deploy catalog changes explicitly. For Iceberg, inspect snapshot/metadata state rather than running MSCK REPAIR as if it were a plain Hive table.
+11. **Safe catalog deployment:** Store schema/table definitions and partition transforms in version control; promote through environment-specific parameters and CI roles. Apply additive/backward-compatible changes first, validate consumers, and use controlled partition registration or Iceberg metadata commits. Run drift checks comparing expected schema/location/properties with catalog state; do not let an ad hoc crawler silently publish breaking changes.
+
