@@ -18,7 +18,7 @@ import snowflake.connector
 
 def load_customers(table_name, rows):
     conn = snowflake.connector.connect(
-        user="etl_user", password="Welcome@123",
+        user="EXAMPLE_ONLY", password="EXAMPLE_ONLY_NOT_A_REAL_PASSWORD",
         account="xy12345", role="ACCOUNTADMIN"
     )
     cur = conn.cursor()
