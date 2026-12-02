@@ -272,3 +272,26 @@ Tests should verify data equality, object identity, grants, dependencies, and ap
 - [UNDROP TABLE reference](https://docs.snowflake.com/en/sql-reference/sql/undrop-table)
 - [TABLE_STORAGE_METRICS view](https://docs.snowflake.com/en/sql-reference/account-usage/table_storage_metrics)
 - [Temporary and transient tables](https://docs.snowflake.com/en/user-guide/tables-temp-transient)
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbering in the [data protection and recovery question](../questions/03-snowflake-data-protection-and-recovery.md).
+
+<a id="q-sf-rec-001-follow-ups"></a>
+
+### Q-SF-REC-001 — Follow-up answers
+
+1. **What Time Travel preserves; AT versus BEFORE:** Time Travel preserves historical object data/metadata within the configured retention period so supported queries, clones, and UNDROP operations can refer to a past state. AT is inclusive of the specified point/statement boundary; BEFORE selects the state immediately before the specified point. Use the exact statement/query ID when recovering from a known destructive operation and validate boundary semantics.
+2. **Find destructive statement and recover:** Search Query History by object, time window, user/role, query text, and query ID; correlate with task/orchestrator logs. Query the table at the point immediately before the destructive statement or clone it using the statement/time reference. Validate the recovered copy before swapping/replacing production; preserve the damaged state for investigation.
+3. **Recover a dropped table:** Use UNDROP TABLE within the Time Travel retention window. If a new object has the same name, rename or otherwise preserve the new object first, then recover the dropped object under a non-conflicting name and validate dependencies/grants before cutover. Confirm object identity, not only its name.
+4. **Default and maximum retention:** The standard default is generally one day. Standard Edition supports up to one day for permanent objects; Enterprise Edition and higher can configure permanent databases/schemas/tables up to 90 days. Transient and temporary objects are limited to one day; retention can be zero where permitted. Effective settings can inherit/override at account, database, schema, and table levels, and account-level minimum-retention policy can affect the effective value. Verify current edition, object type, and effective parameters rather than quoting one maximum for every object.
+5. **Fail-safe:** Fail-safe is a non-configurable seven-day, best-effort Snowflake-managed recovery period after Time Travel expires. It is intended for exceptional recovery by Snowflake, not routine user access. A data engineer cannot query it, clone from it, or treat it as a normal backup/restore interface.
+6. **Why clone is storage-efficient:** A zero-copy clone initially shares underlying micro-partition data rather than physically copying all bytes. Storage grows as either source or clone changes and new/changed data must be retained independently, including retained historical data according to lifecycle/retention rules. Monitor storage and avoid treating clones as permanently free.
+7. **Cloned dependent objects:** Cloning copies supported object definitions/data according to object type and clone semantics, but not every dependency or external integration behaves as a fully independent copy. Review grants, tasks (including historical-clone caveats), streams and their offsets/unconsumed data, stages, pipes/integrations, dynamic tables, external objects, and ownership. Some objects are not cloned or have special restrictions; explicitly inventory and test dependencies needed in the clone.
+8. **Recover subset without overwriting valid changes:** Create a historical clone or query the historical state into a recovery staging table. Identify affected business keys and compare current versus historical values; merge only corrected columns/rows using keys and version predicates so post-incident valid changes are preserved. Keep an audit of restored keys and reconcile.
+9. **Test, monitor, cost, prevent:** Run recovery drills on clones, test statement-based AT/BEFORE and UNDROP, verify grants/dependencies, and document RPO/RTO. Monitor effective retention and storage categories (active, Time Travel, Fail-safe, clone growth); estimate cost of retained changed data and recovery operations. Add least-privilege DDL roles, approvals, query/audit alerts, and protected deployment practices.
+10. **When insufficient:** Time Travel/cloning are same-account object recovery capabilities within retention, not a full cross-region/account DR strategy. Add replication/failover groups or database replication where supported, cross-region/account recovery design, independent backups/exports where appropriate, tested failover procedures, identity/network/secret readiness, and documented RPO/RTO. Test the complete recovery path, not just data replication.
+
+**Version-sensitive notes:** Current Snowflake documentation distinguishes object types and clone behavior; historical cloning has child-object retention constraints, and some objects such as tasks, pipes, stages, and streams have special handling. Verify current limitations before relying on a database/schema clone for operational recovery.
