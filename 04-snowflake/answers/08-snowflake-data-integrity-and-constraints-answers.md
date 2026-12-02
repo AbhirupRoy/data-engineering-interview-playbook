@@ -96,7 +96,7 @@ Idempotency belongs to the whole operation:
 
 ### 6. Hybrid tables
 
-A hybrid table enforces PRIMARY KEY, UNIQUE, and FOREIGN KEY and fits transactional, low-latency, single-row patterns. It does not turn an analytical table into one: it has different performance characteristics, different feature support (for example, CHECK constraints are not supported on hybrid tables; verify other restrictions in current documentation), and it does not remove the need to validate upstream data. Choose it for operational lookups with enforced keys, not as a shortcut for de-duplication.
+A hybrid table enforces PRIMARY KEY, UNIQUE, and FOREIGN KEY and fits transactional, low-latency, single-row patterns. It does not turn an analytical table into one: it has different performance characteristics, different feature support (for example, CHECK constraints are supported and enforced on both standard and hybrid tables; on hybrid tables they must be defined at creation time, and COPY INTO has special error-handling limitations), and it does not remove the need to validate upstream data. Choose it for operational lookups with enforced keys, not as a shortcut for de-duplication.
 
 ### 7. Tests
 
@@ -123,7 +123,7 @@ The last test needs a real Snowflake session; a generic SQL engine does not repr
 
 ### Q-SF-INTEG-001 — Follow-up answers
 
-1. **After the double insert:** Standard Snowflake tables generally enforce NOT NULL but not PRIMARY KEY, UNIQUE, or FOREIGN KEY constraints; CHECK constraints are not enforced on standard tables either. A repeated INSERT can therefore create duplicate CUSTOMER_ID rows. Hybrid tables enforce primary/unique/foreign keys (subject to their supported constraints). Validate the table type and current documentation.
+1. **After the double insert:** Standard Snowflake tables generally enforce NOT NULL but not PRIMARY KEY, UNIQUE, or FOREIGN KEY constraints; CHECK constraints are enforced on standard tables (as are NOT NULL constraints); PRIMARY KEY, UNIQUE, and FOREIGN KEY constraints are generally not enforced on standard tables. A repeated INSERT can therefore create duplicate CUSTOMER_ID rows. Hybrid tables enforce PRIMARY KEY, UNIQUE, FOREIGN KEY, NOT NULL, and CHECK constraints, subject to feature-specific limitations. Validate the table type and current documentation.
 2. **Why constraints are accepted and RELY:** Standard-table key declarations can document relationships and support metadata/optimizer reasoning without enforcing uniqueness. RELY tells Snowflake it may rely on the declared constraint for optimization; if the data violates it, query results can be incorrect. Set RELY only after independently proving and continuously maintaining the invariant.
 3. **Duplicate query and placement:** Use GROUP BY CUSTOMER_ID HAVING COUNT(*) > 1, scoped to the affected target or batch. Run a source uniqueness gate before MERGE and a target uniqueness/reconciliation gate after load; fail publication on violations.
 4. **Why MERGE changed after six months:** The source may previously have had one matching row per target key but now contains duplicates, changed ordering, or new target/source overlap. A MERGE is deterministic only when each target row matches at most one source row for an updating/deleting action (and source logic defines a unique winner); unmatched duplicate source rows can still each insert if only NOT MATCHED is specified.
