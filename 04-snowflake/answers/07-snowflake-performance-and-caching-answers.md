@@ -96,7 +96,9 @@ The right value comes from measuring, not from a rule.
 
 The "40x improvement" in the challenge prompt is usually a cached second execution.
 
-### 6. Follow-up answers (summary)
+<a id="q-sf-perf-001-follow-ups"></a>
+
+### Q-SF-PERF-001 — Follow-up answers
 
 1. Pruning is judged from partitions scanned versus total on the scan operator; clustering functions can evaluate any column set, not only a defined key.
 2. Chronological loads naturally group dates; backfills, heavy updates, and re-sorting erode that.
