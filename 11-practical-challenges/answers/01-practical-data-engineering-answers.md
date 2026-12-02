@@ -181,3 +181,34 @@ Remove caching if there is no reuse. Remove explicit repartition if it adds an u
 - **Competent:** Understands lazy execution and inspects the physical plan.
 - **Strong:** Reasons about shuffle, skew, cache reuse, overwrite semantics, and measured output equivalence.
 - **Exceptional:** Treats the write as a data-publication contract and tests failure/retry behavior as well as performance.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the two exercises in the [practical data engineering questions](../questions/01-practical-data-engineering.md).
+
+<a id="q-practical-de-001-follow-ups"></a>
+
+### Q-PRACTICAL-DE-001 — Follow-up answers
+
+1. **Schemas, keys, and duplicate meaning:** Define customer and transaction schemas, transaction business key, source event identity, revision/version sequence, timestamp, and nullability. Equal amounts do not make events duplicates; use source event ID and version to distinguish repeated delivery from legitimate separate transactions.
+2. **Nulls and invalid values:** Define whether null customer IDs are rejected/quarantined, missing cities map to an explicit unknown member, negative amounts represent refunds or invalid data, and malformed timestamps are quarantined. Do not silently coerce unknown values to zero.
+3. **Ranking ties:** Use ROW_NUMBER with a stable customer_id tie-breaker for exactly two rows. Use RANK/DENSE_RANK if the requirement includes all ties at the cutoff; state that the result may exceed two rows.
+4. **Determinism:** Run the same input in different partition/order arrangements and assert identical winners and output. Include equal timestamps, equal amounts, duplicate deliveries, and conflicting versions; require a complete stable ordering.
+5. **Safe publication:** Write to an immutable run-specific prefix, validate schema/counts/totals, then publish a manifest/commit marker conditionally. Readers consume only committed runs. A retry checks the logical batch ID and returns/reconciles the existing commit rather than appending duplicates.
+6. **Billions and skew:** Filter/project early, aggregate at the correct grain, inspect key distribution and task metrics, choose shuffle partitions from measured data/cluster capacity, and handle hot keys only with semantics-preserving techniques. Avoid collecting data to the driver; benchmark output layout and use a transactional table format where its guarantees are needed.
+
+<a id="q-practical-de-002-follow-ups"></a>
+
+### Q-PRACTICAL-DE-002 — Follow-up answers
+
+1. **Lazy/action:** read, repartition, groupBy, and cache are transformations/planning operations; the write is an action that triggers execution. Cache marks the result for persistence but does not necessarily materialize it until an action.
+2. **Does repartition eliminate aggregation shuffle?** Not universally. It may establish compatible partitioning, but optimizer planning, hash partitioning, exchange reuse, and physical plan determine whether another exchange is needed. Inspect EXPLAIN and the SQL UI.
+3. **Skew:** A hot customer creates an oversized partition and long-running task with possible spill/OOM. Inspect per-task input, duration, shuffle, spill, and key frequency; repartitioning by the same hot key does not split that key.
+4. **Cache one-use result:** Usually not useful when consumed only once; it adds materialization and memory/storage pressure. DataFrame default persistence level is version-dependent; in Spark 3.x the commonly documented default for cache() is MEMORY_AND_DISK_DESER. Confirm the exact deployed Spark version/API.
+5. **Input/output overlap:** Overwriting a path that is also being read can delete or replace files while Spark still needs them, causing missing-file errors or partial output. Use separate staging paths and never overwrite the active input prefix.
+6. **Atomic/safe publication:** Write to a unique staging/run path, validate, then conditionally publish a manifest/pointer. Or use a table format with a supported atomic metadata commit. Object-store directory rename is not a transaction.
+7. **Metrics:** Inspect physical plan exchanges and aggregate strategy, task duration distribution, input/output, shuffle read/write, spill, GC, skew, file counts/sizes, and executor failures. Compare estimates with actual rows and bytes.
+8. **Prove equivalence:** Compare schema, row-level results, deterministic key sets, counts, and exact/decimal aggregates on representative fixtures and production samples. Include nulls, duplicates, skew, and failure/retry cases; benchmark only after correctness passes.
+
