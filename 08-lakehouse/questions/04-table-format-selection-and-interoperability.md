@@ -1,8 +1,8 @@
 # Lakehouse Table-Format Selection and Interoperability — Interview Questions
 
-<a id="q-lake-format-001"></a>
+<a id="q-lake-comp-001"></a>
 
-## Q-LAKE-FORMAT-001 — Choose Between Apache Iceberg, Delta Lake, and Apache Hudi for a Multi-Engine CDC Platform
+## Q-LAKE-COMP-001 — Choose Between Apache Iceberg, Delta Lake, and Apache Hudi for a Multi-Engine CDC Platform
 
 **Difficulty:** Senior–Staff  
 **Category:** Lakehouse architecture, CDC, interoperability, and operational trade-offs  
@@ -59,4 +59,4 @@ Flink ingests CDC continuously, Spark performs hourly enrichment and backfills, 
 
 A team enables a new table feature to improve update performance. Spark can still read and write the table, but an older Trino deployment can no longer query it. Explain how you would identify the protocol or feature incompatibility, contain the rollout, restore service safely, and prevent recurrence. Do not assume that disabling a property or rolling back a library automatically reverses a table-format protocol change.
 
-**Answer:** [Read the detailed answer](../answers/04-table-format-selection-and-interoperability-answers.md#q-lake-format-001)
+**Answer:** [Read the detailed answer](../answers/04-table-format-selection-and-interoperability-answers.md#q-lake-comp-001)
