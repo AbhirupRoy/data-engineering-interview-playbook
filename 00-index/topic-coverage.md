@@ -13,7 +13,7 @@ This map defines intended scope and current content status. Status refers to the
 | [AWS and cloud](../05-aws-cloud/README.md) | S3, IAM, EMR, Glue, DMS CDC, SQS, Kinesis, EventBridge, Lambda, Step Functions, operations, and cost | In progress |
 | [Data ingestion](../06-data-ingestion/README.md) | APIs, databases, files, metadata-driven frameworks, recovery | In progress |
 | [Streaming](../07-streaming/README.md) | Kafka, delivery semantics, event time, state, fault tolerance | Planned |
-| [Lakehouse](../08-lakehouse/README.md) | File formats, XML, Parquet, Iceberg/Delta/Hudi, catalogs, metadata, evolution | In progress |
+| [Lakehouse](../08-lakehouse/README.md) | File formats, XML, Parquet, Iceberg/Delta/Hudi, catalogs, metadata, evolution, CDC semantics, and multi-engine interoperability | In progress |
 | [System design](../09-system-design/README.md) | Scalable data platforms, reliability, governance, architecture | Planned |
 | [GenAI and agentic systems](../10-genai/README.md) | RAG, embeddings, vector databases, agents, evaluation, safety | In progress |
 | [Practical challenges](../11-practical-challenges/README.md) | Coding, debugging, SQL, PySpark, ingestion, design exercises | In progress |
