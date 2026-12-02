@@ -153,3 +153,51 @@ Track source files, record counts, malformed-record counts, and output counts. V
 - **Competent:** Defines a schema and handles malformed records.
 - **Strong:** Preserves nested relationships, namespaces, and missing-value semantics.
 - **Exceptional:** Chooses a scalable record boundary, validates parser-specific behavior, and reconciles normalized parent/child outputs.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbering in the [file formats and interoperability questions](../questions/02-file-formats-and-interoperability.md).
+
+<a id="q-lake-format-001-follow-ups"></a>
+
+### Q-LAKE-FORMAT-001 — Follow-up answers
+
+1. **Parquet footer:** The footer stores file metadata including schema (message type), row-group metadata, column-chunk locations, encodings, compression codecs, statistics, and key/value metadata. A row group contains one column chunk per column; chunks are divided into pages, which are the encoding/compression/read units.
+2. **Pruning capabilities:** Column pruning is enabled by columnar layout and reader projection. Predicate pushdown and statistics-based row-group/page skipping depend on reader implementation, predicate shape, available statistics, and query plan. A format can carry statistics, but the engine must understand and use them.
+3. **Physical versus logical types:** Physical types describe stored primitives (INT32, INT64, BYTE_ARRAY, etc.); logical annotations describe semantics such as decimal, date, UTF-8 string, or timestamp. Decimal precision/scale, timestamp unit/timezone/UTC-adjustment, legacy INT96, and reader session timezone can cause cross-engine value differences. Validate actual writer settings and reader interpretation.
+4. **Where schema lives:** Parquet files contain their own schema in each file footer. The Hive Metastore/catalog stores table-level schema and partition metadata/location. Readers reconcile catalog and file schemas according to engine options; neither metadata layer alone universally overrides the other.
+5. **Schema evolution:** Adding nullable fields can appear as null for older files; renames may look like a removed old name plus a new field; widening may be supported while narrowing/incompatible physical changes can fail or misread. Field IDs and engine-specific merge-schema behavior affect resolution. Use explicit migration rules and golden fixtures.
+6. **Partition discovery:** Hive-style paths may be discovered from catalog partitions, filesystem listing, partition discovery options, or table-format metadata. Different engines/read paths may not refresh the same catalog or infer path columns the same way. Compare actual paths, catalog registrations, basePath, and reader options.
+7. **Before blaming case/compression:** Inspect file footer schema, physical/logical annotations, writer library/version/options, table DDL/SerDe, partition paths, codec support, timestamp settings, column mapping/field IDs, and reader options. Check sample files across partitions; one successful file does not prove uniformity.
+8. **Why not CSV:** CSV discards typed physical/logical metadata, nested structure, columnar pruning, and efficient encoding. It can preserve a textual representation but does not solve incorrect timestamp/decimal semantics, catalog mismatch, or schema evolution; it may make the issue harder to detect.
+9. **Golden interoperability tests:** Create versioned files covering decimals, timestamp variants, null/missing fields, nested structures, case differences, schema additions, and partition layouts. Read/write them through each supported Hive/Spark/runtime combination; assert schema and exact values, not just row counts. Pin writer/reader versions and store expected outputs.
+10. **ORC and Avro:** ORC is a columnar analytical format with stripes, indexes/statistics, and strong Hive integration. Avro is row-oriented with an embedded writer schema and is useful for event exchange/schema evolution. Parquet is columnar and widely interoperable for analytics. Compare workload, reader support, nested schema evolution, compression, and compatibility.
+
+<a id="q-lake-format-002-follow-ups"></a>
+
+### Q-LAKE-FORMAT-002 — Follow-up answers
+
+1. **Why gzip is generally unsplittable:** Standard gzip is a sequential DEFLATE stream; arbitrary byte ranges cannot generally be independently decompressed without an index or special format support.
+2. **Why executors do not help:** Spark's input format must be able to create independent splits. One ordinary gzip file commonly yields one input partition/task, so adding executors does not create more independent decompression work.
+3. **Risk of single-node decompression:** It can bottleneck CPU, disk, memory, and network; a worker failure restarts a large amount of work; local disk may fill. Do not collect the 100 GB file to the driver or hold it in memory.
+4. **Compare options:** Upstream splitting gives parallel independent files and is usually best. Multiple source files allow parallel ingestion if they are complete and manifest-tracked. Conversion to splittable/columnar output adds a preprocessing stage but improves downstream reuse. Choose based on producer control, latency, restartability, and total cost.
+5. **Validate publication:** Write to an immutable staging prefix, record source object identity/checksum and batch ID, validate parse errors, row counts, schema and business totals, then publish a manifest/commit marker. Readers consume only committed manifests; failed conversion attempts remain invisible.
+6. **Codec, file and task interaction:** A splittable codec and file format enable independent input splits; row-group size affects read granularity and pruning; file size affects task count and listing overhead. Avoid tiny files and files so large that parallelism/recovery suffer.
+7. **Output file sizing:** Derive an initial target from compressed output size, row width, cluster parallelism, downstream query concurrency, and storage behavior. Measure resulting file-size distribution and task balance; do not choose a fixed partition count without data.
+8. **CSV edge tests:** Use a real CSV parser with explicit delimiter, quote, escape, encoding, header, and malformed-record policy. Test quoted commas, embedded newlines, escaped quotes, invalid encodings, null markers, inconsistent column counts, and schema drift.
+
+<a id="q-lake-format-003-follow-ups"></a>
+
+### Q-LAKE-FORMAT-003 — Follow-up answers
+
+1. **XML versus line splitting:** XML is hierarchical and elements can span lines; tags/attributes/namespaces and nested content mean a newline is not necessarily a record boundary. Parse by a defined repeated row element or preprocess into independently parseable records.
+2. **Row tags and nested schema:** The row tag defines the repeating record element. Nested repeated child elements become arrays/collections; nested singleton elements become structs/fields. Incorrect row-tag selection can produce one giant row, lose hierarchy, or misrepresent repeated nodes.
+3. **Namespaces and optional/repeated elements:** Configure the reader's namespace/attribute behavior where supported, retain namespace identity or normalize it explicitly, use an explicit schema, represent repeated children as arrays/child tables, and define absent-field defaults. Verify options for the exact Spark XML package/version.
+4. **Missing, empty, null-like:** A missing element is absent; an empty element is present with empty content; an explicit nil marker (such as xsi:nil) may represent null if the parser honors it. Preserve the distinction until the business contract maps them to a canonical value.
+5. **Malformed-record policy:** Fail-fast rejects the batch when the source contract is strict; permissive parsing can continue but must capture corrupt records; quarantine stores original record/file identity and error details for repair/replay. Never silently drop malformed rows.
+6. **Oversized files:** Use a reader that can safely split on the repeated record element if supported, or preprocess into independently parseable chunks. Avoid loading the entire document into driver memory; measure parser memory and ensure chunk boundaries preserve XML well-formedness.
+7. **Validate parent-child relationships:** Track source document/parent IDs, count parent records and child elements, assert child foreign keys, and compare child counts per parent. If flattening arrays, reconcile parent-level measures before/after to detect Cartesian multiplication.
+8. **Spark XML versus preprocessing:** Use Spark's XML data source when its parser supports the document structure, row tags, namespaces, and scale requirements. Use a dedicated preprocessing stage when the XML is a single non-splittable document, malformed structure needs specialized recovery, or record extraction requires custom logic. Pin and test the exact package/runtime because XML support is not identical in all Spark distributions.
+
