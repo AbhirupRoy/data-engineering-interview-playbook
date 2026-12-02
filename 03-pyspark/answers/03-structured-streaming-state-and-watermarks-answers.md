@@ -165,3 +165,24 @@ The examples use the Structured Streaming DataFrame API. Check the API and opera
 References:
 - [Spark 3.5 Structured Streaming Programming Guide](https://spark.apache.org/docs/3.5.7/structured-streaming-programming-guide.html)
 - [Spark Structured Streaming API guide](https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html)
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbered prompts in the [stateful Structured Streaming question](../questions/03-structured-streaming-state-and-watermarks.md).
+
+<a id="q-sql-stream-002-follow-ups"></a>
+
+### Q-SPARK-STREAM-002 — Follow-up answers
+
+1. **Event, processing, and ingestion time:** Event time is when the business event occurred; processing time is when Spark processes it; ingestion time is when the platform first receives it. Use event time for business windows when the event timestamp is trustworthy and the requirement is based on when activity occurred. Retain ingestion/processing timestamps for latency, operations, and audit.
+2. **Meaning of `withWatermark`:** It declares an event-time lateness threshold used by supported stateful operations to manage state and late data. A 45-minute delay is not a promise that every event older than exactly 45 minutes is immediately dropped; watermark advancement depends on observed event-time progress and query/operator semantics, and the watermark is a threshold rather than a wall-clock timer.
+3. **Conditions for state cleanup:** The query must use an event-time stateful operator for which watermark-based cleanup is supported, the watermark must be attached to the appropriate event-time column and be able to advance, and the operator's state/timeout semantics must permit eviction. Verify behavior for the exact Spark release and operator; adding `withWatermark` alone does not bound arbitrary state.
+4. **Append, Update, Complete:** Append emits rows only when the engine can consider them final under the aggregation/watermark semantics; Update emits changed aggregate rows; Complete emits the full result table each trigger and generally retains all aggregation state. Availability and restrictions vary by operator and sink. Choose based on downstream consumption and state/finality requirements.
+5. **Deduplication by event ID:** Use the supported event-time deduplication API (for example, `dropDuplicatesWithinWatermark` where available) or a stateful deduplication design keyed by event ID. A watermark can bound retained deduplication state only when the operation's semantics support it. Without an effective watermark/state eviction policy, the set of seen IDs can grow indefinitely. Check API availability in the deployed Spark version.
+6. **Idle input and watermark progress:** Watermarks advance from observed event-time progress, not simply elapsed wall-clock time. An idle or stalled input can prevent progress and delay state cleanup; in multi-input queries the global watermark policy also matters. Monitor input rates, event-time maxima, watermark metrics, and state rows.
+7. **Two-stream joins and multiple watermarks:** Each input may have its own watermark and event-time constraints. Spark computes a global watermark according to `spark.sql.streaming.multipleWatermarkPolicy`, commonly defaulting to `min` so the slowest stream protects data but can retain state longer. Choosing `max` lets the faster stream drive progress and can aggressively drop data from the slower stream. Validate the exact release behavior and business lateness contract before changing it.
+8. **Metrics to monitor:** Track input rows/rates, processing rates and trigger duration, event-time watermark, state rows/bytes, rows updated/removed, state-store commit/restore latency, dropped-by-watermark rows where reported, batch failures/retries, and sink latency. Alert on growing state, stalled watermark, and processing falling behind input.
+9. **Checkpoint deletion/reuse/schema changes:** Deleting a checkpoint loses progress/state and can cause source replay and duplicate effects unless the sink is replay-safe. Reusing one checkpoint for a different query is unsafe because query identity, offsets, and state belong to that query. Stateful operator/schema changes may be incompatible; plan a controlled migration or new checkpoint with replay/reconciliation and preserve the old checkpoint for rollback/forensics.
+10. **Boundary and recovery tests:** Drive deterministic event-time inputs just inside, at, and outside the configured lateness boundary; include duplicate IDs, empty batches, idle periods, restart from the same checkpoint, and failure injection. Assert output-mode behavior, duplicate suppression, watermark movement, state cleanup, and sink idempotency. Test with the exact Spark version because watermark and deduplication API behavior can be version-specific.
