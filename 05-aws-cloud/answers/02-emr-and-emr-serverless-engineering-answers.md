@@ -89,3 +89,25 @@ Check subnet routing, S3 endpoints, security groups, KMS permissions, cross-acco
 - Increasing partitions or executors without examining task distribution.
 - Comparing two environments with different input snapshots or runtime versions.
 - Reporting lower runtime without reporting cost and correctness.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbering in the [EMR engineering question](../questions/02-emr-and-emr-serverless-engineering.md).
+
+<a id="q-aws-emr-001-follow-ups"></a>
+
+### Q-AWS-EMR-001 — Follow-up answers
+
+1. **Choose execution model:** EMR on EC2 fits long-running/shared clusters, specialized instance/daemon control, custom bootstrap and persistent capacity. EMR Serverless fits intermittent Spark workloads where managed capacity and reduced cluster operations are valuable, with startup and application limits to measure. Other managed Spark services may fit if ecosystem integration, governance, or operational model differs. Choose from workload duration, concurrency, startup tolerance, dependencies, networking, control needs, and cost.
+2. **Separate startup times:** Cluster provisioning is infrastructure/instance acquisition; application startup is EMR application readiness; driver/executor startup is Spark process/resource initialization; task execution is actual query work. Measure each separately so infrastructure cold start is not misdiagnosed as slow Spark SQL.
+3. **Resource interactions:** Executor cores determine task concurrency per executor; memory and overhead must cover JVM heap plus native/Python/container use; input partitions and shuffle partitions determine task granularity; too few large partitions cause long tasks/spill, while too many tiny partitions create scheduling overhead. Tune from per-task metrics and data size, not a generic formula alone.
+4. **Dynamic allocation:** It can add/remove executors as workload changes. Safe removal requires shuffle data to remain available (for example, external shuffle service or supported shuffle tracking/decommission mechanisms) and settings compatible with the EMR/Spark release. Verify the EMR runtime's supported configuration rather than copying generic Spark defaults.
+5. **Spot capacity:** Use Spot for interruption-tolerant task capacity, stateless workers, and retryable stages where checkpoint/output design tolerates recomputation. Keep critical coordination/driver capacity and irreplaceable state protected according to deployment mode. Use capacity diversification, interruption handling, and durable checkpoints; do not assume Spot interruptions are harmless.
+6. **Evidence sources:** Spark UI/event logs show stages, task skew, shuffle, spill, GC, and executor failures; YARN/application logs show container and scheduler issues on EMR on EC2; CloudWatch shows infrastructure/application metrics and logs; S3 metrics/request patterns show storage throttling or file-listing effects. Correlate timestamps and application IDs.
+7. **Cost drivers:** Skew creates straggler tasks; small files increase listing/planning/task overhead; shuffle moves and spills data; Python UDFs add serialization/runtime cost; poor joins cause scans or exchanges. Diagnose the physical plan and task distribution before changing instance count.
+8. **Deployment differences:** EMR on EC2 uses cluster bootstrap actions, EC2 instance profiles/roles, cluster security/network configuration, and cluster-scoped dependencies. EMR Serverless uses application/runtime configuration, job execution roles, application network settings, and supported custom images/dependency archives. Both need least-privilege IAM, private network access, and Secrets Manager/other approved secret retrieval; packaging and supported Spark/Python versions differ.
+9. **Cost baseline:** Track source bytes and rows, runtime by stage, compute units/instance-hours, startup time, retries, S3 request/storage costs, and successful output volume. Define cost per TB processed and cost per successful batch, with equivalent input snapshots and correctness checks.
+10. **Large succeeds, small fails:** Determine whether failure is resource exhaustion, skew, partition sizing, executor loss, timeout, or a nondeterministic correctness bug masked by timing. Inspect OOM/container logs, spill, GC, per-task sizes, and concurrency. Fix the algorithm/data distribution or resource envelope; do not simply require the larger cluster without understanding the cause.
+
