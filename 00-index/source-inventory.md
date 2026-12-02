@@ -24,7 +24,7 @@ The accessible context includes summaries of some older chats rather than every 
 
 ## Current inventory
 
-The current maintained inventory contains **80 primary questions**, each represented by a unique question anchor and a matching detailed answer anchor. The domain distribution below is the authoritative count. Earlier contribution totals in historical notes are retained for provenance only and should not be treated as a running count. The current structural audit found 80 question IDs and 80 matching answer IDs across 38 question files and 38 answer files, with no duplicate, missing, or orphaned IDs.
+The current maintained inventory contains **83 primary questions**, each represented by a unique question anchor and a matching detailed answer anchor. The domain distribution below is the authoritative count. Earlier contribution totals in historical notes are retained for provenance only and should not be treated as a running count. The current structural audit found 83 question IDs and 83 matching answer IDs across 40 question files and 40 answer files, with no duplicate, missing, or orphaned IDs.
 
 | Domain | Questions |
 |---|---:|
@@ -34,11 +34,11 @@ The current maintained inventory contains **80 primary questions**, each represe
 | Snowflake | 15 |
 | AWS/S3, Glue, and EMR | 7 |
 | Data ingestion | 4 |
-| Lakehouse / Delta / file formats / XML | 5 |
+| Lakehouse / Delta / file formats / XML | 8 |
 | GenAI and agentic engineering | 3 |
 | Practical challenges | 5 |
 | Interview evaluation | 3 |
-| **Total** | **80** |
+| **Total** | **83** |
 
 ## Provenance labels
 
@@ -120,7 +120,7 @@ Every question from the staged guide is accounted for. Questions that duplicated
 
 ### Inventory correction after link audit
 
-A later structural review identified Q-AWS-OBJ-001 (S3/GCS object publication) and Q-PRACTICAL-SPARK-001 (PySpark CDC lakehouse pipeline), both of which have matching detailed answer sections. The earlier intermediate count of 65 is superseded by the current inventory of 80 primary questions shown above.
+A later structural review identified Q-AWS-OBJ-001 (S3/GCS object publication) and Q-PRACTICAL-SPARK-001 (PySpark CDC lakehouse pipeline), both of which have matching detailed answer sections. The earlier intermediate count of 65 is superseded by the current inventory of 83 primary questions shown above.
 
 
 | Current session — cross-engine SQL tuning interview question | Monthly product/category revenue; threshold-before-ranking; deterministic top-N; shared Spark SQL and Snowflake query; physical-plan tuning, SCD2 correctness, join fan-out, and late-data handling | Added Q-SQL-TUNE-001 with a separate detailed answer and reciprocal explicit anchors. The sample SQL is instructional and was not executed against Spark or Snowflake in this contribution. |
