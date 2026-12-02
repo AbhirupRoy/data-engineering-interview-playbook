@@ -470,3 +470,97 @@ repartition(n) causes a shuffle. coalesce(n) can reduce partitions with less mov
 ### Evaluation
 
 Weak: immediately increases memory or changes GC flags. Competent: distinguishes driver/executor and knows common anti-patterns. Strong: uses stage/task metrics, plans, partition distributions, and process logs. Exceptional: separates JVM/Python/native/container memory and proves a targeted change fixes the bottleneck without changing results.
+
+---
+
+## Progressive follow-up answers
+
+The following sections map directly to the numbered prompts in the [Spark execution, performance, and testing questions](../questions/01-spark-execution-performance-and-testing.md).
+
+<a id="q-spark-arch-001-follow-ups"></a>
+
+### Q-SPARK-ARCH-001 — Follow-up answers
+
+1. **Lazy versus eager operations:** Transformations such as `select`, `filter`, and many joins build a logical plan lazily. Actions such as `count`, `collect`, `show`, and writes trigger execution (some actions return limited data but still execute the required plan). Caching can mark data for persistence but is normally populated only when an action materializes it.
+2. **Stage boundaries:** A shuffle dependency (wide transformation), such as a repartition or many joins/aggregations, generally creates a stage boundary. Narrow dependencies can often be pipelined within a stage. The actual plan and AQE can alter the final stage structure.
+3. **Partition, task, stage, job:** A partition is a logical chunk of distributed data; a task is an execution attempt for a partition within a stage; a stage is a set of tasks separated by shuffle dependencies; a job is triggered by an action and may contain multiple stages. Retries/speculation mean a task can have more than one attempt.
+4. **Find the slowest stage:** In the Spark UI, inspect job/stage timelines, task duration distributions, input/output, shuffle read/write, spill, GC time, scheduler delay, failed/retried tasks, and executor distribution. A single long-tail task suggests skew or resource imbalance; uniformly slow tasks suggest broader scan, compute, or capacity constraints.
+5. **Shuffle join:** Spark redistributes rows by join key so matching keys can be processed together. This incurs network I/O, serialization, disk spill, and often sorting/aggregation. Inspect exchange nodes, shuffle bytes, skew, and whether broadcast or a different physical strategy is appropriate.
+
+<a id="q-spark-perf-001-follow-ups"></a>
+
+### Q-SPARK-PERF-001 — Follow-up answers
+
+1. **Skew versus insufficient capacity:** Skew appears as a small number of tasks/partitions taking much longer or processing far more rows/bytes than peers. Capacity pressure tends to affect many tasks through queueing, low available cores, memory pressure, or uniformly slow execution. Compare per-task input, duration, spill, executor utilization, and scheduler delay.
+2. **What a shuffle does:** It redistributes records across executors/partitions, commonly by key. It is expensive because it serializes, transfers, sorts or hashes, writes/reads shuffle files, and can spill to disk; it also creates a synchronization boundary between stages.
+3. **Unsafe broadcast:** A dimension small on disk can expand substantially when deserialized and replicated in executor memory. Concurrent tasks, multiple broadcasts, executor count, object overhead, and memory overhead matter. Check actual serialized and in-memory size and the plan; do not broadcast if it risks executor OOM or GC pressure.
+4. **AQE skew handling:** With AQE enabled and supported by the Spark version/configuration, runtime statistics can identify skewed shuffle partitions and split them into smaller work units for supported joins; AQE can also coalesce partitions or change join strategy. It cannot fix every skew pattern or arbitrary operator, so inspect the final adaptive plan and task metrics.
+5. **Why more partitions can hurt:** More partitions can reduce per-task data but increase task scheduling, shuffle metadata, file count, and tiny-task overhead. It can also increase concurrent memory pressure. Choose partition counts from measured data volume, cluster parallelism, and task sizes.
+6. **Spark UI metrics:** Compare task duration percentiles, input records/bytes, shuffle read/write, remote fetch wait, spill (memory/disk), GC time, peak execution memory, executor lost/retries, scheduler delay, and skewed partition sizes. Correlate with SQL physical plan and executor logs.
+7. **Heartbeat timeout diagnosis:** Check executor logs and GC pauses, CPU saturation, task duration/progress, network errors and shuffle-fetch failures, container memory/OOM events, driver logs, and cluster-manager/YARN/Kubernetes events. A heartbeat timeout is a symptom, not a diagnosis; distinguish a blocked/GC-paused executor from network partition, overload, or driver/cluster-manager failure before changing timeout settings.
+
+<a id="q-spark-perf-002-follow-ups"></a>
+
+### Q-SPARK-PERF-002 — Follow-up answers
+
+1. **repartition versus coalesce:** `repartition(n)` generally redistributes data with a shuffle and can increase or decrease partitions, often balancing them better. `coalesce(n)` commonly reduces partitions with less data movement and can leave uneven partitions. Choose based on required balance and output parallelism; inspect the resulting task/file distribution.
+2. **partitionBy during write:** `DataFrameWriter.partitionBy` creates directory-style partitioning by column values in the output layout; it is distinct from the DataFrame's in-memory execution partitions. High-cardinality columns create many directories and small files, increasing listing, metadata, and planning cost.
+3. **File-size impact:** Too many small files increase object-store listing/open overhead, metadata operations, task scheduling, and query planning. Oversized files may limit parallelism or create long-running tasks. Columnar file size and row-group/stripe layout also affect scan efficiency.
+4. **Why no universal output partition count:** Data volume, compression ratio, row width, skew, target file size, storage, downstream concurrency, and cluster resources vary. Derive an initial target from measured compressed output and validate file sizes and task balance.
+5. **Iceberg maintenance:** Iceberg tracks data files and metadata snapshots and provides operations such as compaction/rewrite and snapshot expiration/orphan cleanup through supported engines/procedures. It does not automatically guarantee optimal file sizes or eliminate the need to schedule maintenance, control write distribution, manage delete files, and monitor metadata growth.
+
+<a id="q-spark-test-001-follow-ups"></a>
+
+### Q-SPARK-TEST-001 — Follow-up answers
+
+1. **Deterministic inputs and schemas:** Create small local DataFrames with explicit `StructType` schemas, fixed values/timestamps, and no inference from ambiguous or empty inputs. Keep fixtures independent of external services.
+2. **Compare schemas and rows:** Correct values with an incorrect type, nullability, field order/name, or nested structure can break downstream contracts. Assert schema intentionally as well as row content; normalize ordering only when the transformation's contract is unordered.
+3. **Duplicates, NULLs, empty inputs, ordering:** Include duplicate business keys, conflicting timestamps, null join keys/attributes, empty left/right inputs, and tie cases. Assert deduplication ordering with a stable tie-breaker; do not rely on DataFrame row order unless explicitly sorted.
+4. **Pure versus integration tests:** Test deterministic transformation logic with local Spark and small fixtures; isolate source/sink, catalog, credentials, and distributed deployment behavior in integration tests. Keep the core transformation callable without starting external infrastructure.
+5. **Why large collect is dangerous:** `collect()` transfers all rows to driver memory and can cause driver OOM/network pressure. Prefer distributed assertions/aggregations, bounded samples, or writing test output to a controlled sink.
+6. **Partitioning/shuffle behavior:** Assert semantic output independently of physical partition count, then add targeted integration/performance tests that inspect plans and metrics for required behavior. Avoid brittle assertions on exact task counts or operator names across Spark versions; test skew and partition-sensitive logic with representative distributions.
+
+<a id="q-spark-sql-001-follow-ups"></a>
+
+### Q-SPARK-SQL-001 — Follow-up answers
+
+1. **Why shuffle and sort?** Rows with the same customer key must be brought together for the window partition, and ordered by update timestamp (plus tie-breaker). Spark may use an exchange followed by sort and window operators.
+2. **Disproportionate customer:** One customer's records can form a hot, oversized partition, causing long tasks, spill, and memory pressure. Inspect key distribution and task metrics. Salting is not a drop-in fix for ordered windows because it can split a customer's required ordering; use a semantics-preserving staged strategy only if it can reconstruct the complete order.
+3. **Deterministic tie-break:** Order by business update timestamp and then a stable unique source sequence/event ID. If conflicting events remain tied without a business precedence rule, quarantine or resolve them explicitly.
+4. **Aggregate-plus-join alternative:** It may reduce data for some maximum-value problems, but joining back on a non-unique timestamp/value can return multiple rows or multiply data. Null semantics and ties differ. Use a unique deterministic winner rule and compare the complete result against the window implementation.
+5. **Inspect physical plan:** Use `explain("formatted")` and inspect Exchange, Sort, Window, scan filters, partitioning, and adaptive plan details. Correlate with Spark UI shuffle bytes, task skew, spill, and stage duration.
+
+<a id="q-spark-perf-003-follow-ups"></a>
+
+### Q-SPARK-PERF-003 — Follow-up answers
+
+1. **Regular Python UDF boundary:** Spark evaluates Python UDFs through Python worker processes. Data is serialized from JVM execution to Python workers, the Python function runs, and results are serialized back. Batching and execution details vary; it is not equivalent to a Py4J call for every row.
+2. **Why not one Py4J call per row?** Py4J primarily bridges the Python driver and JVM driver APIs. Distributed UDF execution uses executor-side Python workers and batched data exchange mechanisms; the per-row work is not a separate driver-to-JVM Py4J invocation.
+3. **Pandas UDFs and Arrow:** Arrow provides a columnar, batch-oriented interchange format that can reduce row-wise serialization overhead and enable vectorized Pandas operations. It does not eliminate JVM/Python transfer, Python execution, batch memory use, conversion costs, or semantic differences.
+4. **Why built-ins first?** Built-in expressions remain inside Spark's optimized execution engine and can benefit from Catalyst optimization, code generation, and native execution. They avoid Python worker transfer and often enable better predicate/column pruning.
+5. **Inspect plan/UI:** Look for Python evaluation nodes (such as BatchEvalPython or ArrowEvalPython, depending on API/version), stage boundaries, task time, Python worker memory, serialization, spill, and GC. Compare with a native-expression implementation on the same input.
+6. **When a UDF is justified:** Use one when logic cannot reasonably be expressed with supported native functions or a suitable JVM/SQL extension, and when measured performance is acceptable. Keep it deterministic where possible, minimize inputs/outputs, and test null/type/edge semantics.
+7. **Arrow configuration:** `spark.sql.execution.arrow.pyspark.enabled` controls Arrow optimization for supported conversions such as `toPandas()` and `createDataFrame(pandas_df)` in applicable Spark versions. It is not a global toggle that converts ordinary Python UDFs into pandas UDFs; declare/use the pandas UDF API explicitly and check version-specific settings.
+
+<a id="q-spark-stream-001-follow-ups"></a>
+
+### Q-SPARK-STREAM-001 — Follow-up answers
+
+1. **What checkpoint records:** It persists query progress and recovery metadata such as source offsets/committed batches and state-store information for stateful operators. It does not make arbitrary external sink writes transactional or guarantee end-to-end exactly-once semantics by itself.
+2. **Replay to non-transactional sink:** If output is written but the engine has not durably recorded batch completion, recovery can replay the batch and write the same rows again. A plain append sink may therefore duplicate output.
+3. **Transactional/idempotent sink:** A sink that commits each micro-batch atomically with a stable batch/query identity can recognize retries and prevent duplicate effects. Verify the connector's actual guarantee and transaction scope; do not infer it from the word “exactly-once”.
+4. **Output modes and watermark:** Append emits rows when they are final under the operator/watermark semantics; Update emits changed result rows; Complete emits the full result table and may retain all aggregate state. Watermarks bound certain event-time state and determine when results can be finalized/late data handled.
+5. **Data written, batch metadata not committed:** The batch may replay. The sink must deduplicate/transactionally commit by query and batch identity, or writes must be naturally idempotent (for example, deterministic upsert/replace of a batch partition).
+6. **Custom replay-safe sink:** Use the supported `foreachBatch` or DataSource V2 sink contract as appropriate. Write data and a durable batch marker atomically in the same transactional system where possible; otherwise use idempotent keys/upserts and a recoverable commit protocol. A separate non-atomic marker alone can still leave a crash window.
+7. **Test driver failure:** Inject failure before write, during write, after data write but before sink commit marker, and after commit but before Spark records batch completion. Restart from the same checkpoint and assert no missing or duplicate business effects.
+
+<a id="q-spark-mem-001-follow-ups"></a>
+
+### Q-SPARK-MEM-001 — Follow-up answers
+
+1. **Evidence:** Correlate Spark UI stage/task metrics, event logs, executor and driver logs, GC logs, container/pod termination reasons, physical plans, shuffle/spill, cached blocks, and peak execution memory. Compare task distributions and driver versus executor symptoms.
+2. **Driver exhaustion:** `collect()` and `toPandas()` move data to driver memory; large broadcasts consume memory on driver and executors; excessive task counts and large scheduling metadata can burden the driver. Bound results, aggregate before collecting, and size broadcasts using actual deserialized footprint.
+3. **Executor/container pressure:** Skew and oversized partitions create large per-task working sets; wide shuffles create buffers and spill; caching retains blocks; Python workers and native libraries add non-JVM memory. Diagnose partition sizes and process/container memory, not just JVM heap.
+4. **Memory areas:** JVM heap stores Java/Scala objects. Spark execution/storage memory is managed within Spark's unified memory model. Memory overhead is container memory outside the executor heap (including native/off-heap/Python needs depending on deployment). Python workers have separate process memory; off-heap is separately configured/allocated and is not interchangeable with heap.
+5. **G1 GC:** G1 can be useful for large heaps and pause-time goals when supported by the deployed JDK/Spark setup, but it must be measured. It cannot fix excessive object allocation, skew, retained caches, or oversized partitions; changing collector flags without GC evidence may worsen performance.
+6. **When to unpersist/repartition/salt/redesign:** Unpersist when cached data is no longer reused. Repartition when measured imbalance or required parallelism justifies the shuffle. Salt only genuinely skewed associative aggregations/joins with a correct second aggregation/removal step; it is not generally safe for ordered per-key windows. Redesign when the data model or algorithm repeatedly creates unbounded state, massive shuffles, or driver collection.
