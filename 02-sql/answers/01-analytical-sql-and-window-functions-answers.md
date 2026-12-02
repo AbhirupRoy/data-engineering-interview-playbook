@@ -622,3 +622,85 @@ Test month boundaries, multiple orders per date, missing calendar dates, partial
 - **Competent:** Aggregates daily, then applies a month-partitioned window and calculates monthly contribution.
 - **Strong:** Explains grain, month boundaries, NULL/refund/zero semantics, decimal precision, and why daily aggregation reduces window work.
 - **Exceptional:** Distinguishes scanned input from output cardinality, reasons about CTE materialization and physical layout, proposes maintained aggregates with late-data recovery, and validates optimization using actual execution metrics.
+
+---
+
+## Progressive follow-up answers
+
+This section follows the question order and numbering in the [question collection](../questions/01-analytical-sql-and-window-functions.md). The answers supplement the primary explanations above rather than repeat their full SQL solutions.
+
+<a id="q-sql-win-001-follow-ups"></a>
+
+### Q-SQL-WIN-001 — Follow-up answers
+
+1. **Aggregate before or after the dimension join?** Aggregate sales to the required product grain before joining a dimension when the dimension contributes descriptive attributes and the aggregation does not depend on dimension history. For an SCD dimension, retain enough event/date grain to resolve the correct dimension version before rolling up.
+2. **How can a join multiply revenue?** A one-to-many or many-to-many join duplicates each matching fact row. A product with two matching dimension rows causes its sales to be counted twice. Check dimension-key uniqueness and compare row counts and sums before and after the join.
+3. **Which ranking function?** Use `ROW_NUMBER` for at most three deterministic rows, with a stable tie-breaker. Use `RANK` when ties share rank and gaps are meaningful; use `DENSE_RANK` when ties share rank without gaps. The latter two can return more than three rows.
+4. **Include zero-sales products?** Start from `products`, left join sales, and aggregate `COALESCE(SUM(...), 0)`. Define how a category with zero total revenue is handled because a percentage-of-zero denominator is undefined.
+5. **Inclusive 10% threshold?** Use `>= 0.10 * category_revenue`. The existing query already implements this: exactly 10% qualifies.
+6. **Validate against source totals?** Independently aggregate the filtered sales fact by category and compare it with the sum of product-level revenue. Also test boundary values (below, exactly at, and above 10%), ties, zero-sales products, and duplicate dimension keys.
+
+<a id="q-sql-win-002-follow-ups"></a>
+
+### Q-SQL-WIN-002 — Follow-up answers
+
+1. **Identical timestamps?** Define a business precedence rule and add stable tie-breakers such as source priority, source sequence, and immutable event ID. If two conflicting records remain indistinguishable, surface a data-quality conflict rather than silently choosing an arbitrary row.
+2. **Later arrival with older source update?** Order by business/source update time first, not ingestion time. Ingestion time is useful for lineage and as a final tie-breaker, but must not make stale business state appear newer.
+3. **Preserve tombstones?** Include delete events in deduplication and select the winning event before interpreting its operation. The resulting current state can be marked deleted or inactive; filtering tombstones before ranking can resurrect an older active record.
+4. **Repeatable incremental batches?** Use a stable event/business key, deterministic ordering, durable checkpoints or watermarks, and an idempotent target-side merge. Reprocessing the same batch should not create duplicate state or change the winner; late events must trigger reconciliation of affected keys.
+
+<a id="q-sql-trans-001-follow-ups"></a>
+
+### Q-SQL-TRANS-001 — Follow-up answers
+
+1. **Three-valued logic?** A predicate can evaluate to TRUE, FALSE, or UNKNOWN. Comparisons involving NULL commonly yield UNKNOWN, and a WHERE clause retains only TRUE rows.
+2. **Non-NULL requirements for `NOT IN`?** For the usual anti-membership interpretation, both the outer comparison expression and every value returned by the subquery should be non-NULL. Otherwise NULL can make the predicate UNKNOWN. Prefer `NOT EXISTS` when nullable values are possible, while explicitly deciding how outer NULL keys should behave.
+3. **Effect of duplicates?** Duplicates in the subquery do not change membership semantics for `NOT IN` or correlated `NOT EXISTS`; a duplicate matching row still means a match. A `LEFT JOIN` can multiply outer rows when the right side has duplicate matches, although the anti-filter removes matched rows; deduplicate when subsequent logic or non-equality joins make cardinality relevant.
+4. **What to inspect before claiming speed?** Compare equivalent semantics and actual plans: anti-join/semi-join strategy, indexes or partition pruning, estimated versus actual cardinalities, join order, scanned rows/bytes, memory and spill, and measured runtime under comparable cache and concurrency conditions.
+
+<a id="q-sql-scd-001-follow-ups"></a>
+
+### Q-SQL-SCD-001 — Follow-up answers
+
+1. **Why not apply `LEAD` to raw events?** Raw events may contain duplicates, conflicting same-time events, and repeated states that should not create versions. Resolve event identity and precedence, collapse same-time conflicts, and remove consecutive unchanged states before deriving interval ends.
+2. **Deterministic same-time ordering?** Define domain precedence (for example, source priority or explicit source sequence) and then use a stable event ID. If the business cannot determine which conflicting event wins, quarantine the conflict or define a documented aggregation rule; a random physical row order is not acceptable.
+3. **Repeated identical statuses?** Usually no new version is needed when the tracked Type 2 attributes have not changed. Compare the full set of Type 2 attributes, not just status, and retain raw events separately if auditability requires them.
+4. **Open-ended `valid_to`?** It represents an interval with no known end yet, commonly encoded as NULL or a documented high-date sentinel. Queries must use one convention consistently and enforce at most one current row per business key.
+5. **Repair after an older event arrives?** Recompute the affected customer's ordered event history and rebuild the impacted validity intervals, then atomically replace or merge the affected key's versions. Reconcile neighboring intervals so there are no gaps or overlaps; do not merely insert a late row without adjusting the next interval.
+6. **Idempotent rerun?** Identify events by immutable event ID or source key, use deterministic ordering, and replace/reconcile the complete affected key range rather than append blindly. The same input set must produce the same version rows and keys.
+7. **Deletes and reactivation?** Model deletion as an explicit state transition or tombstone with its own effective timestamp. A later reactivation starts a new version; do not erase prior history. Define whether deletion closes the dimension row or creates a deleted-state version.
+8. **How to test?** Assert deterministic same-time resolution, no overlapping intervals, expected continuity where required, correct open-ended current row, unchanged-state suppression, and correct repairs after late events. Include deletes, reactivation, duplicate delivery, and rerunning the same batch.
+
+<a id="q-sql-win-003-follow-ups"></a>
+
+### Q-SQL-WIN-003 — Follow-up answers
+
+1. **Why a unique tie-breaker?** Rows with equal ordering values otherwise have no guaranteed relative order. A unique key makes `ROW_NUMBER`, running calculations, and LAG/LEAD results repeatable.
+2. **ROWS versus RANGE?** `ROWS` counts physical rows in the ordered partition. `RANGE` uses the ordering value and can treat peers with equal values as one logical range. With duplicate dates, a cumulative `RANGE` frame may include all same-date peers together, whereas `ROWS` advances row by row. Specify the frame explicitly and add a tie-breaker when row sequence is intended.
+3. **LAG/LEAD at boundaries?** They return NULL when no preceding/following row exists unless a default expression is supplied. That NULL means “no row at that offset”, not necessarily a NULL value in the source row.
+4. **All values tied at third frequency?** Count each non-NULL value, then filter using `RANK() OVER (ORDER BY frequency DESC) <= 3`. This returns all values whose competition rank is at most three; use `DENSE_RANK` if “top three distinct frequency levels” is the intended rule.
+5. **Reset monthly?** Partition the running window by the customer and calendar month, for example `PARTITION BY customer_id, DATE_TRUNC('MONTH', order_date)`, and order by date plus a unique order key. The exact date-trunc syntax is dialect-specific.
+
+<a id="q-sql-agg-001-follow-ups"></a>
+
+### Q-SQL-AGG-001 — Follow-up answers
+
+1. **Grouping sets for `ROLLUP(department, product)`?** It produces `(department, product)`, `(department)`, and `()` (grand total), in that hierarchy.
+2. **Effect of column order?** ROLLUP is hierarchical and order-sensitive. `ROLLUP(department, product)` gives product detail within department, department subtotal, and grand total; reversing the columns creates a different hierarchy and subtotal levels.
+3. **GROUPING versus GROUPING_ID?** `GROUPING(column)` flags whether that column was rolled up in the current grouping row (commonly 1 for generated subtotal NULL, 0 for a grouped value). `GROUPING_ID` combines flags for multiple expressions into a bitmask/integer; bit ordering is engine-defined/documented and should be checked for the target dialect.
+4. **When CUBE or GROUPING SETS?** Use CUBE for all combinations of the specified dimensions when every subtotal combination is required. Use explicit GROUPING SETS for selected combinations, avoiding unnecessary subtotal work and output.
+5. **Does HAVING remove grouping cost?** Not generally. HAVING filters groups after aggregation/grouping work; the engine may optimize some cases, but do not assume it avoids computing discarded grouping levels.
+6. **Performance factors?** High cardinality increases group count and memory/shuffle pressure; skew creates oversized partitions; partition pruning and column projection reduce input scanned; pre-aggregation can reduce rows before expensive grouping. Inspect actual plan, scan volume, exchange/shuffle, aggregate strategy, spill, skew, and estimated versus actual rows. Benchmark the exact grouping sets and data distribution.
+
+<a id="q-sql-win-004-follow-ups"></a>
+
+### Q-SQL-WIN-004 — Follow-up answers
+
+1. **Why partition MTD by month, not customer?** The requested daily and month-to-date totals are across all customers. Partitioning by customer would produce customer-level MTD and change the metric. Add customer only if the business definition asks for customer-level totals.
+2. **What is wrong with a running sum over orders?** It produces an order-by-order cumulative value, not a daily total repeated for every order on that date. To produce daily MTD, first aggregate to one row per date, apply the running window over dates, then join the daily result back to orders if order-level output is required.
+3. **Refunds, negatives, NULLs, zero net month?** Define whether refunds are signed negative amounts or separate measures, and whether contribution uses net or gross sales. Decide whether NULL amount means unknown (exclude/flag) or zero (only if contractually justified). Use `NULLIF(month_total, 0)` for the percentage denominator and return NULL or a documented alternative for zero-net months; negative net totals require an explicit business definition because percentages may be unintuitive.
+4. **Partial-month report, full-month denominator?** Separate the display-period filter from the denominator scope. Compute monthly totals over the full calendar month (or join to a precomputed complete-month aggregate), while restricting returned order rows to the requested date range. Avoid calculating the denominator only from the filtered subset.
+5. **One row per date?** Return the daily aggregate and its month-partitioned cumulative sum directly; do not join the results back to order detail.
+6. **500-million-row tuning?** Filter the required date range and statuses early, project only needed columns, and exploit suitable date partitioning/physical pruning. Aggregate to date before the MTD window. Inspect scanned bytes/partitions, shuffle/exchange, sort, aggregation strategy, skew, spill, repeated CTE scans, and actual versus estimated rows. Tune partitions/clustering or warehouse resources only after identifying the bottleneck.
+7. **Partitioning, clustering, aggregates, materialized views?** Date partitioning or clustering can improve selective time access but may add small-file, metadata, or maintenance overhead. A daily aggregate reduces repeated scan and window work when consumers need daily/MTD metrics, but must handle late arrivals, corrections, deletes, and freshness SLAs. Materialized-view support and refresh behavior vary by engine; validate eligibility and maintenance cost for the chosen platform.
+8. **Reconciliation?** Check that daily totals sum to source totals for the same scope, each order appears once, all same-date orders share the same daily and MTD values, the final MTD equals the full month total when the full month is represented, and order contributions sum to approximately 100% under the chosen NULL/refund/rounding policy. Test month boundaries and partial-month filters separately.
