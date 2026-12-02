@@ -172,7 +172,7 @@ References:
 
 These answers follow the numbered prompts in the [stateful Structured Streaming question](../questions/03-structured-streaming-state-and-watermarks.md).
 
-<a id="q-sql-stream-002-follow-ups"></a>
+<a id="q-spark-stream-002-follow-ups"></a>
 
 ### Q-SPARK-STREAM-002 — Follow-up answers
 
