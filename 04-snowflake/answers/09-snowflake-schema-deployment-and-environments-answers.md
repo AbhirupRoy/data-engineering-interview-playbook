@@ -140,3 +140,16 @@ Do not require a specific tool. Require that the candidate describe recording ap
 - [Behavior change BCR-2433: CREATE OR REPLACE grants](https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_08/bcr-2433)
 
 The SQL is illustrative and was not executed against a Snowflake account. The grant-default behavior was read from Snowflake's published documentation, which describes the change as dependent on bundle status.
+
+---
+
+## Challenge prompt answers
+
+These responses map to the three challenge prompts in the [deployment question](../questions/09-snowflake-schema-deployment-and-environments.md).
+
+<a id="q-sf-deploy-001-challenges"></a>
+
+1. **CREATE OR REPLACE is idempotent:** Repeating it may recreate the same definition, but it can replace object identity/state and affect data, Time Travel history, grants, streams, and dependencies. Idempotent syntax does not mean safe state-preserving deployment.
+2. **Migration fails halfway:** Inspect the migration ledger and actual object definitions/metadata; do not assume the whole script rolled back. Identify completed statements, validate dependencies and data state, then apply a forward fix or tested compensating migration. Make each migration step observable and safely resumable.
+3. **CI as ACCOUNTADMIN:** Reject that design. Create a dedicated deployment role with only the object/database/schema privileges required for the migration. Separate ownership/administration from routine deployment and test grants in a non-production environment.
+
