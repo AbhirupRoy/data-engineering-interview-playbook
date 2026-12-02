@@ -50,6 +50,18 @@ Catch exceptions narrowly. An AttributeError raised inside an adapter's own impl
 
 ### 5. Evaluation
 
+### 6. Follow-up answers
+
+1. **Duck typing versus nominal inheritance:** Duck typing accepts an object because it supports the operations the caller needs. Nominal inheritance requires a declared relationship to a base class. Structural compatibility can exist without a shared parent.
+2. **Missing methods or wrong return types:** The failure may occur at the first attempted call or later when the caller consumes an unexpected result. Validate critical runtime boundaries and raise a clear contract error rather than allowing a distant, confusing failure.
+3. **Protocol and static checking:** A `typing.Protocol` documents required members and lets a static checker verify compatible implementations without inheritance. It does not, by itself, validate arbitrary objects at runtime.
+4. **When to prefer an ABC:** Use an abstract base class when shared implementation, lifecycle behavior, registration, or runtime enforcement of abstract methods is valuable. Do not introduce one solely to make unrelated adapters inherit a common type.
+5. **Contract tests:** Parameterize one shared test suite over every adapter. Check required operations, return shapes, validation errors, checkpoint behavior, cleanup, and documented retry/error semantics.
+6. **Why broad AttributeError handling is dangerous:** It can hide an AttributeError raised by a bug inside the adapter and misreport it as a missing interface member. Catch narrowly around the specific lookup or validate the contract before invoking business behavior.
+7. **Versioning the contract:** Add optional capabilities compatibly, document required versus optional members, expose a contract version or capability negotiation where needed, deprecate before removal, and run contract tests against all supported adapters.
+
+
+
 - **Weak:** Defines duck typing only as “no need for classes.”
 - **Competent:** Explains behavior-based compatibility and runtime risks.
 - **Strong:** Uses Protocols, clear contracts, and adapter contract tests.
