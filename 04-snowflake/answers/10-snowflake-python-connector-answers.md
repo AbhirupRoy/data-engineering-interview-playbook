@@ -354,23 +354,18 @@ What fakes prove: the connection is closed on error, values are bound, identifie
 
 ### Q-SF-PYCONN-001 — Follow-up answers
 
-1. Key-pair, OAuth, or workload identity; secrets from a manager; rotate with a second key.
-2. One connection per worker; sessions hold role, warehouse, tag, and transaction.
-3. `pyformat` client-side by default, `qmark` and `numeric` server-side; values bound, identifiers validated and allow-listed.
-4. Autocommit default on; explicit `BEGIN`/`COMMIT`; DDL commits.
-5. Iterate or fetch in batches; watch types.
-6. See the table in section 8.
-7. Section 9.
-8. `execute_async` plus status checks; request cancellation with `SYSTEM$CANCEL_QUERY` from a separate control connection, then reconcile the statement outcome.
-9. Section 10.
-10. Section 12.
-11. Section 13.
+1. **Service authentication:** Prefer key-pair authentication, OAuth, or supported workload identity/federation for non-interactive services. Avoid long-lived passwords where stronger service authentication is available. Store private keys/tokens in an approved secret manager, scope roles narrowly, rotate credentials, and monitor authentication.
+2. **Connection lifecycle and threads:** Use context managers and deterministic close; generally use a separate connection/session per worker or thread rather than sharing mutable session state concurrently. Session state includes role, warehouse, database/schema, query tag, transaction state, and session parameters. Cursors share their connection's session.
+3. **Binding and identifiers:** Client-side binding formats values into the statement client-side; server-side binding sends values separately using supported paramstyles. Values can be bound, but table/schema/column identifiers generally cannot. Validate identifiers against an allow-list and use safe identifier construction; never interpolate untrusted identifiers.
+4. **Autocommit and DDL:** The connector's autocommit default is enabled unless configured otherwise (verify connector version/settings). Use explicit BEGIN/COMMIT/ROLLBACK for multi-statement DML that must be atomic. Snowflake DDL implicitly commits and cannot be treated as ordinary transactional DML inside that unit.
+5. **Reading 200 million rows:** Avoid fetchall because it materializes the entire result in client memory. Iterate a cursor or use fetchmany for bounded row batches; fetch_pandas_batches can provide bounded columnar batches where appropriate. Check type fidelity, especially NUMBER/DECIMAL, timestamps, and NULLs, and write each batch to a durable sink.
+6. **Writing methods:** executemany is suitable for modest parameterized batches but is not ideal for huge volumes. write_pandas is convenient for DataFrame bulk loads using staging/COPY mechanisms. Staged files plus COPY INTO are usually best for very large and restartable loads with explicit file tracking, schema validation, and error handling. Choose based on volume and correctness contract.
+7. **MERGE timeout:** A client timeout only proves the client did not receive a timely response; the statement may still be running, may have committed, or may have failed. Capture query ID as early as possible, tag the statement with run/batch identity, search Query History by tag/session/time if the ID never arrived, inspect status/result and target state, then reconcile before retry.
+8. **Async and cancellation:** Use asynchronous execution when the client must submit long-running work and poll independently or manage multiple statements. On shutdown, request cancellation using the supported connector/API path or SYSTEM$CANCEL_QUERY from a separate control connection; cancellation is not proof of rollback, so inspect final status and reconcile.
+9. **Retry classification:** Retry transient connection/service errors only when safe. Treat syntax/permission/data-contract errors as permanent. A timeout or disconnect during a write is ambiguous and must be reconciled. The connector's internal retry, application decorator, and orchestrator retries can multiply attempts; use a single retry budget, idempotency keys, backoff/jitter, and durable run state.
+10. **Observability:** Set structured query tags with application/team/environment/run/batch identifiers. Record query IDs, session/warehouse, statement type, timing, row counts, retry classification, and reconciliation status. Use Query History/Account Usage with awareness of latency and retention; never log secrets or sensitive payloads.
+11. **Testing:** Unit-test SQL construction, binding, identifier allow-lists, lifecycle, retry classification, query tagging, and reconciliation with fakes. Integration-test actual SQL, grants, transactions, data types, async/cancel behavior, and timeout/ambiguous-commit recovery against a controlled Snowflake schema. Fakes cannot prove warehouse SQL semantics or real failure behavior.
 
-**Challenge prompts**
-- Configuration is not trusted input; validate identifiers regardless of source.
-- Timeout after a committed `MERGE`, then a retry of a non-idempotent statement, writes the batch twice.
-- Numbers are returned as floats by default in pandas fetches; request decimals or use integers in minor units, and test.
-- Fork pull requests must not be given secrets; gate integration tests.
 
 ### 15. Evaluation signals
 
