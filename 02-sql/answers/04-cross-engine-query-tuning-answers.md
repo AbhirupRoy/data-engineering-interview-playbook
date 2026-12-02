@@ -220,7 +220,9 @@ Validate the following before benchmarking:
 
 Benchmark representative date ranges and data distributions. Compare results first, then compare elapsed time, bytes/partitions scanned, shuffle/spill, compute consumption, and concurrency behavior. Do not accept a faster query that changes the result.
 
-### 9. Progressive follow-up answers
+<a id="q-sql-tune-001-follow-ups"></a>
+
+### 9. Q-SQL-TUNE-001 — Progressive follow-up answers
 
 **Q1 — Duplicate product dimension rows:** Run a grouped uniqueness check on `product_id` and investigate the source of duplicates. If the table is SCD2, do not arbitrarily select a current row for historical sales; join by the sale's effective timestamp using a non-overlapping validity interval.
 
