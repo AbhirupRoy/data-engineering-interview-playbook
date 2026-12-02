@@ -68,6 +68,14 @@ def test_add_record_does_not_leak_between_calls():
 
 The test above fails for the original implementation because both names refer to the same accumulated list. A stronger test can also assert object identity where that is part of the contract.
 
+### Follow-up answers
+
+1. The default expression is evaluated once when execution reaches the `def` statement, not on every function call.
+2. The function stores the resulting list object in its defaults and reuses that same object whenever the argument is omitted.
+3. A list created by `self.records = []` inside `__init__` is created for each instance. A mutable class attribute is shared through the class unless shadowed by an instance attribute.
+4. Shared state can be intentional for a cache or registry, but ownership and synchronization must be explicit. Prefer an explicit object or dependency rather than a hidden mutable default.
+5. Call the function twice without the argument and assert that the second result contains only the second call's value. The test fails against the mutable-default implementation.
+
 ### Interview evaluation
 
 - **Weak:** Says “Python caches the list” without explaining when or where.
@@ -113,6 +121,13 @@ Prefer explicit construction of the data you need, immutable data structures, or
 ### API design implications
 
 For ingestion frameworks, accidental mutation of shared configuration can cause cross-job contamination. A safer design validates input into a typed model, treats configuration as immutable after construction, and creates per-run mutable state explicitly.
+
+### Follow-up answers
+
+1. Rebinding a local name changes which object that local name refers to; mutating changes the existing object, which remains visible through every alias.
+2. `dict.copy()` creates a new outer dictionary but retains references to nested objects, so nested mutations remain shared.
+3. Deep copying can traverse large graphs, preserve or duplicate unexpected relationships, fail on non-copyable resources, or create meaningless copies of handles to external state.
+4. Document ownership and mutation, accept immutable/typed inputs where practical, return new values when that is the contract, and copy only the mutable structures that must be isolated.
 
 ### Interview evaluation
 
@@ -161,6 +176,14 @@ def open_response(client):
 
 A generator is normally single-pass because its execution state advances. If repeatability is required, create a fresh iterator or materialize a bounded result deliberately.
 
+### Follow-up answers
+
+1. An iterator implements `__iter__()` and `__next__()`; exhaustion is signalled by `StopIteration`.
+2. A generator maintains execution state and advances it on each request. Once exhausted, that generator object does not restart; call the generator function again for a fresh traversal.
+3. The exception propagates at the point the consumer advances the generator. Already-consumed values remain consumed; the caller must define whether to fail, retry from a checkpoint, or resume from a new source request.
+4. Put resource acquisition and iteration inside a context manager with `try/finally`, and ensure the consumer closes the generator/response when it stops early. Do not rely solely on garbage collection.
+5. A generator can still buffer all pages, retain large objects, or feed a consumer that appends every item to a list. Laziness at one layer does not guarantee bounded end-to-end memory.
+
 ### Interview evaluation
 
 Strong answers connect lazy evaluation to backpressure, bounded memory, resource lifetime, and failure propagation. A candidate should recognize that “generator” alone does not make a pipeline memory-safe.
@@ -200,6 +223,14 @@ Use controlled endpoints or test services and an isolated bucket/database. Valid
 
 Define a stable source record key and a run/checkpoint contract. A retry must not silently append duplicate logical records. Depending on the sink, use deterministic object names, staging plus manifest publication, conditional writes, or transactional table commits. Do not claim exactly-once behavior merely because the job records a checkpoint.
 
+### Follow-up answers
+
+1. Test transport/API behavior, pagination orchestration, pure transformations, persistence/publication, and run/checkpoint orchestration at separate boundaries.
+2. Use deterministic fake responses or a controlled test server for page tokens, 429/5xx, timeouts, partial failures, and retry limits. Inject clock/sleep so tests do not wait in real time.
+3. Use fixed inputs and assert exact outputs, types, ordering where contractual, and repeatability; avoid dependence on wall-clock time or unordered external responses.
+4. Unit tests isolate one component with fakes. Integration tests exercise real SDK/driver wiring, serialization, credentials, permissions, and sink/source semantics in controlled resources.
+5. Use stable record/batch keys, durable checkpoints only after publication, idempotent writes or reconciliation, and replay the same batch to assert no duplicate logical output.
+
 ### Evaluation
 
 Strong candidates separate transformation correctness from orchestration behavior and understand that mocks cannot prove network, IAM, serialization, or storage semantics.
@@ -236,6 +267,14 @@ cursor.execute(
 ```
 
 The placeholder syntax varies by driver. The important principle is parameter binding rather than string concatenation.
+
+### Follow-up answers
+
+1. Mock or fake the connection/cursor boundary when testing repository logic; do not mock the repository method being tested. Use a real disposable database for SQL and engine semantics.
+2. Assert the SQL contains placeholders and the values are passed separately as parameters. Never interpolate untrusted values into SQL text.
+3. Test empty rows, NULL mapping, raised driver exceptions, timeout translation, and cursor/connection closure on both success and failure paths.
+4. Use an isolated schema/database, deterministic fixtures, explicit ordering, controlled transaction setup/rollback, and cleanup.
+5. Excessive mocking verifies only that the code made expected calls; it cannot prove SQL validity, constraints, permissions, transaction semantics, or actual driver behavior.
 
 ### Evaluation
 
@@ -285,6 +324,13 @@ Patching `boto3.client` globally may not affect a module that imported or captur
 
 Set `side_effect` to a representative exception and assert the application maps or propagates it correctly. Avoid asserting only that a mock was called; also test meaningful application outcomes.
 
+### Follow-up answers
+
+1. Patch the symbol in the namespace used by the module under test (for example, `storage.boto3` or an injected client), not merely the original definition in another module.
+2. Configure the stubbed client to raise a `ClientError` with the expected service error code and assert the application's documented translation/logging/retry behavior.
+3. Use `botocore.stub.Stubber` when validating request parameters and modeled SDK responses. Use a local S3-compatible service when object-store protocol, serialization, permissions, or multi-call behavior matters.
+4. A mock does not validate real authentication, IAM, endpoint compatibility, network behavior, service-side validation, consistency, or actual object publication.
+
 ### Alternatives and limitations
 
 - **botocore Stubber:** validates expected SDK operations and parameters without network access.
@@ -322,6 +368,14 @@ Retry transient conditions such as connection resets, selected timeouts, 429 res
 - Emit request IDs, source name, page/checkpoint, retry count, and elapsed time.
 - Version the output contract and validate schema changes.
 - Make partial failure policy explicit and observable.
+
+### Follow-up answers
+
+1. Retry transient transport failures, throttling, and selected server errors; fail fast on invalid input, authentication/authorization failures, and most permanent client errors.
+2. Retry a non-idempotent operation only with an idempotency key or a reliable way to reconcile whether the first attempt committed.
+3. Inject the session/client, clock, and sleep function so tests can supply fakes and advance time without network calls or real delays.
+4. Centralize structured logging and redact credentials, authorization headers, tokens, and sensitive payload fields before serialization; test nested structures and exception text.
+5. Version the public contract, add compatible optional capabilities, deprecate before removal, publish migration guidance, and test representative consumer integrations.
 
 ### Evaluation
 
@@ -487,6 +541,18 @@ Use metrics for rates and aggregates (request count, error rate, latency histogr
 
 For high-volume data pipelines, do not log every row. Emit batch summaries, sampled diagnostics, sanitized rejected-record samples, and accepted/rejected counters. Include run ID, source, target, batch/partition, and checkpoint where useful.
 
+### Follow-up answers
+
+1. Treat an incoming correlation ID as untrusted input: validate length and allowed characters, reject control characters, and generate a new opaque ID when absent or invalid. Preserve a valid trusted upstream value.
+2. Use request-scoped context (for example, `contextvars`) and a logging filter/adapter. Propagate explicitly across thread/process/queue boundaries where context is not automatically carried.
+3. A correlation ID is a log-search key. An OpenTelemetry trace ID identifies a distributed trace with span relationships and timing; use both when useful, but do not conflate them.
+4. Redact recursively using an allow-list or centralized field-aware policy before serialization. Regex-only masking misses nested structures, alternate encodings, renamed fields, and secrets embedded in arbitrary strings.
+5. No. Exception messages and tracebacks can contain connection strings or tokens. Sanitize exception context and avoid logging raw secrets; test the rendered event, not just its top-level fields.
+6. Multiple processes writing the same file can rotate or rename it unexpectedly, and file logs require extra collection configuration. Prefer stdout/stderr and let the container runtime/node collector manage rotation and forwarding.
+7. Inspect the emitted JSON first, then collector parsing, timestamp field/time zone, multiline handling, forwarding buffers, and index/sourcetype mappings. Trace one event end to end with a known correlation ID.
+8. Run concurrent requests with distinct IDs and assert every emitted record retains only its originating ID; include async and thread-pool boundaries.
+9. Add latency, error rate, throughput, queue depth, retry/throttle, saturation, and freshness metrics with actionable alerts. Log state transitions and summaries rather than every record; sample high-volume repetitive events.
+
 ### Evaluation signals
 
 - **Weak:** Says “use JSON logger, UUID, and ELK”; suggests rotating files inside every Kubernetes container; cannot explain context propagation.
@@ -550,6 +616,18 @@ If two required components genuinely need incompatible versions of the same pack
 CI should use the supported Python version, create a clean environment, install from the committed lockfile in locked/frozen mode, run consistency checks and tests, build the deployment artifact, and smoke-test that artifact. Record its digest and dependency metadata. Do not rely on an already-populated developer environment or install unpinned packages later in the Docker build.
 
 If production is failing, stop rollout and return to the last known-good immutable artifact. Do not repair running containers with ad hoc package installs. Preserve evidence, resolve the graph, rebuild, test, and redeploy through the normal pipeline.
+
+### Follow-up answers
+
+1. A direct conflict comes from incompatible constraints declared by the application and a package it directly uses; a transitive conflict is introduced through another dependency's requirements. Inspect the full dependency path.
+2. Capture interpreter and platform, traceback, installed versions, lockfile/resolution, package metadata, and the exact image/artifact digest before changing anything.
+3. Project metadata declares acceptable version ranges; a lockfile records a concrete resolved set (including transitive dependencies) for repeatable installation.
+4. Poetry and uv provide dependency resolution and lockfile workflows. Hatch is primarily a build/project tool; do not assume it alone supplies a Poetry-style lockfile. Use the selected tool's documented workflow and commit the lock.
+5. `pip check` detects declared installed-package requirement conflicts. It cannot prove runtime API compatibility, import behavior, native ABI compatibility, or correctness of the deployed artifact.
+6. A populated environment can contain undeclared packages and stale versions, hiding missing dependencies and resolution problems. Rebuild from a clean environment using the committed lock.
+7. Build the image/artifact in CI from the locked dependency set, record its digest, and test/smoke-test that exact artifact rather than reinstalling dependencies later.
+8. If incompatible versions cannot coexist safely in one interpreter, isolate one dependency set in a separate process/service or redesign the integration; account for IPC and operational cost.
+9. Stop rollout, retain evidence, roll back to the last known-good immutable artifact, then resolve, rebuild, test, and redeploy through the normal pipeline.
 
 ### Evaluation
 
@@ -633,6 +711,19 @@ A justified hybrid pipeline might fetch with bounded async tasks or threads, for
 Concurrency changes completion order. Preserve order explicitly if the contract requires it. Define whether one failed source fails the run or produces a marked partial result. A completed future does not prove durable publication; retries after ambiguous writes need idempotent sink behavior. Advance checkpoints only after corresponding output is durably committed.
 
 Benchmark against a sequential baseline using representative payloads and service limits. Measure end-to-end throughput, latency, CPU, memory, connection count, throttling, retries, queue depth, and sink throughput. Test timeouts, cancellation, worker failure, partial completion, and shutdown.
+
+### Follow-up answers
+
+1. In conventional GIL-enabled CPython, the GIL prevents multiple threads in one interpreter from executing Python bytecode simultaneously; it does not prevent I/O overlap and does not apply identically to free-threaded builds.
+2. A thread waiting on network I/O releases execution so another thread can run, overlapping latency even though CPU-bound Python bytecode is not parallelized by the GIL.
+3. Use processes for measured CPU-bound Python work when parallel speedup outweighs startup, memory, serialization, and IPC costs.
+4. Native libraries may release the GIL around selected operations, but behavior depends on the operation and build. Benchmark the actual workload rather than assuming Pandas/NumPy is automatically parallel.
+5. Asyncio suits many concurrent nonblocking operations with async-compatible clients. A blocking call on the event loop stalls other tasks; use an async API or offload the call.
+6. Use bounded queues/batches between extraction and CPU workers, apply backpressure, and cap in-flight work so producers cannot accumulate unbounded results.
+7. Use per-host semaphores/token buckets, connection-pool limits, deadlines, bounded retries, and queue limits; coordinate limits across workers if the quota is global.
+8. Define partial-failure and commit policy. Some writes may already be durable; reconcile by stable batch/key and make replay idempotent before retrying failed work.
+9. Compare with a sequential baseline using representative data. Measure end-to-end throughput, latency, CPU, memory, queue depth, retries, throttling, and sink throughput—not just request duration.
+10. Process startup and serialization overhead can exceed the work for five short requests; sequential execution or a small thread pool is usually simpler.
 
 ### Evaluation
 
