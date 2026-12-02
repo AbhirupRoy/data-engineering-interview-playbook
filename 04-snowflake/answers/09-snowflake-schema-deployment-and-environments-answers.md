@@ -106,21 +106,17 @@ For every object that touches the changed tables: confirm streams are not stale 
 
 ### Q-SF-DEPLOY-001 — Follow-up answers
 
-1. Atomic drop-and-create; data not retained, old object in Time Travel, streams stale.
-2. Explicit `COPY GRANTS` or `IGNORE GRANTS`; do not rely on defaults.
-3. Stateless objects such as views and UDFs, with grants stated; not stateful tables or pipes.
-4. See the table in section 4.
-5. Section 5.
-6. Section 6.
-7. Section 7.
-8. Section 8.
-9. Section 9.
-10. Section 10.
+1. **CREATE OR REPLACE TABLE:** From the user's perspective it atomically replaces the named object with a newly created object, rather than incrementally altering the old table. The old object enters Time Travel according to retention; its grants and object identity/dependencies can be affected, and Streams on the replaced object can become stale. Atomic statement execution does not make it a safe state-preserving migration.
+2. **COPY GRANTS and defaults:** COPY GRANTS copies grants from the replaced object as supported by the statement; without it, replacement grant behavior follows Snowflake's documented semantics and can be affected by behavior-change bundles. Write deployment DDL explicitly with the intended grant clause/ownership model and test it; never rely on an account's changing default.
+3. **Where CREATE OR REPLACE is appropriate:** It can be suitable for stateless/reproducible objects such as views, procedures, and functions when dependencies/grants are managed explicitly. Avoid it for stateful tables, streams, tasks, pipes, and other objects where identity, history, offsets, or operational state matter; check object-specific semantics.
+4. **ALTER, rename, CTAS+SWAP, clone:** ALTER TABLE is best for supported additive/in-place changes that preserve table identity. Rename is useful for controlled cutover but affects dependent references and must be tested. CTAS plus SWAP can stage a rebuilt table and switch names efficiently, but object identity, grants, streams, constraints, and dependencies require careful validation. A clone is useful for rehearsal/recovery without initially copying all data, but it is not a privacy boundary and diverges in storage as changes occur.
+5. **Versioned migrations:** Store ordered immutable migrations with version/checksum, description, applied timestamp, deployment identity, and outcome in a migration ledger. Versioned migrations run once in order; repeatable scripts rerun when their checksum/content changes; always-run scripts execute every deployment and must be safe/idempotent. Make each step observable and resumable because DDL is not one encompassing transaction.
+6. **NOT NULL/rename on live table:** Use expand-and-contract: add a nullable column, dual-write or backfill in bounded batches, validate completeness, migrate readers, then enforce NOT NULL and remove old fields after a deprecation period. For rename, add the replacement column, dual-write, backfill, switch consumers, then drop the old name after verification.
+7. **DDL rollback:** DDL commonly commits implicitly, so a multi-statement deployment cannot be rolled back as one DML transaction. Recovery means a forward fix, tested compensating migration, restore/clone/Time Travel where applicable, and inspection of the migration ledger plus actual object definitions. Test the rollback/recovery path on a clone.
+8. **Environment strategy and drift:** Use separate databases or accounts with environment-specific configuration and roles. Promote the same version-controlled migration through DEV, TEST, and PROD using least-privilege deployment roles. Compare GET_DDL/metadata, grants, policies, and object properties to detect drift; do not rely on a one-off crawler/manual script.
+9. **Production-like data safely:** A zero-copy clone initially exposes the same underlying data, including personal information. Restrict access, apply masking/row policies or transform sensitive columns before developer access, or use synthetic data. Test as the actual developer role and remove clones on schedule.
+10. **Post-deployment dependencies:** Verify grants/ownership, views compile, streams are not stale and return expected changes, tasks resume/run, pipes load, Dynamic Tables refresh, procedures/consumers work, and downstream query roles retain access. Use smoke tests under each consumer role and compare data/control totals, not just DDL success.
 
-**Challenge prompts**
-- It is idempotent only in the sense that the end structure is the same; the data, history, grants, and dependent objects are lost or disturbed.
-- Read the change-history table and compare the live object with the expected definition; resume from an idempotent script.
-- Deployment roles should have the minimum privileges needed; `ACCOUNTADMIN` hides privilege design problems and is a standing risk.
 
 ### 12. Evaluation signals
 
