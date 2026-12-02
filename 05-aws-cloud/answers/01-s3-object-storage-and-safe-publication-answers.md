@@ -187,3 +187,45 @@ Test injected crashes after each file upload, after all uploads but before manif
 - **Competent:** Uses a staging prefix and manifest, and explains why readers must honor a commit marker.
 - **Strong:** Uses provider-native preconditions, immutable attempts, checksums/generations, and explicit retry behavior.
 - **Exceptional:** Handles stale writers, corrections, ambiguous acknowledgements, reader verification, cleanup safety, and failure-injection tests while distinguishing provider guarantees from the application-level protocol.
+
+---
+
+## Progressive follow-up answers
+
+The following sections map to the three question IDs in the [S3 and object-storage question collection](../questions/01-s3-object-storage-and-safe-publication.md).
+
+<a id="q-aws-s3-001-follow-ups"></a>
+
+### Q-AWS-S3-001 — Follow-up answers
+
+1. **Meaning of rename:** Object stores generally identify objects by bucket and key; they do not expose a POSIX directory entry that can be atomically renamed. A filesystem-like rename is commonly implemented as copy to a new key followed by delete of the old key.
+2. **Why copy/delete is not atomic:** The copy and delete are separate requests. Readers can observe both names, only the old name, or the new name while cleanup is incomplete; a failure between operations leaves both. It does not atomically switch an entire dataset namespace.
+3. **Multipart visibility:** Uploaded parts are not a completed object visible as the final object. The object becomes available when multipart upload completion succeeds. An abandoned multipart upload consumes storage until aborted or lifecycle-cleaned; failed completion must be handled explicitly.
+4. **Crash before publication:** Uploaded files may remain as uncommitted/orphaned objects. Readers must not infer dataset completeness by listing a prefix. Keep them under an immutable attempt prefix and publish a manifest/commit marker only after validating every referenced object.
+5. **Manifest/pointer:** A manifest lists the exact immutable object keys and metadata (size, checksum/version, schema, row counts, batch identity). A small pointer or commit marker publishes the manifest only after validation. Readers resolve the pointer, read the manifest, and consume only listed objects.
+6. **Remaining concurrency problems:** Two writers may race to publish the same logical batch; a stale writer may overwrite a newer pointer; retries may create duplicate attempts; and cleanup may delete referenced files. Use unique attempt IDs, conditional create/update or compare-and-swap with version/ETag preconditions, fencing/version numbers, immutable manifests, and reference-aware cleanup.
+
+<a id="q-aws-s3-002-follow-ups"></a>
+
+### Q-AWS-S3-002 — Follow-up answers
+
+1. **Batch identity:** Define a stable logical batch key from source identity and source boundary (for example, entity plus date/window or source offset range), distinct from an execution attempt ID. Retries reuse the batch ID but get a new attempt ID.
+2. **Uploaded versus committed:** Upload data files to an immutable attempt prefix and validate expected files, sizes/checksums, schema, and row counts. Only a committed manifest/marker or catalog/table-format commit makes the batch visible to compliant readers.
+3. **Retry same batch ID:** Inspect durable batch state. If already committed, return the prior result; if incomplete, resume or abandon the old attempt and create a new one. Do not append a second logical batch blindly. Make commit conditional so two retries cannot both publish.
+4. **Concurrent writers:** Use a lease/fencing token or conditional pointer update based on an expected object version/ETag/generation. The winner publishes one revision; stale writers fail their precondition and must reconcile rather than overwrite the newer pointer.
+5. **Reader discovery:** Readers consult the committed manifest/pointer or a transactional table format; they never scan arbitrary attempt prefixes. Validate referenced objects and fail closed if a file is missing or has the wrong version/checksum.
+6. **Use a table format when:** Multiple writers/readers need snapshot isolation, atomic metadata commits, schema/partition evolution, concurrent commits, and incremental maintenance. Iceberg/Delta/Hudi can provide a managed table-level protocol, but require compatible engines/catalogs and correct commit/locking configuration. A custom manifest is appropriate only when its simpler contract is sufficient and rigorously implemented.
+
+<a id="q-aws-obj-001-follow-ups"></a>
+
+### Q-AWS-OBJ-001 — Follow-up answers
+
+1. **Why object atomicity is insufficient:** Strong consistency and atomic replacement apply to an individual object. A dataset of hundreds of files requires a multi-object commit protocol; there is no single atomic operation that publishes all data objects together.
+2. **Create-if-absent:** On S3, use a conditional PutObject with If-None-Match: * for a new commit marker (or the supported conditional multipart completion path for large objects). On GCS, use generation-match preconditions such as ifGenerationMatch=0. Treat precondition failure as evidence another writer won; read and reconcile the committed revision.
+3. **Protect latest pointer:** Use compare-and-swap: read the current version/ETag/generation, then conditionally update only if it is still the expected version. Include a monotonic publication revision or fencing token so a stale writer cannot publish after a newer owner.
+4. **ETag is not always checksum:** Multipart uploads and encryption/configuration can make an ETag differ from a simple MD5 of object content. Store and validate an explicit supported checksum (such as S3 checksum fields or a manifest checksum) and object version/generation where available.
+5. **Crash before manifest:** The uploaded files remain an uncommitted attempt. Readers ignore them; a retry validates/reuses or abandons the attempt, then publishes a manifest only after all referenced objects are complete.
+6. **Missing/wrong generation:** Readers fail closed, do not silently skip the file, and raise a publication-integrity error. Compare generation/version, size, and checksum; quarantine the manifest/batch and alert for repair.
+7. **Concurrent corrections:** Give each correction a new immutable revision with source version and reason. Serialize or conditionally publish the winning revision according to a defined source precedence rule; never overwrite the prior manifest. Keep a revision history so readers can pin a consistent snapshot.
+8. **Failure/concurrency tests:** Inject crashes after every upload and commit boundary, lost acknowledgements, missing/corrupt objects, stale writer resumes, simultaneous create-only attempts, failed compare-and-swap, and cleanup races. Assert that readers see either the old committed revision or the new complete revision, never a partial mixture.
+
