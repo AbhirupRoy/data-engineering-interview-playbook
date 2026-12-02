@@ -127,3 +127,34 @@ Check partition pruning, projected columns, file format, compression, input spli
 - **Competent:** Knows the execution engine setting and compares EXPLAIN plans.
 - **Strong:** Correlates plan estimates with runtime counters, stats, skew, and queue behavior.
 - **Exceptional:** Separates query execution diagnosis from HA/control-plane incidents and validates changes using controlled workloads.
+
+---
+
+## Progressive follow-up answers
+
+Answers below follow the exact numbering in the [Hive question collection](../questions/02-hive-data-warehouse.md).
+
+<a id="q-sql-hive-001-follow-ups"></a>
+
+### Q-SQL-HIVE-001 — Follow-up answers
+
+1. **Partition columns and cardinality:** Partition primarily on commonly filtered, reasonably low-cardinality dimensions such as event date (often day or month, based on volume and retention). Region can be considered only if cardinality and file distribution remain manageable and queries frequently filter it. Avoid customer ID partitions: high cardinality creates many directories, small files, metastore/metadata overhead, and expensive planning. Segment/region may be better as ordinary columns or clustering/bucketing candidates.
+2. **When bucketing helps:** It may help joins, sampling, or data organization when tables use compatible bucket columns/counts and the deployed Hive version and execution engine actually exploit the metadata. Validate writer consistency, bucket layout, compatible joins, and the physical plan. Bucketing is not a universal guarantee of shuffle elimination.
+3. **ORC versus Parquet:** ORC often has strong Hive integration and supports stripe-level indexes/statistics; Parquet has broad interoperability across Spark and other engines. Compare deployed reader/writer support, compression, predicate and column pruning, nested data, schema evolution, and representative read/write benchmarks. Neither is universally superior.
+4. **File sizing:** Too many small files increase listing, metadata, task scheduling, and open/close overhead; a few very large files can reduce parallelism. Choose target sizes based on the storage system, splitability, executor/container resources, and query concurrency. Compact incrementally and measure rather than applying a universal file-size number.
+5. **Statistics:** Table and column statistics provide row counts, sizes, distinct counts, and value distributions used for cardinality/selectivity estimates and join planning. Stale or absent stats can lead to poor join order, join strategy, and reducer/task sizing. Refresh relevant table/partition/column statistics after material changes and verify the plan consumes them.
+6. **Managed versus external:** A managed table generally places data lifecycle under Hive/catalog management; dropping it may delete data depending on version and table properties. An external table generally leaves underlying data lifecycle to its owner. Confirm exact semantics for the deployed Hive/catalog version, location, purge/retention properties, and backup process before destructive operations.
+7. **Schema evolution:** Define compatibility rules for adding nullable columns, widening types, renaming/dropping fields, and nested structures. Test old and new partitions with every supported reader; use schema-aware formats/catalog metadata and controlled migrations. Avoid changing a field's meaning or incompatible type in place; version or transform data when required.
+8. **Access controls and audit:** Use the platform's authorization layer (for example, Ranger where deployed) with least-privilege roles, table/column policies, masking or row filters where supported, and centralized audit logs. Protect storage and metadata access too. Filesystem permissions alone cannot express reliable SQL column-level policy or capture the full query-user audit trail.
+
+<a id="q-sql-hive-002-follow-ups"></a>
+
+### Q-SQL-HIVE-002 — Follow-up answers
+
+1. **MapReduce versus Tez:** MapReduce executes map/reduce stages with materialized intermediate boundaries; Tez represents execution as a DAG and can connect stages more flexibly, reducing some fixed job and materialization overhead. Actual performance depends on plan shape, data, resources, and deployment configuration.
+2. **Execution-engine setting:** The common Hive setting is `hive.execution.engine`; inspect it in the active session with `SET hive.execution.engine;`. A configured value such as `tez` does not prove Tez is installed or launched. Confirm the actual application type, plan, YARN application, and Tez logs for the query.
+3. **Stale/missing statistics:** Bad cardinality estimates can cause poor join order or join algorithm choices and inappropriate parallelism/reducer sizing. Compare estimates with runtime counters, refresh table/partition/column statistics, and check whether the new plan and runtime improve.
+4. **EXPLAIN and counters:** Capture the full plan and operator/stage graph, partition and predicate pruning, scan bytes/rows, join order and strategy, estimated cardinalities, shuffle/reducer counts, spills, skew, task duration, failures, and input/output counters. Correlate plan operators with the actual application and logs.
+5. **Plan versus resource contention:** A plan problem is suggested by excessive scans, bad join strategy, skew, spills, or poor operator-level work even when resources are available. Contention is suggested by queue wait, pending containers, low utilization while waiting, capacity/scheduler limits, or degradation correlated with concurrent workloads. Measure queue and execution time separately.
+6. **Split-brain failure:** It describes competing components believing they are active/authoritative, potentially causing conflicting metadata or writes. Identify the affected service (metastore database, catalog, coordination/leader-election layer, or another HA component), its active-state mechanism, observed inconsistency, and failover timeline before proposing remediation. It is not a Hive SQL execution-engine setting.
+7. **Sensitive-data security:** Apply platform authorization such as Ranger or the supported equivalent, map users/groups to least-privilege roles, enforce table/column policies and masking where supported, and enable centralized query/access audit logs. Secure the underlying storage and metastore as defense in depth. Filesystem ACLs do not by themselves enforce SQL column-level access or provide complete user/query auditing.
