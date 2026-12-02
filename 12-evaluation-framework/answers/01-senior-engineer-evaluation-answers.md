@@ -73,3 +73,23 @@ Useful high-signal scenarios include:
 Ask consistent core questions across candidates, then adapt follow-ups to their answers. Give candidates room to use a justified alternative design. Record evidence and uncertainty separately; do not convert confidence, accent, or presentation style into a technical score.
 
 A strong hire is someone who can explain, implement, validate, troubleshoot, and own what they build—not merely name the tools used.
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbered prompts in the [senior engineer evaluation question](../questions/01-senior-engineer-evaluation.md).
+
+<a id="q-eval-senior-001-follow-ups"></a>
+
+### Q-EVAL-SENIOR-001 — Follow-up answers
+
+1. **Baseline problem:** Quantify the original symptom using workload size, runtime, failure rate, freshness, cost, incident volume, or manual effort. Explain how the metric was collected and why it represented the business problem.
+2. **Personal decisions:** Separate decisions personally made from team/platform defaults. Explain alternatives, constraints, rejected options, and the evidence/trade-offs behind the final choice.
+3. **Hardest failure:** Describe a reproducible failure with trigger, expected/actual behavior, logs/metrics, root-cause evidence, and a regression test. Avoid a story that ends at "we increased resources."
+4. **Proof of safety:** Identify unit/contract/integration tests, data-quality/reconciliation checks, rollout gates, monitoring, rollback, and failure-injection evidence. Explain what each proves and what remains untested.
+5. **Performance, reliability, cost:** Compare before/after using the same or normalized workload and data snapshot. Report runtime, throughput, error rate, freshness, resource/credit cost, retries, and correctness; disclose measurement window and trade-offs.
+6. **Decision that failed:** Own a concrete decision, explain the assumption that proved wrong, how it was detected, its impact, corrective action, and what guardrail or decision process changed.
+7. **GenAI verification:** State what was delegated (drafting, explanation, tests, etc.), what was not delegated (business semantics, access, production approval), and how generated output was independently checked against source docs, code, tests, and runtime behavior.
+8. **First 30/60/90 days:** First 30: understand architecture, owners, SLAs, data flows, incidents, access and release process. By 60: baseline reliability/cost/freshness, identify high-risk pipelines, validate top failure modes and quick wins. By 90: propose prioritized roadmap with owners, measurable outcomes, and a small safely delivered improvement. Adapt to team context rather than impose a generic rewrite.
+
