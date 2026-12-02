@@ -309,3 +309,38 @@ The right schedule depends on freshness requirements and runtime capabilities. S
 - Assuming Z-ordering is available and beneficial in every Delta runtime.
 - Treating VACUUM as transaction-log cleanup.
 - Reducing retention without checking reader duration, streaming recovery, or time-travel requirements.
+
+---
+
+## Follow-up answers
+
+These answers map to the numbered prompts in the [Delta Lake engineering questions](../questions/01-delta-lake-engineering.md).
+
+<a id="q-lake-delta-001-follow-ups"></a>
+
+### Q-LAKE-DELTA-001 — Follow-up answers
+
+1. **Stable key and ordering:** Use the business key (customer ID) plus a source-defined monotonically ordered change sequence/log position and immutable event ID. Timestamp alone may not totally order events. The source contract must define precedence and tie behavior.
+2. **Deduplicate before MERGE:** Delta MERGE can fail or behave ambiguously when multiple source rows match the same target row for an update/delete. Reduce the source to one deterministic effective row per target key for current-state loads, or apply a fully ordered event sequence if every transition must be retained. Validate duplicate keys before merge.
+3. **New, stale, duplicate, correction:** Use immutable event IDs/source transaction identity to identify duplicates, source sequence/version to reject stale events, and an explicit correction/reversal operation or higher source version to distinguish legitimate corrections. Preserve lineage and compare payload/version, not timestamps alone.
+4. **Idempotent retry:** Persist a batch ID and source boundary, deduplicate deterministically, and use version-aware MERGE/upsert or deterministic partition replacement. Reprocessing the same batch must not change the target after the first successful application. Resolve ambiguous commit by inspecting Delta history/target markers before retry.
+5. **SCD Type 2:** Preserve ordered effective events rather than collapsing to one current row. Close the previous version and insert the new version with validity boundaries and a new surrogate key; late events require rebuilding affected key history and adjacent intervals. Validate no overlaps/gaps where the model requires continuity.
+6. **Deletes and late events:** Represent deletes as tombstones/operations and apply them in source order. Retain late events and compare source sequence with committed target state; if an older event arrives late, it must not overwrite a newer state. Repair/recompute affected keys and update the watermark only after reconciliation.
+7. **Why small source still scans/re-writes big table:** MERGE must identify matching target files and may rewrite files containing changed rows. Without partition/data skipping alignment, 50,000 keys can touch many files in a 5 TB table. File size, clustering, partition layout, deletion vectors/runtime support, and predicate shape influence cost.
+8. **Metrics and plan evidence:** Inspect input and target bytes/files scanned, candidate files, shuffle, task distribution/skew, spill, join strategy, output file count/size, commit duration, and Delta operation metrics/history. Compare data skipping and partition pruning before changing layout or compute.
+9. **Partial failure reconciliation:** Use the Delta transaction log/history and durable batch/source identity to determine whether the table commit occurred. Reconcile keys and versions from the source batch against target state; retry only when the effect is absent or safely idempotent. Never infer commit outcome solely from a client timeout.
+
+<a id="q-lake-delta-002-follow-ups"></a>
+
+### Q-LAKE-DELTA-002 — Follow-up answers
+
+1. **Optimistic concurrency flow:** A writer reads a table snapshot, determines files/actions, stages new data files, then attempts to commit transaction-log actions against the version it read. At commit, Delta validates conflicts with intervening commits and either commits a new version or raises a concurrency exception.
+2. **Conflict does not mean corruption:** Optimistic concurrency control rejects an operation whose assumptions are no longer valid; the table remains at a valid committed version. Inspect history and exception type, then recompute/retry from a fresh snapshot if the operation is safe.
+3. **Overlapping conflicts:** Concurrent operations that read or modify overlapping files/partitions can conflict; metadata changes and protocol/schema changes can conflict more broadly. Exact conflict detection depends on isolation level, operation type, partition predicates, deletion vectors, and Delta/runtime version. Do not promise all disjoint-looking operations are conflict-free without testing.
+4. **Conflict versus infrastructure failure:** A concurrency exception is explicit transaction validation evidence. Infrastructure failures include executor loss, storage/network errors, timeouts, or credential failures. Inspect exception class, driver logs, transaction history, and whether a commit was recorded; timeouts may be ambiguous.
+5. **Compaction purpose and contention:** Compaction combines small files to reduce listing, planning, and scan overhead. It rewrites data files and can overlap with concurrent writers, causing conflicts and extra IO. Schedule it away from high-write windows and scope it to targeted partitions/files.
+6. **Clustering/Z-order:** Z-order or other data clustering can improve data skipping for recurring selective predicates when supported by the deployed Delta runtime and table protocol. It rewrites files and costs compute; choose columns from query history and measured file statistics, not intuition.
+7. **VACUUM versus log cleanup:** VACUUM removes obsolete/unreferenced data files older than the retention threshold. Transaction-log retention and checkpoint cleanup govern metadata/history files and are separate mechanisms. VACUUM is not a transaction-log cleanup command.
+8. **Aggressive retention risks:** Removing old data files can make older versions unreadable and break time travel/rollback, long-running readers, or streaming jobs that need historical files. Retention safety checks protect against deleting files still needed by active readers; disabling them requires explicit risk review.
+9. **Maintenance schedule:** Measure small-file growth and query benefits; run compaction/clustering in bounded off-peak windows, avoid overlap with CDC/streaming writes where possible, and monitor conflicts, IO, file counts, and runtime. Choose VACUUM retention from longest reader/recovery requirements and validate streaming restart behavior before shortening it.
+
