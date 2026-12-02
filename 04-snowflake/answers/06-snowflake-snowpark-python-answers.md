@@ -302,3 +302,37 @@ The APIs may look familiar, but the execution models are not interchangeable.
 - [Creating Python stored procedures](https://docs.snowflake.com/en/developer-guide/snowpark/python/creating-sprocs)
 - [Query Profile](https://docs.snowflake.com/en/user-guide/ui-query-profile)
 - [Query History](https://docs.snowflake.com/en/user-guide/ui-query-history)
+
+---
+
+## Progressive follow-up answers
+
+These answers map to the 14 prompts and five challenge prompts in the [Snowpark Python question](../questions/06-snowflake-snowpark-python.md).
+
+<a id="q-sf-sp-001-follow-ups"></a>
+
+### Q-SF-SP-001 — Follow-up answers
+
+1. **Snowpark DataFrame versus pandas/PySpark:** A Snowpark DataFrame is a lazy relational plan submitted to Snowflake for execution; a pandas DataFrame is local in-memory Python data; a PySpark DataFrame is a distributed Spark plan executed by a Spark cluster. Snowpark does not normally distribute Python row processing across a Spark-like executor fleet.
+2. **Lazy operations and actions:** Transformations such as select/filter/join/group_by build a plan. Actions such as collect/count/show and writes such as save_as_table execute work. collect/to_pandas transfer result data to the client; count returns a scalar after server execution; show retrieves a bounded display sample; save_as_table submits a write operation.
+3. **Where Python executes:** Local Snowpark code runs in the client process to construct/submit operations; Snowflake executes generated SQL in its engine. Python UDFs/UDTFs/stored procedures run in Snowflake-managed runtimes according to their deployment model. Writing a DataFrame chain in Python does not mean every row runs in a Python process.
+4. **Deterministic latest event:** Use ROW_NUMBER partitioned by ORDER_ID and order by SOURCE_SEQUENCE descending, then EVENT_TS and EVENT_ID as documented tie-breakers. The source sequence should be unique/monotonic per order; if not, reject or quarantine unresolved ties rather than rely on arbitrary order.
+5. **Inspect SQL and plans:** Use Snowpark's SQL/query-history facilities (for example, query history/query IDs and statement parameters), explain the DataFrame plan where supported, then inspect the executed statement in Query History and Query Profile for scan/pruning, join cardinality, spill, and operator time.
+6. **Native expressions versus Python UDF:** Prefer native Snowpark functions/SQL for relational transformations because they remain in Snowflake's optimizer/execution engine. A Python UDF introduces a Python runtime boundary, serialization, package/runtime constraints, and potentially additional execution cost; use it when native expressions cannot express the required logic and measurement justifies it.
+7. **Vectorized UDF:** Use vectorized UDFs for batch-oriented custom logic that benefits from Arrow/Pandas processing and cannot be expressed natively. Vectorization does not guarantee a speedup; batch size/resource behavior is managed by the runtime and must not be assumed fixed. Test memory, conversion overhead, and representative data.
+8. **DataFrame/UDF/UDTF/procedure:** Use DataFrame/SQL for relational transformations; scalar UDF for one input row/value to one result; UDTF for zero-to-many row expansion; stored procedure for procedural orchestration and multi-step SQL/transaction work. Choose by semantic contract, execution boundary, and supported runtime.
+9. **Large collect/to_pandas:** Both can move unbounded results to client memory and cause memory/network pressure. Filter/aggregate in Snowflake, use limit for diagnostics, or use bounded chunk/batch APIs where appropriate. Never collect millions of rows simply to run a Python loop that SQL can express.
+10. **Dependencies and deployment:** A local client uses its local Python environment and connector/Snowpark packages. Server-side UDF/procedure code must use supported Snowflake Python runtime versions and packages, staged imports/artifacts, and package policies/allow-lists. Local availability does not imply server-side availability; pin and test dependencies for the target runtime.
+11. **Testing without Snowflake:** Unit-test pure Python business rules, input validation, SQL construction, and deterministic tie-breaking with fixtures/mocks. A real Snowflake integration test is required for generated SQL, Snowpark API compatibility, data types, permissions, UDF execution, query profile, transactions, and write/retry behavior.
+12. **Diagnose slowdown:** Compare generated SQL and query plans, Query Profile scan/pruning, row counts before/after joins, join strategy, spill, warehouse queueing/load, UDF operators/runtime, and data-volume/distribution changes. Keep cache conditions and warehouse size controlled in benchmarks.
+13. **Safe writes/retries:** Assign a durable run/batch ID and deterministic source boundary; write to a staging table or idempotent target operation; persist commit evidence in Snowflake; on timeout, query that evidence and reconcile before retry. Do not treat a client exception as proof the statement rolled back.
+14. **Migrate from PySpark:** Revisit partition assumptions (Snowflake manages physical execution), actions and lazy evaluation, ordering (undefined without ORDER BY), caching/persistence (not equivalent), Python execution (client versus server-side UDF/procedure), and sink/checkpoint/transaction semantics. Replace RDD/partition loops with relational Snowpark expressions where possible.
+
+### Challenge prompt answers
+
+- **Same SOURCE_SEQUENCE:** The source contract should guarantee uniqueness and monotonicity per order or provide a deterministic secondary sequence. Use EVENT_TS and immutable EVENT_ID as tie-breakers only if their precedence is contractually valid; otherwise quarantine the conflict.
+- **collect() plus Python loop:** It transfers all selected rows from Snowflake to the client, consuming network bandwidth and client memory and bypassing set-based optimization. Use ROW_NUMBER() OVER (PARTITION BY ORDER_ID ORDER BY SOURCE_SEQUENCE DESC, ...) and filter to one row in Snowflake.
+- **UDF 20% slower:** Retain it only if it implements required semantics unavailable natively or materially improves correctness/maintainability, and the measured end-to-end cost is acceptable. Compare equivalent inputs, cache state, warehouse, result correctness, and operational constraints; do not retain it based on assumptions.
+- **Write succeeds, client times out:** Persist a stable run ID, source boundary, target batch marker, query ID where available, and reconciliation counts in Snowflake. On restart, inspect the marker and target state; repair audit status if commit succeeded rather than blindly append/re-run.
+- **Fewer orders than expected:** Check one source winner per order, duplicate/missing EVENT_IDs, SOURCE_SEQUENCE ties, cancellation/delete semantics, NULL keys/amounts, join fan-out, and filters. Reconcile distinct order counts and customer aggregates to an independently computed source baseline.
+
