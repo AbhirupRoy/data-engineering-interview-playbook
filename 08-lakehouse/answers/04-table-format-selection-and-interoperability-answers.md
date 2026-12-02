@@ -1,10 +1,10 @@
 # Lakehouse Table-Format Selection and Interoperability — Detailed Answers
 
-<a id="q-lake-format-001"></a>
+<a id="q-lake-comp-001"></a>
 
-## Q-LAKE-FORMAT-001 — Choose Between Apache Iceberg, Delta Lake, and Apache Hudi for a Multi-Engine CDC Platform
+## Q-LAKE-COMP-001 — Choose Between Apache Iceberg, Delta Lake, and Apache Hudi for a Multi-Engine CDC Platform
 
-[Back to question](../questions/04-table-format-selection-and-interoperability.md#q-lake-format-001)
+[Back to question](../questions/04-table-format-selection-and-interoperability.md#q-lake-comp-001)
 
 ### 1. Start with the workload and interoperability contract
 
