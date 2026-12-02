@@ -102,7 +102,9 @@ A clone is a fast, storage-efficient copy, which means it is also a fast, comple
 
 For every object that touches the changed tables: confirm streams are not stale and return data, tasks run successfully, pipes and dynamic tables still refresh, views compile, and grants match the expected set. A post-deployment smoke suite that queries as each consumer role catches access regressions that DDL success does not.
 
-### 11. Follow-up answers (summary)
+<a id="q-sf-deploy-001-follow-ups"></a>
+
+### Q-SF-DEPLOY-001 — Follow-up answers
 
 1. Atomic drop-and-create; data not retained, old object in Time Travel, streams stale.
 2. Explicit `COPY GRANTS` or `IGNORE GRANTS`; do not rely on defaults.
