@@ -222,27 +222,18 @@ Benchmark representative date ranges and data distributions. Compare results fir
 
 <a id="q-sql-tune-001-follow-ups"></a>
 
-### 9. Q-SQL-TUNE-001 — Progressive follow-up answers
+### 9. Q-SQL-TUNE-001 — Follow-up answers
 
-**Q1 — Duplicate product dimension rows:** Run a grouped uniqueness check on `product_id` and investigate the source of duplicates. If the table is SCD2, do not arbitrarily select a current row for historical sales; join by the sale's effective timestamp using a non-overlapping validity interval.
-
-**Q2 — SCD2 dimension:** Join the aggregated fact by `product_id` and the sale period only if aggregation retains sufficient time grain to identify the correct dimension version. If product category can change within a month, aggregate by sale date (or the dimension validity boundary) before applying the effective-dated dimension mapping. The simple monthly product aggregate is not sufficient when a product can belong to different categories during the month.
-
-**Q3 — Rounded percentage:** Rounding is for presentation. Use the original numeric revenue values for threshold comparisons to avoid precision-boundary errors.
-
-**Q4 — Rows versus bytes:** Pre-aggregation reduces the number of rows sent into joins/windows. Storage pruning and column projection reduce bytes read from storage. They solve different costs; both should be measured.
-
-**Q5 — Spark plan:** Exchanges indicate data redistribution; sort operators indicate ordering work; hash aggregates indicate partial/final aggregation strategies; broadcast exchange shows a replicated small-side join; spill and long-tail tasks expose memory pressure or skew.
-
-**Q6 — Snowflake profile:** Inspect partitions scanned, bytes scanned, operator row counts, join/aggregate operators, and spill. Use these measurements to decide whether pruning, warehouse sizing, clustering, or pre-aggregation is the appropriate intervention.
-
-**Q7 — Broadcast:** Broadcast only when the dimension is reliably small relative to executor memory and the plan confirms a suitable join. Validate under realistic concurrency.
-
-**Q8 — Physical layout:** Date partitioning/layout helps selective time-range access but can create small files or excessive partitions. Clustering is useful only when pruning gains justify maintenance. A maintained aggregate improves repeated reporting but adds freshness and correction complexity.
-
-**Q9 — Late sales and corrections:** Track affected product/month keys and recompute or apply idempotent deltas. A status transition from completed to cancelled must reverse the prior contribution. Maintain source version/watermark information to reject stale updates.
-
-**Q10 — Testing:** Use deterministic fixtures for exact threshold, ties, cancelled rows, multiple fact rows per product, duplicate dimension keys, missing products, NULLs, and month boundaries. Compare the same expected result in Spark SQL and Snowflake, then benchmark production-like scale separately.
+1. **Duplicate product dimension rows:** Run a grouped uniqueness check on `product_id` and investigate the source of duplicates. If the table is SCD2, do not arbitrarily select a current row for historical sales; join by the sale's effective timestamp using a non-overlapping validity interval.
+2. **SCD2 dimension:** Join the aggregated fact by `product_id` and the sale period only if aggregation retains sufficient time grain to identify the correct dimension version. If product category can change within a month, aggregate by sale date (or the dimension validity boundary) before applying the effective-dated dimension mapping. The simple monthly product aggregate is not sufficient when a product can belong to different categories during the month.
+3. **Rounded percentage:** Rounding is for presentation. Use the original numeric revenue values for threshold comparisons to avoid precision-boundary errors.
+4. **Rows versus bytes:** Pre-aggregation reduces the number of rows sent into joins/windows. Storage pruning and column projection reduce bytes read from storage. They solve different costs; both should be measured.
+5. **Spark plan:** Exchanges indicate data redistribution; sort operators indicate ordering work; hash aggregates indicate partial/final aggregation strategies; broadcast exchange shows a replicated small-side join; spill and long-tail tasks expose memory pressure or skew.
+6. **Snowflake profile:** Inspect partitions scanned, bytes scanned, operator row counts, join/aggregate operators, and spill. Use these measurements to decide whether pruning, warehouse sizing, clustering, or pre-aggregation is the appropriate intervention.
+7. **Broadcast:** Broadcast only when the dimension is reliably small relative to executor memory and the plan confirms a suitable join. Validate under realistic concurrency.
+8. **Physical layout:** Date partitioning/layout helps selective time-range access but can create small files or excessive partitions. Clustering is useful only when pruning gains justify maintenance. A maintained aggregate improves repeated reporting but adds freshness and correction complexity.
+9. **Late sales and corrections:** Track affected product/month keys and recompute or apply idempotent deltas. A status transition from completed to cancelled must reverse the prior contribution. Maintain source version/watermark information to reject stale updates.
+10. **Testing:** Use deterministic fixtures for exact threshold, ties, cancelled rows, multiple fact rows per product, duplicate dimension keys, missing products, NULLs, and month boundaries. Compare the same expected result in Spark SQL and Snowflake, then benchmark production-like scale separately.
 
 ### 10. Interviewer evaluation signals
 
