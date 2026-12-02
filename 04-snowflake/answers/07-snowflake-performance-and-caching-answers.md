@@ -134,3 +134,16 @@ Accept different tuning orders if each step is evidence-driven. Do not require m
 - [SYSTEM$CLUSTERING_DEPTH](https://docs.snowflake.com/en/sql-reference/functions/system_clustering_depth)
 
 The SQL above is illustrative and was not executed against a Snowflake account; the credit table was computed arithmetically.
+
+---
+
+## Challenge prompt answers
+
+These responses map to the three challenge prompts in the [performance and caching question](../questions/07-snowflake-performance-and-caching.md).
+
+<a id="q-sf-perf-001-challenges"></a>
+
+1. **95% scanned for CUSTOMER_ID, 1% for EVENT_DATE:** This demonstrates weaker pruning for customer lookups, not automatic justification for clustering. Measure table size, customer predicate selectivity, query frequency, clustering depth/overlap, load/update churn, automatic-clustering credits, and expected scan savings. Compare against no change and other access strategies.
+2. **40x back-to-back improvement:** The second execution may have used persisted result cache or a warm warehouse local data cache. Compare cold and warm runs separately, disable result reuse when measuring execution, and keep warehouse/data/query identical.
+3. **Raw timestamp clustering:** High-cardinality timestamps often distribute values across many micro-partitions and may not provide useful grouping. Consider a coarser expression such as event date/hour only when query predicates and clustering-expression support align; measure pruning and maintenance cost.
+
