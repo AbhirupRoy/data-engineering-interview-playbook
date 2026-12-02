@@ -393,21 +393,22 @@ Take the intent seriously and improve the measure:
 
 A threshold is a useful floor that catches neglected code. It is a poor ceiling and a poor proxy for correctness.
 
-### 9. Follow-up answers (summary)
+### Follow-up answers
 
-1. Line: which statements ran. Branch: which decision outcomes occurred; branch coverage flags the untaken path here.
-2. Yes, the test still passes; its assertion is too weak.
-3. Mutate the code and rerun tests; surviving mutants show unverified behavior; cost is runtime.
-4. Order-independence; section 4.
-5. Scenario datasets, result-set properties, and runtime data-quality checks.
-6. Key uniqueness, count reconciliation, freshness, referential and reject-threshold checks.
-7. Section 7.
-8. Section 8.
+1. Line coverage measures which executable lines ran. Branch coverage measures which decision outcomes ran. The conditional has multiple outcomes, so branch coverage can expose a path not exercised by the supplied test; neither measure proves the selected event is correct.
+2. Yes. The test only checks that two keys are returned, so changing the comparison operator does not change that count. It demonstrates that the assertion does not verify the winner for a tie.
+3. Mutation testing deliberately changes code (for example, flips an operator) and reruns tests. A surviving mutant indicates the suite did not detect that behavioral change. It costs runtime and is best targeted at important, stable logic or changed code.
+4. A useful property is that the selected winner for each key is independent of input order when the ranking rule is total and deterministic. The property test in section 4 shuffles the input and compares winners; it fails for the last-seen tie behavior and passes when the documented (seq, event_id) ordering is used.
+5. Use small scenario datasets with exact expected outputs and property-style invariants such as uniqueness, row-count reconciliation, and deterministic tie handling. SQL needs engine-level integration tests as well as Python-side checks.
+6. Runtime checks include key uniqueness after load, row-count reconciliation, freshness, referential checks, and reject-rate thresholds. These protect production data; unit tests validate code behavior.
+7. Look for assertions that merely repeat implementation calculations, mocks that verify calls without outcomes, missing negative/tie/boundary cases, length/truthiness-only assertions, and tests that authors cannot explain. Apply deliberate mutations to see whether the suite detects wrong behavior.
+8. Treat 90% as a coverage floor and diagnostic, not a correctness certificate. Ask which critical behaviors and branches remain untested, use changed-line/branch coverage where useful, and add property or mutation tests for high-risk logic.
 
-**Challenge prompts**
-- Returning the first event per key, the last event per key, or any event per key all satisfy the length check.
-- Added tests may have raised line coverage without asserting behavior, and the bugs live in untested combinations (ties, ordering, boundaries).
-- A threshold is useful as a floor, on changed code, or combined with mutation or property tests.
+### Challenge prompt answers
+
+1. Returning the first event per key, the last event per key, or any arbitrary event per key can all produce two rows and pass the length assertion while selecting the wrong values.
+2. Coverage can rise while assertions remain weak, edge cases remain absent, and tests mirror implementation rather than business behavior. More lines executed do not guarantee correct outcomes or representative scenarios.
+3. A threshold is useful as a minimum guard against untested code, especially on changed lines or critical modules. It should be paired with meaningful assertions, branch/property tests, and targeted mutation testing rather than treated as the quality target itself.
 
 ### 10. Evaluation signals
 
