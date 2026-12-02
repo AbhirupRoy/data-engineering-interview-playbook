@@ -353,3 +353,78 @@ Record procedure version, batch/run ID, caller/role, query IDs, start/end times,
 - [Query Profile](https://docs.snowflake.com/en/user-guide/ui-query-profile)
 - [EXPLAIN](https://docs.snowflake.com/en/sql-reference/sql/explain)
 - [Loading data with schema detection and evolution](https://docs.snowflake.com/en/user-guide/data-load-schema-evolution)
+
+---
+
+## Progressive follow-up answers
+
+This combined answer file contains six question IDs. The sections below preserve the exact question order and numbering in the [question collection](../questions/01-snowflake-architecture-ingestion-and-cdc.md).
+
+<a id="q-sf-arch-001-follow-ups"></a>
+
+### Q-SF-ARCH-001 — Follow-up answers
+
+1. **Pruning evidence:** In Query Profile, compare partitions scanned with total partitions and inspect scan rows/bytes and filter selectivity. A high scan fraction for a selective predicate suggests weak pruning, but first confirm the predicate, data distribution, and expected matching volume.
+2. **EXPLAIN versus Query Profile:** EXPLAIN shows planned operators and estimated work before execution; Query Profile shows the executed operator graph and runtime statistics such as rows, bytes, timing, and spill. Use both: estimates form a hypothesis, runtime evidence tests it.
+3. **Operator statistics:** Inspect table scan partitions/bytes/rows, join input/output rows and join type, aggregation/window volume, local/remote spill, operator time, and queue/compilation time. Large row growth at a join often indicates fan-out.
+4. **Clustering trade-off:** Clustering can improve pruning for recurring selective filters on very large tables, but reclustering consumes credits and can increase storage/maintenance churn. Consider query frequency, scan reduction, table size, natural ordering, clustering depth, and workload lifetime before adopting it.
+5. **Predicates and layout:** A selective predicate helps only when micro-partition metadata can exclude partitions. If values are scattered across most partitions, a selective logical filter can still scan broadly. Keep predicates direct and type-compatible; avoid unnecessary functions/casts on the filtered column.
+6. **Pruning versus contention:** Poor pruning appears as excessive partitions/bytes scanned and high scan work. Resource contention appears as queueing or slower execution despite similar scan/operator work. Compare Query Profile, warehouse load/concurrency, queue time, and equivalent historical queries.
+7. **Why indexes mislead:** Standard Snowflake tables use micro-partition metadata and pruning rather than user-managed B-tree indexes. Think in terms of data locality, clustering, partition metadata, and workload evidence—not index creation.
+
+<a id="q-sf-ing-001-follow-ups"></a>
+
+### Q-SF-ING-001 — Follow-up answers
+
+1. **Estimate volume and throughput:** Establish row count, average and percentile row width, selected columns, compression, source query duration, extract format, network path, and target write rate. Benchmark representative slices end-to-end; derive throughput from measured bytes/second and rows/second, not row count alone.
+2. **Choose parallelism safely:** Partition extraction on a stable, reasonably distributed key or range, measure skew, and cap concurrent writers. Coordinate with Oracle application owners on safe session/concurrency and target IO/redo limits; increase gradually while monitoring target latency and errors.
+3. **Resource controls:** Snowflake warehouse size controls source query compute/concurrency; JDBC fetch size influences rows buffered per fetch; Spark partitions control parallel task count and memory/shuffle; Oracle batch size controls rows per write/commit. Tune them independently with bounded memory and backpressure.
+4. **Ask for constraints, not admin access:** Request supported connection/driver details, safe concurrency, target maintenance windows, resource quotas, acceptable throughput, schema/key semantics, and error/rollback expectations. Avoid asking for DBA credentials, global configuration access, or unrestricted monitoring when workload-level limits suffice.
+5. **Restart and reconciliation:** Assign a durable run/batch ID and deterministic source boundary; write to staging or a restartable partition; use target-side unique business keys/merge or replace semantics; record committed chunks; and reconcile counts/control totals. A retry after ambiguous commit must inspect target evidence before replaying.
+6. **Throttle/stop signals:** Apply backpressure on rising target latency, lock waits, connection failures, resource pressure, repeated rejects, or reconciliation drift. Stop on correctness violations or unknown commit state; throttle before resource saturation.
+
+<a id="q-sf-cdc-001-follow-ups"></a>
+
+### Q-SF-CDC-001 — Follow-up answers
+
+1. **What a Stream represents:** A Stream exposes change records relative to an offset on a supported source object; it is not a separately stored full copy of the source table. Its offset advances when a transaction that consumes the stream commits successfully.
+2. **MERGE failure:** If the consuming transaction rolls back, the stream offset is not advanced by that failed transaction and the changes remain available for retry, subject to staleness/retention. Keep stream consumption and target mutation in one Snowflake transaction where possible.
+3. **UPDATE representation:** A standard stream can expose update pairs as a DELETE-marked old row and an INSERT-marked new row, with METADATA$ISUPDATE identifying update-related records. Do not treat every DELETE action as a business delete; distinguish the old half of an update from a true delete using both metadata fields and the source key/version.
+4. **Prove replay safety:** Inject failures before commit, during the transaction, and after commit but before the client records success. Verify that a retry sees either the original unconsumed changes or a committed target/offset state, never double-applies the same business effect. Use stable keys and deterministic MERGE logic.
+5. **Multiple consumers:** A Stream has one offset; consumers that need independent progress should use separate Streams or another deliberate fan-out design. A consumer's committed read advances its own Stream, not another consumer's independent offset.
+6. **Append-only/other CDC:** Use an append-only Stream when only inserts are relevant and update/delete tracking is not required. Choose another CDC source when the source system's log, ordering, retention, or cross-platform delivery contract is authoritative and Snowflake table streams do not meet it.
+7. **Reconciliation:** Compare target state with a source snapshot or high-watermark-bounded source state using key counts, version/timestamp checks, delete state, and aggregate control totals. Track lag and stream staleness; provide a full-rebuild/backfill path.
+
+<a id="q-sf-sem-001-follow-ups"></a>
+
+### Q-SF-SEM-001 — Follow-up answers
+
+1. **JSON, Avro, Parquet:** Load supported files through stages/file formats and COPY or other ingestion paths. JSON is commonly retained as VARIANT for flexible semi-structured access; Avro and Parquet have typed/schema-bearing structure and may be queried or loaded into relational columns depending on format and use case. Keep raw payloads for audit/reprocessing, then project stable, frequently used attributes into typed columns.
+2. **Missing path versus JSON null:** A missing path has no value at that location; explicit JSON null is a present JSON null value. Snowflake SQL NULL is distinct again. Use path/type/IS_NULL_VALUE checks and test all three cases before applying COALESCE or casts.
+3. **FLATTEN cardinality:** FLATTEN emits rows for array elements or object entries, expanding one input row into zero or more output rows. A parent with five array elements can produce five rows; downstream sums at parent grain can therefore multiply.
+4. **Multiple arrays:** Flatten one array at a time and preserve parent keys/array indexes. Flattening two arrays independently in one FROM clause can create a Cartesian product (m × n rows). If elements are positionally paired, join by index; otherwise aggregate each array separately to its intended grain before combining.
+5. **Project typed columns when:** A field is frequently filtered, joined, grouped, constrained, or used in BI; its type/meaning is stable; and repeated VARIANT path extraction/casting is costly or weakens data quality. Keep raw VARIANT for schema evolution and audit needs.
+6. **Detect schema drift:** Profile key presence and types over time, compare against an expected schema contract, track unknown/new fields and cast failures, and quarantine incompatible records. Monitor null/missing rates and changes in nested array/object shape.
+
+<a id="q-sf-ops-001-follow-ups"></a>
+
+### Q-SF-OPS-001 — Follow-up answers
+
+1. **Spill versus scan:** Scan volume appears in table-scan partitions/bytes and rows read. Spill is reported on operators that exceed available memory and use local or remote storage. A query can scan modest data yet spill on a large join/sort, or scan a lot without spilling.
+2. **Scale up versus out:** Scale up for a single query that needs more compute/memory or benefits from greater parallel processing, after checking the plan. Scale out with a multi-cluster warehouse to handle concurrent queries/queueing. Multi-cluster does not make one expensive query intrinsically faster.
+3. **Multi-cluster limits:** It can add clusters to handle concurrency and reduce queue time. It does not repair poor pruning, join explosion, inefficient SQL, or a single query's spill by itself; those require query/warehouse sizing investigation.
+4. **Cost/performance arithmetic:** Compare elapsed time and credits for equivalent workload and cache conditions. Include warehouse size, auto-suspend/resume, concurrency, retries, serverless services, and cost per successful unit of work. A faster query is not automatically cheaper.
+5. **Prove tuning benefit:** Run controlled A/B tests on representative data, preserve result correctness, compare repeated trials with cache state understood, and capture partitions/bytes scanned, operator rows, spill, queue time, elapsed time, and credits. Compare total workload cost, not one cherry-picked run.
+
+<a id="q-sf-proc-001-follow-ups"></a>
+
+### Q-SF-PROC-001 — Follow-up answers
+
+1. **Supported languages:** Snowflake stored procedures support Snowflake Scripting (SQL), JavaScript, Java, Python, and Scala handler implementations subject to language/runtime and package support. Choose Snowflake Scripting for SQL-centric transactional work, JavaScript for supported procedural logic, and Python/Java/Scala when their libraries or programming model materially help. Verify supported runtime versions and package constraints at deployment time.
+2. **Choose the abstraction:** Use a SQL UDF for reusable expression logic, a stored procedure for multi-step procedural operations/transactions, a Task for scheduled or triggered execution, Snowpark for relational transformations expressed through DataFrame APIs, and external orchestration for cross-system dependencies, approvals, or centralized workflow management.
+3. **Owner's versus caller's rights:** Owner's rights execute with procedure-owner privileges and can delegate controlled operations; caller's rights use caller privileges. A broadly privileged owner's-rights procedure accepting arbitrary identifiers/SQL can become a privilege-escalation endpoint. Restrict allowed objects/actions, validate identifiers, use least privilege, and consider references/restricted caller's rights where appropriate.
+4. **Transaction scope:** A transaction cannot begin outside a procedure and be committed inside it, or begin inside and be completed by its caller. A procedure must complete transactions it starts within its own scope; nested procedure calls do not create ordinary nested savepoints. DDL may implicitly commit. Keep BEGIN/COMMIT/ROLLBACK in one scope and test the exact call chain.
+5. **Safe dynamic SQL:** Bind data values using supported bind mechanisms. Identifiers cannot generally be value-bound; validate them against an allow-list and use identifier-safe APIs/quoting. Never concatenate untrusted values or accept arbitrary SQL merely because metadata supplied it.
+6. **Testing:** Cover success, expected/unexpected SQL errors, rollback, invalid identifiers, insufficient grants under both rights modes, duplicate input, concurrent calls, and client disconnect after commit. Integration tests are required for Snowflake transaction and privilege behavior; local tests can cover validation and orchestration logic.
+7. **Per-row loop redesign:** Push set-based filtering, joins, aggregation, and MERGE into SQL/Snowpark relational operations. Batch unavoidable external calls, use bulk APIs, and measure. A row-at-a-time SQL loop adds statement overhead and sacrifices optimizer opportunities.
+
