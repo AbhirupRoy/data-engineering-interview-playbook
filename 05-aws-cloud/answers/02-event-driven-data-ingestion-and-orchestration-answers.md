@@ -132,3 +132,25 @@ Test:
 - [Using Lambda with Kinesis Data Streams](https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html)
 - [S3 event notification message structure and sequencer ordering](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html)
 - [Automating AWS Glue with EventBridge](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html)
+
+---
+
+## Progressive follow-up answers
+
+These answers follow the numbering in the [event-driven ingestion question](../questions/02-event-driven-data-ingestion-and-orchestration.md).
+
+<a id="q-aws-pipe-001-follow-ups"></a>
+
+### Q-AWS-PIPE-001 — Follow-up answers
+
+1. **SQS, Kinesis, EventBridge:** SQS is a managed queue for decoupled work distribution and competing consumers; Standard queues are at-least-once and best-effort ordering, while FIFO offers ordering/deduplication within its group contract. Kinesis Data Streams is a retained, replayable ordered log per shard with consumer fan-out and throughput/shard design. EventBridge routes events between producers/targets with filtering and integrations, but is not a long-lived ordered event log. Choose by replay, ordering, throughput, fan-out, retention, and consumer model.
+2. **DMS CDC:** DMS reads database transaction logs and emits change records with source metadata/sequence information. Preserve the source log position/commit sequence and transaction ordering where provided. Consumers deduplicate by stable source transaction/record identity, apply changes in source order per key/partition, and detect gaps; event arrival order alone is not a source-of-truth ordering contract.
+3. **S3 notifications:** Treat notifications as at-least-once triggers. Use bucket/key/version (and event sequencer where applicable) to identify an object event, check current object version/metadata, and use a durable idempotency ledger. Sequencers are comparable only for events on the same object key; do not use them as a global ordering key. Process immutable object versions and reconcile against inventory/listing for missed notifications.
+4. **Lambda versus Glue/EMR:** Lambda is suited to short event handlers, validation/routing, lightweight metadata operations, and starting workflows. Glue/EMR handle distributed transformations and large shuffles/joins. Lambda's execution duration, memory, ephemeral storage, and concurrency model make it unsuitable as a replacement for multi-terabyte Spark processing.
+5. **Step Functions:** Model a batch as a workflow with bounded stage-level tasks, retries/catches, timeouts, and compensation. Pass batch IDs and object references, not each data record. Use Map/Distributed Map only when per-item workflow execution is genuinely required and cost/concurrency are understood. Keep bulk data in S3/processing services.
+6. **Retries, poison, DLQ, replay:** Retry transient failures with bounded exponential backoff/jitter; make handlers idempotent; separate permanent validation errors into quarantine/DLQ; preserve original payload and source identity; set visibility/retention to allow recovery; and provide controlled replay after correction. Use partial batch response where supported so one bad record does not force successful records to repeat.
+7. **Backpressure:** Bound Lambda concurrency, event-source batch size, Kinesis shard/consumer throughput, Glue/EMR concurrent jobs, and downstream connections. Monitor queue age/iterator age and scale consumers based on lag and capacity; pause or throttle producers when necessary. Avoid retry storms and protect downstream databases with explicit concurrency limits.
+8. **Idempotent S3 publication:** Write immutable attempt files, validate them, publish a manifest/commit marker conditionally, and make readers follow only committed manifests. Use deterministic batch IDs, versioned keys, conditional writes, and cleanup of unreferenced attempts. A successful object notification alone is not a dataset commit.
+9. **Monitoring:** Track source CDC position/lag, S3 event age and notification failures, SQS visible/in-flight/oldest age, Kinesis iterator age and shard throttles, Lambda errors/throttles/duration/concurrency, Glue/EMR queue/startup/runtime, DLQ depth, rejected rows, manifest commits, and end-to-end freshness.
+10. **Failure tests:** Inject duplicate/out-of-order notifications, DMS replay/gaps, worker crash before/after side effects, throttling, visibility timeout expiry, DLQ redrive, prolonged consumer outage, backlog catch-up, and manifest publication failure. Verify no missing/duplicate business effects and measure recovery time/cost.
+
