@@ -204,6 +204,26 @@ The example has multiple defects:
 
 Separate orchestration from adapters, inject warehouse/storage interfaces, validate metadata, stage by run, apply deterministic target changes, record durable commit evidence, and propagate typed failures after safe logging. Exact transaction behavior depends on connector and writer path; do not imply two independent clients share one transaction.
 
+### Follow-up answers
+
+1. Establish a src package layout, declare supported Python and dependency ranges in pyproject.toml, choose a lockfile workflow, create isolated environments, and build a wheel/sdist. Verify the built artifact from a clean environment rather than relying on imports from the repository checkout. See sections 2 and 11.
+2. Metadata describes approved entities, mappings, modes, and thresholds; orchestration coordinates the run; adapters own source/storage/warehouse interactions; validation enforces contracts; audit records durable state; the CLI parses inputs and invokes the use case. Keep dependency direction inward toward stable interfaces. See sections 3 and 4.
+3. Internal connection creation hides an external dependency, complicates cleanup, and makes tests require real setup or brittle patching. Inject a connection factory, client, or repository at the boundary and define who closes it. See section 3.
+4. Keep approved configuration declarative and validated; keep transformations and SQL behavior in reviewed code. Reject arbitrary expressions and unsafe identifiers, bind values, and validate/quote identifiers separately. See section 4.
+5. Reproduce in the deployment Python version, inspect direct and transitive dependency paths, compare constraints, and resolve deliberately. Update the lockfile and test consumers and the built artifact. See section 5.
+6. Classify I/O versus CPU work, choose threads/async/processes accordingly, and bound workers, in-flight tasks, connections, API rates, and sink concurrency. Apply backpressure and measure end-to-end throughput. See section 6.
+7. Retry only transient failures with bounded attempts, deadlines, exponential backoff, and jitter. Respect service retry guidance; fail fast on permanent errors and reconcile ambiguous writes before replay. See section 7.
+8. Carry run, batch, entity, correlation, and trace context with structured logs; propagate context across thread/process/queue boundaries deliberately. Add metrics for throughput, retries, latency, queue depth, freshness, and rejects; redact secrets. See section 8.
+9. Unit-test pure logic and orchestration with fakes. A mock proves the interaction configured in the test, not SQL validity, grants, transaction behavior, or durable warehouse commit. See section 9.
+10. Use controlled real S3/Snowflake resources and isolated names. Assert exact business keys, values, counts, audit state, replay behavior, and recovery after injected failure; clean up only owned resources. See section 10.
+11. CI should lint, resolve from the lockfile in a clean environment, run unit/contract tests, build the package, install and smoke-test the artifact, and run integration tests where controlled resources exist. Report skipped suites as skipped. See section 11.
+12. Measure consumer versions and usage, publish deprecation dates and migration guidance, test representative consumers, and provide a support window before retiring v7. See section 12.
+13. Generated code passing unit tests is insufficient by itself. Review design and data contracts, security, failure/retry behavior, resource bounds, observability, and test quality; run static checks, adversarial tests, integration tests, and artifact verification. Require a human to explain and own the behavior before accepting it. See sections 9–14.
+
+### Code-review prompt answer
+
+The supplied function creates an unmanaged connection, fails to close its cursor/connection, interpolates an identifier without validation, assumes independent DataFrame-writer and connector operations share a transaction, uses destructive overwrite without an explicit publication/recovery contract, writes an underspecified audit row, swallows exceptions, and omits useful run context and reconciliation. A stronger design injects adapters, validates identifiers, stages by run, applies deterministic target changes, records durable commit evidence, closes resources reliably, and propagates typed failures after safe logging. See section 13 for the full defect analysis.
+
 ### 14. Evaluation signals
 
 - **Weak:** Generic folder structure, catch-all exception handling, unbounded threads, mocks for everything, and “add integration tests.”
@@ -419,21 +439,22 @@ Common choice: protocols for the contract, a registry for discovery, contract te
 
 Emit telemetry about which configuration keys and extension points are used. Mark unused options deprecated with a removal date, warn at validation time, migrate known users, then remove. Removing is part of design: every option is a promise and a support cost.
 
-### 10. Follow-up answers (summary)
+### Follow-up answers
 
-1. Config answers *what*; code answers *how*. YAML turns into a language when it gains expressions, templating, or order-dependent fields.
-2. Entities, keys, modes, thresholds in metadata; logic in registered code.
-3. Versioned schema, unknown keys rejected, cross-field rules, dry run.
-4. Yes, a thin wrapper for lifecycle, tagging, timeouts, retry mapping, and logging; do not hide SQL.
-5. Section 6.
-6. Section 7.
-7. Section 8.
-8. Section 9.
+1. Configuration answers which approved entity, mapping, mode, or threshold to use; code defines the executable behavior. Expressions, templating, branching, and ordering in YAML make it a programming language with extra debugging, testing, security, and versioning costs.
+2. Put entity names, keys, mappings, load modes, and validated thresholds in metadata. Put transformation and control flow in reviewed code; use registered plugins or protocol-backed adapters for approved extension behavior.
+3. Validate against a versioned schema, reject unknown keys, validate cross-field constraints, provide a dry-run/plan view, and lint representative configurations in CI.
+4. A thin wrapper may own connection/cursor lifecycle, query tagging, timeouts, retry classification, and safe logging. It should not hide SQL, transaction boundaries, MERGE ordering, or connector semantics behind opaque convenience methods.
+5. Accept an abstraction when it has a real second implementation, creates a needed test seam, centralizes repeated error-prone behavior, or defines a stable consumer contract. Otherwise prefer a function or direct call.
+6. Watch for one-implementation factories/base classes, generic Manager/Helper layers, pass-through wrappers, boolean-flag-heavy APIs, and config options with one value. Ask what concrete change the abstraction makes easier; remove layers without a demonstrated responsibility.
+7. A registry discovers plugins; inheritance shares implementation but couples consumers to a base class; Protocol defines a structural contract without requiring inheritance. A registry plus Protocol and shared contract tests is often a useful combination.
+8. Measure usage, mark options deprecated with a removal date, warn during validation, publish migration guidance, migrate known consumers, then remove after the announced support window.
 
-**Challenge prompts**
-- Decline the expression and offer a registered, tested transform instead.
-- Reviewers lose sight of the exact `MERGE`, its ordering and tie rules, and cannot reason about idempotency.
-- Not automatically. Compare duplication cost with the coupling cost of a base class; a shared helper function or a protocol with two implementations is often enough.
+### Challenge prompt answers
+
+1. Do not accept an arbitrary expression in YAML. Offer a named, registered, versioned transformation implemented and tested in code, with validated parameters.
+2. Reviewers lose visibility into the actual MERGE SQL, source/target matching, tie-breaking, delete handling, ordering, and idempotency semantics. Keep critical SQL reviewable.
+3. Not automatically. Compare the cost of the duplicated 30% with coupling and future constraints introduced by a base class. A shared helper or Protocol may be enough; abstract only when a stable common contract or repeated behavior is demonstrated.
 
 ### 11. Evaluation signals
 
