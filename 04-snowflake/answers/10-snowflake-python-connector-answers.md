@@ -350,7 +350,9 @@ def test_reconciliation_query_is_bound_by_tag():
 
 What fakes prove: the connection is closed on error, values are bound, identifiers are rejected when unsafe, the query tag is set, and errors map to the intended class. What they do not prove: that Snowflake accepts the SQL, that the role has privileges, or how a real timeout behaves. Those need integration tests in an ephemeral schema (see [Q-PY-TEST-004](../../01-python/questions/05-python-testing-snowflake-pipelines.md#q-py-test-004)). Fork pull requests should not receive Snowflake secrets; run unit tests for everyone and integration tests only for trusted branches or after approval.
 
-### 14. Follow-up answers (summary)
+<a id="q-sf-pyconn-001-follow-ups"></a>
+
+### Q-SF-PYCONN-001 — Follow-up answers
 
 1. Key-pair, OAuth, or workload identity; secrets from a manager; rotate with a second key.
 2. One connection per worker; sessions hold role, warehouse, tag, and transaction.
