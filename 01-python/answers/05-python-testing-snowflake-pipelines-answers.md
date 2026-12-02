@@ -264,23 +264,24 @@ Causes and fixes: unordered result sets (use `ORDER BY` or compare sets), depend
 
 When credentials are absent, mark the suite skipped with an explicit reason and surface it in the CI summary. Never report a skipped integration suite as passed.
 
-### 12. Follow-up answers (summary)
+### Follow-up answers
 
-1. Real: SQL, grants, loading, `MERGE`. Fake: external APIs, clock, randomness. A mocked cursor proves the call, not the outcome.
-2. Schema per run in a CI database; safe generated names.
-3. Session-scoped schema, per-test reseed; teardown in `finally`.
-4. Orphans accumulate; a guarded janitor cleans them.
-5. Section 6.
-6. Key-pair CI user; no secrets for forks.
-7. Section 8.
-8. Section 9.
-9. Section 10.
-10. Section 11.
+1. Real Snowflake should validate SQL syntax/semantics, grants, COPY/MERGE behavior, transactions, and connector interaction. External APIs, clock, randomness, and deterministic upstream payloads can be faked. A mocked cursor proves only the configured call, not that Snowflake executed or committed it.
+2. A schema per run (or worker) in a dedicated CI database is usually the practical isolation unit. Generate a unique suffix and validate every identifier against a strict allow-list before DDL. A database-per-run or clone may be justified by isolation needs and account capabilities, but costs more.
+3. Use a session-scoped connection and schema for a test worker, with per-test fixtures to reset/reseed tables. Put schema creation before yield and cleanup in a finally/context-manager path; function scope gives stronger isolation but more setup cost.
+4. A killed runner can leave schemas, tables, stages, and data behind. A scheduled janitor should select only strict CI-named resources older than a safe margin, use a role restricted to the CI database, log every deletion, and never infer ownership from age alone.
+5. Use a small warehouse with auto-suspend, small deterministic fixtures, statement timeouts, limited parallel CI jobs, cancellation of superseded runs, and query tags for cost attribution. Avoid large shared-table scans.
+6. Use a dedicated least-privilege CI identity and store credentials in the CI secret manager; prefer short-lived credentials where available. Do not expose secrets to forked pull-request code. Run unit tests on forks and gate privileged integration runs to trusted/approved contexts.
+7. Use the scenario matrix in section 8. It covers reruns, duplicate keys, version ties, NULL keys, late events, deletes, schema drift, empty input, partial failure/resume, and malformed rows. Each row specifies an expected assertion rather than a generic "test passes".
+8. Inject failure after a chosen stage or after the target statement commits but before audit acknowledgement. Retry/reconcile using durable commit evidence and stable batch keys; assert that recovery finishes without duplicate business rows. See section 9.
+9. Remove nondeterministic ordering, wall-clock dependencies, shared mutable schemas, assertions on query timing/IDs, immediate checks against eventually consistent usage views, and concurrent writes with unstable keys. Inject clocks, isolate schemas, and assert business outcomes.
+10. Mark the suite as skipped with the missing-credential reason and surface that status in CI. Never report a skipped integration suite as passed.
 
-**Challenge prompts**
-- Both tests overwrite each other's tables; the minimum fix is a unique schema per worker or run.
-- The janitor must match only CI-named schemas, use a limited role, and respect a margin; otherwise it can drop a live run or other objects.
-- Concurrent writers make the post-`MERGE` count depend on timing unless keys and ordering are deterministic.
+### Challenge prompt answers
+
+1. Both tests can overwrite or drop each other's objects and produce order-dependent failures. Use a unique schema per run/worker, or another isolated namespace, and ensure the generated name is safe.
+2. Age alone can select a still-running schema or unrelated objects. Restrict matching to the strict CI naming pattern, use a dedicated CI-only role/database, choose a margin longer than legitimate runs, and log/alert on deletions.
+3. Concurrent MERGE operations can race and make row counts timing-dependent, especially with duplicate source keys or non-deterministic winner selection. Serialize conflicting writes or define deterministic source deduplication and assert final business keys/values after all writers complete.
 
 ### 13. Evaluation signals
 
