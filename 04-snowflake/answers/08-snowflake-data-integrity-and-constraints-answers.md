@@ -157,3 +157,16 @@ Do not penalize a candidate who forgets the exact parameter name if they describ
 - [MERGE](https://docs.snowflake.com/en/sql-reference/sql/merge)
 
 The de-duplication and double-insert examples were run on DuckDB to confirm outputs; Snowflake-specific behavior (constraint enforcement, deterministic-merge errors) is taken from the documentation above and was not executed against a Snowflake account.
+
+---
+
+## Challenge prompt answers
+
+These responses map to the three challenge prompts in the [data-integrity question](../questions/08-snowflake-data-integrity-and-constraints.md).
+
+<a id="q-sf-integ-001-challenges"></a>
+
+1. **Can BI trust declared PRIMARY KEY?** Not on a standard Snowflake table merely because the constraint is declared. Standard-table primary/unique/foreign-key constraints are generally metadata and are not enforced; prove uniqueness with pipeline gates before declaring RELY or allowing optimizer assumptions.
+2. **Two source rows share a version:** The source contract should guarantee a unique, monotonically ordered version per business key, or provide a deterministic secondary sequence/event ID. If two conflicting rows remain indistinguishable, reject/quarantine them rather than choose an arbitrary winner.
+3. **INSERT WHERE NOT EXISTS:** It does not resolve duplicate keys within the source batch, and concurrent writers can race between the existence check and insert. Deduplicate and validate the source, serialize/coordinate writers or use a suitable enforced-key design, then use a deterministic idempotent apply step.
+
