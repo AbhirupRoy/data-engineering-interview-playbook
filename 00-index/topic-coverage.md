@@ -21,13 +21,17 @@ This map defines intended scope and current content status. Status refers to the
 
 ## Current inventory
 
-The maintained inventory contains **80 primary questions across ten counted domains**, each with a corresponding detailed answer section and reciprocal navigation. The domain distribution below is the current source of truth; contribution history and provenance are documented in the [source inventory](source-inventory.md).
+The maintained inventory contains **82 primary questions across ten counted domains**, each with a corresponding detailed answer section and reciprocal navigation. The domain distribution below is the current source of truth; contribution history and provenance are documented in the [source inventory](source-inventory.md).
 
 ## Repository integrity review
 
-The current structural audit identifies 80 unique primary question IDs across 38 question files and 80 matching answer IDs across 38 answer files. No duplicate, missing, or orphaned IDs were found. This ID inventory check is separate from runtime validation of SQL/Python/Spark examples and from browser-level rendering checks for Markdown links.
+The current structural audit identifies 82 unique primary question IDs across 39 question files and 82 matching answer IDs across 39 answer files. No duplicate, missing, or orphaned IDs were found. This ID inventory check is separate from runtime validation of SQL/Python/Spark examples and from browser-level rendering checks for Markdown links.
 
 This is a source-text and link-target check, not a claim that SQL/Python/Spark examples were executed, every external platform behavior was tested, or GitHub's rendered Markdown was browser-tested. No CI run is implied.
+
+## Apache Iceberg engineering addition
+
+Added Q-LAKE-ICE-001 and Q-LAKE-ICE-002 with matching detailed answers. The first addresses multi-engine Iceberg CDC table design, catalog and metadata mechanics, optimistic concurrency, delete semantics, schema/partition evolution, and Spark–Trino interoperability. The second addresses high-commit-rate operations, small files, maintenance safety, snapshot retention, orphan cleanup, and recovery. Both question entries link to their answer anchors, and both answer sections link back to their originating questions. The examples are instructional; they have not been executed against Spark, Trino, or an object-store environment.
 
 ## Current PySpark and AWS additions
 
