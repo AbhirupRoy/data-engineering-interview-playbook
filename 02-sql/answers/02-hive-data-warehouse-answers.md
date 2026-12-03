@@ -117,10 +117,6 @@ Missing or stale table/column statistics can distort cardinality estimates and l
 
 Check partition pruning, projected columns, file format, compression, input split count, small files, skewed keys, shuffle volume, task/reducer duration, failed attempts, and queue wait. Distinguish time waiting for resources from time executing tasks.
 
-### 5. Split brain: clarify the failure domain
-
-“Split brain” is not one Hive query tuning setting. It usually refers to two components or nodes believing they are authoritative/active at the same time, such as competing metadata or coordination services. Ask which service is affected, what leader/active-state mechanism exists, and what inconsistent writes or views were observed. A safe response depends on the specific catalog, metastore database, coordination service, and HA architecture. Do not improvise a generic Hive query fix for a control-plane consistency incident.
-
 ### 6. Evaluation
 
 - **Weak:** Says Tez is always faster and blindly changes a config.
