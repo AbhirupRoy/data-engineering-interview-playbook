@@ -90,6 +90,6 @@ This bounded milestone is complete:
 2. Existing advanced SQL/Snowflake material has been reviewed. The core window/deduplication, CDC/MERGE, semi-structured FLATTEN, and Query Profile scenarios are already covered, so no duplicate question was created.
 3. Snowflake topic navigation, master index, repository counts, and coverage notes have been updated.
 
-**Stop Snowflake expansion here for now.** Return to the broader interview playbook rather than continuing to add Snowflake topics. The Python Connector contribution and any genuinely missing developer-level operational/security scenarios are future backlog, not prerequisites for this milestone. Do not try to make Snowflake exhaustive in this pass.
+**Stop Snowflake expansion here for now.** Return to the broader interview playbook rather than continuing to add Snowflake topics. The Python Connector contribution (Q-SF-PYCONN-001) is complete as recorded under Priority 3. Any genuinely missing developer-level operational/security scenarios remain future backlog, not prerequisites for this milestone. Do not try to make Snowflake exhaustive in this pass.
 
 Version-sensitive platform behavior should be checked against current Snowflake documentation.
