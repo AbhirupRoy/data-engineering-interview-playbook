@@ -22,3 +22,29 @@ Explain when you would use a Glue DynamicFrame versus a Spark DataFrame, how you
 10. What evidence would you use to tune worker type/count, partitions, and shuffle behavior?
 
 **Answer:** [Read the detailed answer](../answers/01-aws-glue-answers.md#q-aws-glue-001)
+
+<a id="q-aws-glue-002"></a>
+## Q-AWS-GLUE-002 — Design a Service-Agnostic PySpark Job That Can Move from Glue to EMR
+
+**Difficulty:** Expert | **Type:** Architecture, portability, migration, and implementation
+
+You are asked to build a PySpark ETL application on AWS Glue today. The organization may later run the same workload on an Amazon EMR persistent cluster or EMR Serverless because of workload duration, dependency, cost, operational, or platform requirements.
+
+Design the application so that its transformation logic is not tightly coupled to AWS Glue. Explain where you would use Spark DataFrames versus Glue DynamicFrames, how you would structure the code, and what would need to change when moving execution platforms.
+
+Your design must address source and sink access, schema contracts, incremental processing, configuration, dependencies, Spark/runtime compatibility, logging/metrics, security, testing, and deployment.
+
+**Progressive follow-ups**
+1. Which operations belong in a reusable PySpark core, and which belong in a Glue/EMR-specific entry point or adapter?
+2. Would you use DynamicFrames throughout the application, convert immediately to DataFrames, or use a hybrid? Explain the trade-offs and where DynamicFrames genuinely add value.
+3. If the Glue job uses DynamicFrame reads with `transformation_ctx` and job bookmarks, what happens when the same application runs on EMR? How would you preserve incremental correctness?
+4. How would you handle Glue Data Catalog access, S3 paths, JDBC/Snowflake connectors, temporary directories, and credentials without embedding Glue assumptions in transformation functions?
+5. How would you package the application and dependencies so that Glue, EMR on EC2, and EMR Serverless can run compatible releases?
+6. Which Spark/Python/Java/Scala/connector compatibility checks are required before moving from a Glue runtime to an EMR release?
+7. How would you test the same transformation logic locally and in both managed runtimes? Which tests must run in the actual target service?
+8. What would you change for deployment, resource configuration, logging, metrics, retries, orchestration, and operational recovery?
+9. A candidate proposes replacing every DynamicFrame with a DataFrame and claims the job is now portable. What important Glue-specific dependencies may still remain?
+10. Define a migration acceptance plan proving output equivalence, incremental correctness, performance, cost, and rollback readiness.
+
+**Answer:** [Read the detailed answer](../answers/01-aws-glue-answers.md#q-aws-glue-002)
+
