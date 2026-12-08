@@ -7,12 +7,14 @@
 - [Spark execution, performance, and testing](questions/01-spark-execution-performance-and-testing.md) — job/stage/task execution, skewed joins, partition sizing, PySpark tests, window execution, Python UDF overhead, and streaming recovery semantics.
 - [Serialization and schema contracts](questions/02-pyspark-serialization-and-schema.md) — Py4J, Python workers, pickle/closure serialization, UDF boundaries, Scala trade-offs, and schema-on-read versus schema-on-write.
 - [Structured Streaming state, watermarks, and late data](questions/03-structured-streaming-state-and-watermarks.md) — event-time windows, lateness guarantees, state cleanup, deduplication, stream-stream joins, checkpoint compatibility, and state observability.
+- [PySpark video-call elimination round](questions/04-pyspark-video-call-elimination-round.md) — five time-boxed verbal scenarios on execution, skewed joins, memory, deterministic output and Python/Spark testing.
 
 ## Detailed answer collections
 
 - [Spark execution, performance, and testing — detailed answers](answers/01-spark-execution-performance-and-testing-answers.md)
 - [Serialization and schema contracts — detailed answers](answers/02-pyspark-serialization-and-schema-answers.md)
 - [Structured Streaming state and watermarks — detailed answers](answers/03-structured-streaming-state-and-watermarks-answers.md)
+- [PySpark video-call round — interviewer answers and elimination rubric](answers/04-pyspark-video-call-elimination-round-answers.md)
 
 ## Planned coverage
 
