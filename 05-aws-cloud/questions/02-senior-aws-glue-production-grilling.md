@@ -3,6 +3,8 @@
 <a id="q-aws-glue-sr-001"></a>
 ## Q-AWS-GLUE-SR-001 — Reconstruct a Production Pipeline You Personally Owned
 
+**Answer:** [Read the detailed interviewer answer](../answers/02-senior-aws-glue-production-grilling-answers.md#q-aws-glue-sr-001)
+
 **Difficulty:** Expert | **Type:** Evidence-based project deep dive
 
 Pick one real AWS Glue pipeline that you personally changed or operated. Reconstruct one representative production run from source arrival to consumer-visible publication. Do not start with an architecture diagram or a service list.
@@ -19,6 +21,8 @@ On a whiteboard, show the source/arrival contract, trigger/orchestrator, Glue jo
 
 <a id="q-aws-glue-sr-002"></a>
 ## Q-AWS-GLUE-SR-002 — Prove Incremental Correctness, Bookmark Semantics and Replay Safety
+
+**Answer:** [Read the detailed interviewer answer](../answers/02-senior-aws-glue-production-grilling-answers.md#q-aws-glue-sr-002)
 
 **Difficulty:** Expert | **Type:** Failure analysis and correctness design
 
@@ -37,6 +41,8 @@ Explain how you prevent missing, duplicated, partially published or silently cha
 <a id="q-aws-glue-sr-003"></a>
 ## Q-AWS-GLUE-SR-003 — Diagnose a Slow and Expensive Glue Job Without Guessing
 
+**Answer:** [Read the detailed interviewer answer](../answers/02-senior-aws-glue-production-grilling-answers.md#q-aws-glue-sr-003)
+
 **Difficulty:** Expert | **Type:** Performance incident and cost-claim verification
 
 A candidate claims: “I optimized Glue and reduced ETL cost by 30%.” Treat that as an unverified hypothesis. You inherit a job whose runtime and cost vary substantially. Some runs are slow despite low input volume; other runs spill heavily. It joins a large fact dataset to reference data and writes partitioned Parquet.
@@ -53,6 +59,8 @@ Walk through a measurement-led investigation. Do not start by increasing workers
 
 <a id="q-aws-glue-sr-004"></a>
 ## Q-AWS-GLUE-SR-004 — Handle Schema Drift, Data Quality and Catalog Contracts
+
+**Answer:** [Read the detailed interviewer answer](../answers/02-senior-aws-glue-production-grilling-answers.md#q-aws-glue-sr-004)
 
 **Difficulty:** Expert | **Type:** Data contract and production change control
 
@@ -71,6 +79,8 @@ Design the schema and data-quality contract across landing, Glue processing, cat
 <a id="q-aws-glue-sr-005"></a>
 ## Q-AWS-GLUE-SR-005 — Secure a Glue-to-JDBC/Snowflake Pipeline in a VPC
 
+**Answer:** [Read the detailed interviewer answer](../answers/02-senior-aws-glue-production-grilling-answers.md#q-aws-glue-sr-005)
+
 **Difficulty:** Expert | **Type:** Application security and connectivity diagnosis
 
 A Glue Spark job in private subnets reads from S3, retrieves a database credential, connects to a private JDBC source, writes to S3 and loads Snowflake. It fails intermittently with connection timeouts or KMS access errors. A developer proposes attaching AdministratorAccess to the job role.
@@ -87,6 +97,8 @@ Trace the identity, network and encryption paths. Explain how you diagnose and f
 
 <a id="q-aws-glue-sr-006"></a>
 ## Q-AWS-GLUE-SR-006 — Deploy, Operate and Roll Back Glue with CloudFormation
+
+**Answer:** [Read the detailed interviewer answer](../answers/02-senior-aws-glue-production-grilling-answers.md#q-aws-glue-sr-006)
 
 **Difficulty:** Expert | **Type:** Infrastructure-as-code and release engineering
 
