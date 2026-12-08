@@ -14,6 +14,7 @@
 - [Spark execution, performance, and testing — detailed answers](answers/01-spark-execution-performance-and-testing-answers.md)
 - [Serialization and schema contracts — detailed answers](answers/02-pyspark-serialization-and-schema-answers.md)
 - [Structured Streaming state and watermarks — detailed answers](answers/03-structured-streaming-state-and-watermarks-answers.md)
+- [PySpark video-call elimination round — interviewer answer key and scoring rubric](questions/04-pyspark-video-call-elimination-round.md#interviewer-answer-key-and-scoring-rubric)
 
 ## Planned coverage
 
