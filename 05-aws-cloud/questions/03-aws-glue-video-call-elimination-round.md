@@ -159,7 +159,7 @@ For supported S3 sources, bookmarks use object last-modified timestamps. Modifie
 **Expected answer:** Separate schema discovery from schema governance. A crawler infers Catalog metadata from discovered data; inference is useful for discovery but should not silently redefine a curated consumer contract. Classify changes as additive nullable field, incompatible physical-type change, malformed value or producer contract violation. Quarantine malformed records rather than silently dropping/casting them.
 
 **Answers to the probes**
-1. **DynamicFrame vs DataFrame:** DynamicFrames can represent inconsistent records and choice types and provide Glue-specific transforms. Use ResolveChoice/explicit mapping to resolve ambiguous types deliberately. Convert with toDF() when stable Spark SQL/DataFrame APIs and explicit types are preferable; supply/validate schemas and handle conversion errors. Neither abstraction validates business meaning or protects consumers from incompatible changes automatically.
+1. **DynamicFrame vs DataFrame:** DynamicFrames can represent inconsistent records and choice types and provide Glue-specific transforms. Use ResolveChoice/explicit mapping to resolve ambiguous types deliberately. Resolve choice types before conversion, either with ResolveChoice or the ResolveOption list accepted by toDF(); then use DataFrame casts/validation or an explicitly supplied schema at the reader boundary where appropriate. toDF() options resolve DynamicFrame choice types; they are not CSV/JSON reader options. Neither abstraction validates business meaning or protects consumers from incompatible changes automatically.
 2. **Crawler vs owned schema:** Use crawlers for discovery, landing-zone metadata or controlled exploration. For curated tables, define an owner, compatibility policy, schema version/change review and deployment process. Do not let a scheduled crawler race with production schema deployment and overwrite a contract.
 3. **Safe rollout:** Publish a compatible additive change first where possible; otherwise version the contract/table or create a migration view/table. Validate old and new consumers, deploy in controlled order, monitor adoption and retain rollback. Keep malformed records in quarantine with reason and source identity.
 
@@ -196,7 +196,7 @@ Use a deterministic batch ID, isolated staging output, validation and a durable 
 
 **Expected diagnostic sequence**
 - **DNS:** resolve the database endpoint using the VPC DNS configuration.
-- **Network:** verify VPC/subnet, route tables, security-group egress and database ingress, NACLs, return path, peering/TGW if relevant, and available subnet IP capacity. Glue creates ENIs in the configured subnet; IP exhaustion can prevent job networking.
+- **Network:** verify VPC/subnet, route tables, security-group egress and database ingress, NACLs, return path, peering/TGW if relevant, and available subnet IP capacity. Glue creates ENIs in the configured subnet; IP exhaustion can prevent job networking. Also verify the Glue ENI security group has the required self-referencing inbound ALL TCP rule for driver/executor communication, scoped to that same security group rather than the world.
 - **AWS service access:** if the job needs S3 from a private subnet, verify the required VPC endpoint or NAT path. Check Secrets Manager/KMS endpoint or NAT access as appropriate.
 - **TLS/driver:** verify hostname/certificate trust, protocol compatibility, JDBC driver version and connection properties.
 - **Authentication/authorization:** check secret rotation/retrieval, database login, grants, IAM role and KMS key policy.
@@ -224,6 +224,8 @@ One forgotten API name is not decisive. Look for causal reasoning, safe assumpti
 - [Glue Data Quality](https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html)
 - [DQDL rule reference](https://docs.aws.amazon.com/glue/latest/dg/dqdl.html)
 - [Glue network access to data stores](https://docs.aws.amazon.com/glue/latest/dg/start-connecting.html)
+- [Troubleshooting Glue connection issues and self-referencing security groups](https://docs.aws.amazon.com/glue/latest/dg/troubleshooting-connection.html)
+- [DynamicFrame toDF and ResolveOption behavior](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-extensions-dynamic-frame.html)
 - [Glue job properties](https://docs.aws.amazon.com/glue/latest/dg/add-job.html)
 - [CloudFormation AWS::Glue::Job](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-glue-job.html)
 
