@@ -8,6 +8,7 @@
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
 
 [Interviewer answer](#answer-q-aws-glue-vc-001)
+
 **Time: 7 minutes**
 
 Pick one production Glue job you personally implemented or materially changed. In three minutes, reconstruct its path from source arrival to downstream consumption. Include job type and Glue runtime, trigger/orchestrator, script and dependencies, Catalog/connection use, target, freshness expectation, representative workload and one failure you handled.
@@ -21,6 +22,7 @@ Pick one production Glue job you personally implemented or materially changed. I
 ## Q-AWS-GLUE-VC-002 — Bookmarks Enabled, Yet Rows Are Missing
 
 [Interviewer answer](#answer-q-aws-glue-vc-002)
+
 **Time: 9 minutes**
 
 A scheduled Glue job reads S3 with job bookmarks and writes curated data. Yesterday it succeeded; today the source team reports missing records. The job is green and bookmarks are enabled. Explain your first five checks in order.
@@ -36,6 +38,7 @@ A scheduled Glue job reads S3 with job bookmarks and writes curated data. Yester
 ## Q-AWS-GLUE-VC-003 — Crawler Changed the Schema and Broke Consumers
 
 [Interviewer answer](#answer-q-aws-glue-vc-003)
+
 **Time: 7 minutes**
 
 A nightly crawler updates a Catalog table. The source adds a nullable field, changes an identifier's physical type and sometimes sends malformed values. Downstream jobs now fail intermittently or infer different schemas. Explain what you would change.
@@ -49,6 +52,7 @@ A nightly crawler updates a Catalog table. The source adds a nullable field, cha
 ## Q-AWS-GLUE-VC-004 — Glue Job Is Green, Dataset Is Wrong
 
 [Interviewer answer](#answer-q-aws-glue-vc-004)
+
 **Time: 8 minutes**
 
 A Glue job succeeds, but only part of the expected batch is in the curated dataset. A downstream Snowflake load starts anyway. The pipeline uses Glue Workflows/triggers and a Data Quality ruleset. Explain how you prevent this and recover the incident.
@@ -64,6 +68,7 @@ A Glue job succeeds, but only part of the expected batch is in the curated datas
 ## Q-AWS-GLUE-VC-005 — Private JDBC Connection Fails After Deployment
 
 [Interviewer answer](#answer-q-aws-glue-vc-005)
+
 **Time: 9 minutes**
 
 A Glue job in private subnets can no longer connect to a JDBC source. The same release works in development but fails in production. A teammate proposes AdministratorAccess and a manual console edit. Explain your diagnostic sequence and safe fix.
@@ -85,13 +90,12 @@ A Glue job in private subnets can no longer connect to a JDBC source. The same r
 - Keep Spark execution internals out of this round; assess them separately in the PySpark round.
 
 
+
 ---
 
 # Interviewer Answer Key and Scoring Rubric
 
-**Interviewer-only section.** Do not share this section with candidates during the interview. Score observable reasoning, not exact wording.
-
-**Interviewer-only guide.** Score observable reasoning, not exact wording. A strong senior engineer may ask clarifying questions, state assumptions and explain what evidence would confirm a hypothesis.
+**Interviewer-only section.** Do not share this section with candidates during the interview. Score observable reasoning, not exact wording. A strong senior engineer may ask clarifying questions, state assumptions and explain what evidence would confirm a hypothesis.
 
 ## Format and scoring
 40 minutes: Q001 7 min; Q002 9 min; Q003 7 min; Q004 8 min; Q005 9 min.
@@ -109,16 +113,16 @@ Suggested pass bar: 15/20, with no score below 2 on bookmarks or publication cor
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
 [Back to question](#q-aws-glue-vc-001)
 
-**Strong answer:** Reconstructs source/arrival contract → trigger/orchestrator → Glue job definition/runtime → script/dependencies → Catalog/connection → target → downstream hand-off. Separates their own code and decisions from platform-team work. Knows where to retrieve run ID/details, logs/metrics, artifact version, job parameters, worker settings, retry/timeout behavior, source manifest and target reconciliation.
+**Expected answer:** Reconstruct source/arrival contract → trigger/orchestrator → Glue job type and runtime → script/dependencies → Catalog/connection → target → downstream hand-off. Explain deployment, run identification, monitoring and correctness checks. Separate personal implementation decisions from platform-team responsibilities.
 
-**Probe interpretation**
-1. Names a concrete script/module, deployment change, test, operational fix or design decision personally owned.
-2. Gives approximate scale, file-size distribution, concurrency, duration, failure rate and freshness objective; distinguishes measured values from estimates.
-3. Explains reproduction, root cause, fix, regression test and validation. Honest uncertainty is better than fabricated precision.
+**Answers to the probes**
+1. **Personal ownership:** Name a concrete script/module, configuration, deployment change, test, incident fix or design decision. Explain the trade-off and what you personally changed. “I led the team” without an artifact or decision is not evidence.
+2. **Workload and measurements:** Give approximate input bytes, file/object count and size distribution, records, worker type/count, concurrency, duration, retries, output volume and freshness objective. Distinguish measured Glue/CloudWatch metrics from estimates. Explain why the capacity was adequate.
+3. **Incident and validation:** Reconstruct symptom → first evidence → hypothesis → test → root cause → change → regression protection. Identify the run ID, logs/metrics, source manifest/control totals and target reconciliation used to prove recovery.
 
-**Red flags:** Lists services but cannot reconstruct a run; cannot name Glue runtime/job type; claims team achievements as personal work; has never handled replay, data discrepancy or release regression.
+**Red flags:** Lists services but cannot reconstruct a real run; cannot identify personal contribution; invents precise metrics; has no failure, replay or release-regression example.
 
-**Score:** 0 no real example; 1 service catalogue; 2 plausible but weak evidence; 3 specific pipeline and incident; 4 clear ownership, telemetry, recovery and learning.
+**Score:** 0 no credible example; 1 service catalogue; 2 plausible but weak evidence; 3 specific pipeline and incident; 4 clear ownership, telemetry, recovery and learning.
 
 ---
 
@@ -126,18 +130,23 @@ Suggested pass bar: 15/20, with no score below 2 on bookmarks or publication cor
 ## Q-AWS-GLUE-VC-002 — Bookmarks Enabled, Yet Rows Are Missing
 [Back to question](#q-aws-glue-vc-002)
 
-**Correct reasoning:** Do not reset state first. Establish source path/table, job name, bookmark setting, run history, script version, transformation context, job.init/job.commit calls, source object metadata/manifests and whether keys are overwritten. Compare source counts/control totals with last known-good output.
+**Expected first-five-check sequence**
+1. **Establish the run:** job name, run ID/attempt, script and job-parameter version, bookmark option, source type/path/table and last known-good run.
+2. **Check bookmark lifecycle:** confirm job.init() is called, the run reached job.commit(), and inspect success/failure history. A green job alone does not prove the sink contains a complete batch.
+3. **Compare source identity and transformation context:** inspect transformation_ctx for each stateful source/transform. The scenario changes the source prefix but retains the old context; this can reuse old bookmark state and skip data.
+4. **Inspect source change semantics:** for S3, compare object keys, last-modified times, manifests and producer behavior. Overwriting an existing key is not the same as publishing an immutable new object. For JDBC, inspect bookmark keys, ordering and source-side updates/deletes.
+5. **Reconcile the sink:** compare source manifest/counts/control totals with output files/rows and the last committed batch. Determine whether output was written before bookmark state was committed, or bookmark state advanced while downstream publication failed.
 
-For supported S3 sources, bookmarks use object last-modified times to determine which objects to reprocess. State is associated with the job and stateful elements identified by transformation context. Changing a source while retaining its old context can reuse inappropriate state. Mutable/overwritten keys make replay harder; immutable/versioned keys and producer batch manifests are safer.
+job.init() loads bookmark state. transformation_ctx identifies state for a source/transform element. job.commit() saves bookmark state changes; AWS documents bookmark state elements as saved atomically at commit. That atomic bookmark-state save is **not** a distributed transaction covering arbitrary S3 output, Catalog changes, Snowflake writes and notifications.
 
-job.init loads bookmark state; transformation_ctx identifies state for relevant source/transform elements; job.commit persists state changes. This does not make source read, arbitrary S3 writes, Catalog changes, Snowflake and notifications one distributed transaction.
+For supported S3 sources, bookmarks use object last-modified timestamps. Modified objects can be reprocessed. Immutable/versioned object keys and producer batch manifests make replay safer. For JDBC, bookmarks compare configured key columns against saved values. Keys must meet documented monotonicity requirements; bookmarks are incremental-read tracking, not general CDC, and do not automatically detect updates/deletes to rows already read.
 
-**Follow-up expectations**
-1. Candidate explains the three APIs and the failure window between writing output and committing bookmark state. Renaming/changing context or source requires a controlled migration.
-2. JDBC bookmarks depend on suitable monotonically ordered bookmark keys and source assumptions. They are not general CDC and do not automatically capture updates/deletes to already-read rows.
-3. Safe recovery preserves evidence, determines whether bookmark and sink advanced, backfills into isolated output, validates keys/counts/control totals, deduplicates or merges idempotently, then publishes. Reset only as part of a documented replay plan.
+**Answers to the probes**
+1. Explain the lifecycle above, including the failure window between writing output and committing bookmark state. Do not claim sink and bookmark commit are one transaction.
+2. JDBC requires suitable bookmark key columns and source assumptions. A monotonically increasing key can find later inserts; it does not by itself detect an update to an older key or a delete. Use CDC/change tracking or a source-side update strategy when those changes matter.
+3. Do not reset immediately. Preserve evidence; isolate the logical batch; plan a controlled rewind/reset only if necessary; backfill into separate output; deduplicate/merge idempotently; reconcile keys, counts and totals; publish only after validation. Explain how duplicates are prevented if the prior sink write partly succeeded.
 
-**Red flags:** “Bookmarks guarantee exactly once”; “just reset and rerun”; assumes JDBC bookmarks detect updates/deletes; cannot explain transformation context or commit.
+**Red flags:** “Bookmarks guarantee end-to-end exactly once”; “just reset and rerun”; assumes JDBC bookmarks capture updates/deletes; cannot explain the source/context failure.
 
 **Score:** 0 false exactly-once model; 1 feature name only; 2 knows lifecycle but misses sink failure; 3 safe diagnosis/replay; 4 handles mutable objects, state migration and reconciliation.
 
@@ -147,16 +156,14 @@ job.init loads bookmark state; transformation_ctx identifies state for relevant 
 ## Q-AWS-GLUE-VC-003 — Crawler Changed the Schema and Broke Consumers
 [Back to question](#q-aws-glue-vc-003)
 
-**Strong answer:** DynamicFrames represent records with schema flexibility and support Glue-specific transforms/choice-type handling. They can help ingest inconsistent records, but do not replace contracts, validation or quarantine. Conversion to DataFrame is reasonable for Spark SQL/DataFrame APIs and stable typed schemas; ambiguous fields need deliberate resolution/casting.
+**Expected answer:** Separate schema discovery from schema governance. A crawler infers Catalog metadata from discovered data; inference is useful for discovery but should not silently redefine a curated consumer contract. Classify changes as additive nullable field, incompatible physical-type change, malformed value or producer contract violation. Quarantine malformed records rather than silently dropping/casting them.
 
-A crawler infers metadata from discovered data. It is useful for discovery, but inference is not governance. A curated production contract often needs controlled schema ownership and reviewed migration. Additive, breaking, ambiguous-type and malformed-value changes must be treated differently.
+**Answers to the probes**
+1. **DynamicFrame vs DataFrame:** DynamicFrames can represent inconsistent records and choice types and provide Glue-specific transforms. Use ResolveChoice/explicit mapping to resolve ambiguous types deliberately. Convert with toDF() when stable Spark SQL/DataFrame APIs and explicit types are preferable; supply/validate schemas and handle conversion errors. Neither abstraction validates business meaning or protects consumers from incompatible changes automatically.
+2. **Crawler vs owned schema:** Use crawlers for discovery, landing-zone metadata or controlled exploration. For curated tables, define an owner, compatibility policy, schema version/change review and deployment process. Do not let a scheduled crawler race with production schema deployment and overwrite a contract.
+3. **Safe rollout:** Publish a compatible additive change first where possible; otherwise version the contract/table or create a migration view/table. Validate old and new consumers, deploy in controlled order, monitor adoption and retain rollback. Keep malformed records in quarantine with reason and source identity.
 
-**Follow-up expectations**
-1. Candidate can explain choice types and resolution while acknowledging DataFrames are often preferable for transformation APIs.
-2. Defines ownership across producer contract, landing observation, curated schema and consumer contract; does not blindly delegate to crawler.
-3. Uses compatibility rules, versioned/controlled schema, consumer tests, deployment ordering and rollback. Prevents crawler and release automation racing to mutate production metadata.
-
-**Red flags:** crawler guarantees correctness; DynamicFrame is always faster/better; silently casts or drops bad data; cannot protect consumers from breaking changes.
+**Red flags:** “Crawler guarantees the correct schema”; DynamicFrame is always faster/better; silently casts/drops malformed values; no consumer compatibility or rollout strategy.
 
 **Score:** 0 no schema model; 1 definitions only; 2 partial contract; 3 controlled evolution; 4 ownership, quarantine and coordinated rollout.
 
@@ -166,18 +173,18 @@ A crawler infers metadata from discovered data. It is useful for discovery, but 
 ## Q-AWS-GLUE-VC-004 — Glue Job Is Green, Dataset Is Wrong
 [Back to question](#q-aws-glue-vc-004)
 
-**Strong answer separates three states:**
-1. Execution status: the Glue run completed.
-2. Data acceptance: explicit quality and domain controls passed.
-3. Publication: the complete validated dataset is committed and safe for consumers.
+**Expected answer:** Separate three states: (1) execution — the Glue run completed; (2) data acceptance — quality rules and domain reconciliations passed; (3) publication — a complete validated logical batch is committed and safe for consumers.
 
-A robust design uses logical batch/run identity, isolated staging output, validation/reconciliation, durable commit marker/manifest or transactional table commit, and idempotent downstream notification. Consumers read only committed batches. Workflows/triggers orchestrate dependencies; they do not make multi-object S3 writes atomic.
+Use a deterministic batch ID, isolated staging output, validation and a durable publication boundary such as a manifest/commit marker or transactional table commit. Consumers must read only committed batches, not list a prefix while files are being written. A multi-object S3 write is not one atomic dataset transaction.
 
-DQDL/rulesets can express supported completeness, uniqueness and threshold checks. Domain-specific reconciliation, CDC ordering, cross-system totals or nuanced exception policies may require custom Spark/SQL. Failed gates block publication or quarantine the batch.
+**Answers to the probes**
+1. **Execution vs quality vs publication:** successful run status establishes execution only. A DQ ruleset result establishes only the checks actually evaluated. Publication requires a complete batch, successful reconciliation and a durable commit/manifest that downstream readers honor.
+2. **DQDL vs domain reconciliation:** DQDL can express checks such as IsComplete, IsUnique, RowCount, ColumnValues and supported ReferentialIntegrity rules. Use custom Spark/SQL or source-target reconciliation for domain totals, CDC sequence/order rules, cross-system balance checks, complex conditional expectations and completeness against an external producer manifest. Explain thresholds and why a passing percentage may still permit unacceptable missing records.
+3. **Overlap and duplicate notification:** use a stable logical batch ID, concurrency/fencing (for example a configured job concurrency limit plus durable batch-level coordination where needed), idempotent writes and idempotent notification/consumer handling. Glue Workflows and triggers orchestrate dependencies; they are not a distributed lock or multi-file transaction. A retry must detect an already committed batch and must not publish it twice.
 
-For overlapping runs, expect concurrency controls, deterministic batch IDs, lease/lock or transactional commit, idempotent notification and out-of-order policy. Recovery identifies each attempt's files, fences conflicting runs, isolates incomplete output, replays the same logical batch, reconciles counts/keys/totals and publishes once.
+**Recovery:** Identify files from each attempt, fence concurrent attempts, isolate incomplete output, replay the same logical batch idempotently, reconcile counts/keys/totals, write the commit marker once, then notify downstream. Do not delete or overwrite shared output blindly.
 
-**Red flags:** job success means data is correct; consumers list a shared prefix during writes; blind retries; DQ score treated as end-to-end reconciliation.
+**Red flags:** job success means data is correct; consumers list a shared prefix during writes; blind retries; DQ score treated as end-to-end reconciliation; no concurrency or duplicate-delivery design.
 
 **Score:** 0 no execution/publication distinction; 1 retries/alerts only; 2 quality checks but no commit boundary; 3 staging/validation/publication; 4 also concurrency and duplicate delivery.
 
@@ -187,19 +194,20 @@ For overlapping runs, expect concurrency controls, deterministic batch IDs, leas
 ## Q-AWS-GLUE-VC-005 — Private JDBC Connection Fails After Deployment
 [Back to question](#q-aws-glue-vc-005)
 
-**Strong diagnostic sequence**
-- DNS: resolve endpoint from configured VPC/subnet.
-- Network: route tables, subnet, security-group ingress/egress, NACL, endpoint reachability, NAT/VPC endpoints, return path and available subnet IPs.
-- TLS: trust chain, hostname, protocol and JDBC driver.
-- Authentication: rotated secret, username/password or database auth.
-- Authorization: database grants, job role, resource policy and KMS key policy/grant.
-- Release parity: environment-specific connection properties, subnet/security-group IDs, secret ARN, script/dependency artifact and parameters.
+**Expected diagnostic sequence**
+- **DNS:** resolve the database endpoint using the VPC DNS configuration.
+- **Network:** verify VPC/subnet, route tables, security-group egress and database ingress, NACLs, return path, peering/TGW if relevant, and available subnet IP capacity. Glue creates ENIs in the configured subnet; IP exhaustion can prevent job networking.
+- **AWS service access:** if the job needs S3 from a private subnet, verify the required VPC endpoint or NAT path. Check Secrets Manager/KMS endpoint or NAT access as appropriate.
+- **TLS/driver:** verify hostname/certificate trust, protocol compatibility, JDBC driver version and connection properties.
+- **Authentication/authorization:** check secret rotation/retrieval, database login, grants, IAM role and KMS key policy.
+- **Deployment parity:** compare environment-specific connection properties, subnet/security-group IDs, secret ARN, artifact version and job parameters.
 
-A Glue Connection can hold connection/network properties; it does not grant all IAM, KMS or database privileges. Retrieving a secret and decrypting with a customer-managed key require the relevant IAM and key policies. Never place plaintext secret values in templates, job arguments or logs.
+**Answers to the probes**
+1. Use error shape and evidence to isolate DNS resolution, connection timeout/refusal, TLS handshake/certificate, authentication failure and database authorization. Do not respond to every failure by opening all ports or granting broad permissions.
+2. The **Glue job execution role** needs permission to retrieve the secret (for example, secretsmanager:GetSecretValue) and, when a customer-managed KMS key is used, permission to decrypt with that key (for example, kms:Decrypt), subject to the key policy/grant and any secret resource policy. The database credential separately needs appropriate database grants. A Glue Connection supplies connection/network properties such as VPC, subnet, security groups and JDBC details; it does not itself grant IAM, KMS or database privileges.
+3. Manage repeatable jobs, roles/policies, connections, networking and triggers in CloudFormation. Keep secret values out of templates, job arguments and logs; reference a secret. Promote immutable script/dependency artifacts and detect console drift. CloudFormation rollback does not rewind bookmark state or undo data already written/published.
 
-CloudFormation should own repeatable job/role/policy/connection/security/trigger resources. Promote immutable script/dependency artifacts. Console edits create drift. Stack rollback does not rewind bookmarks or undo published data.
-
-**Red flags:** AdministratorAccess as first response; confuses connection with database grants; cannot distinguish timeout/DNS/TLS/auth; stores secrets in templates/logs; assumes infrastructure rollback reverses data state.
+**Red flags:** AdministratorAccess as first response; confuses Glue Connection with database grants; cannot distinguish timeout/DNS/TLS/auth; stores plaintext secrets; assumes infrastructure rollback reverses runtime/data state.
 
 **Score:** 0 broad permission fix; 1 generic IAM; 2 partial diagnosis; 3 least-privilege sequence; 4 includes deployment parity, drift and runtime-state separation.
 
@@ -213,8 +221,9 @@ One forgotten API name is not decisive. Look for causal reasoning, safe assumpti
 ## Official references
 - [Glue bookmarks overview](https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html)
 - [Bookmarks in Glue scripts](https://docs.aws.amazon.com/glue/latest/dg/programming-etl-connect-bookmarks.html)
-- [Glue troubleshooting](https://docs.aws.amazon.com/glue/latest/dg/glue-troubleshooting-errors.html)
 - [Glue Data Quality](https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html)
+- [DQDL rule reference](https://docs.aws.amazon.com/glue/latest/dg/dqdl.html)
+- [Glue network access to data stores](https://docs.aws.amazon.com/glue/latest/dg/start-connecting.html)
 - [Glue job properties](https://docs.aws.amazon.com/glue/latest/dg/add-job.html)
 - [CloudFormation AWS::Glue::Job](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-glue-job.html)
 
