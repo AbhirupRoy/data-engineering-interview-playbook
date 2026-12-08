@@ -6,6 +6,8 @@
 
 <a id="q-aws-glue-vc-001"></a>
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
+
+[Interviewer answer](#answer-q-aws-glue-vc-001)
 **Time: 7 minutes**
 
 Pick one production Glue job you personally implemented or materially changed. In three minutes, reconstruct its path from source arrival to downstream consumption. Include job type and Glue runtime, trigger/orchestrator, script and dependencies, Catalog/connection use, target, freshness expectation, representative workload and one failure you handled.
@@ -17,6 +19,8 @@ Pick one production Glue job you personally implemented or materially changed. I
 
 <a id="q-aws-glue-vc-002"></a>
 ## Q-AWS-GLUE-VC-002 — Bookmarks Enabled, Yet Rows Are Missing
+
+[Interviewer answer](#answer-q-aws-glue-vc-002)
 **Time: 9 minutes**
 
 A scheduled Glue job reads S3 with job bookmarks and writes curated data. Yesterday it succeeded; today the source team reports missing records. The job is green and bookmarks are enabled. Explain your first five checks in order.
@@ -30,6 +34,8 @@ A scheduled Glue job reads S3 with job bookmarks and writes curated data. Yester
 
 <a id="q-aws-glue-vc-003"></a>
 ## Q-AWS-GLUE-VC-003 — Crawler Changed the Schema and Broke Consumers
+
+[Interviewer answer](#answer-q-aws-glue-vc-003)
 **Time: 7 minutes**
 
 A nightly crawler updates a Catalog table. The source adds a nullable field, changes an identifier's physical type and sometimes sends malformed values. Downstream jobs now fail intermittently or infer different schemas. Explain what you would change.
@@ -41,6 +47,8 @@ A nightly crawler updates a Catalog table. The source adds a nullable field, cha
 
 <a id="q-aws-glue-vc-004"></a>
 ## Q-AWS-GLUE-VC-004 — Glue Job Is Green, Dataset Is Wrong
+
+[Interviewer answer](#answer-q-aws-glue-vc-004)
 **Time: 8 minutes**
 
 A Glue job succeeds, but only part of the expected batch is in the curated dataset. A downstream Snowflake load starts anyway. The pipeline uses Glue Workflows/triggers and a Data Quality ruleset. Explain how you prevent this and recover the incident.
@@ -54,6 +62,8 @@ A Glue job succeeds, but only part of the expected batch is in the curated datas
 
 <a id="q-aws-glue-vc-005"></a>
 ## Q-AWS-GLUE-VC-005 — Private JDBC Connection Fails After Deployment
+
+[Interviewer answer](#answer-q-aws-glue-vc-005)
 **Time: 9 minutes**
 
 A Glue job in private subnets can no longer connect to a JDBC source. The same release works in development but fails in production. A teammate proposes AdministratorAccess and a manual console edit. Explain your diagnostic sequence and safe fix.
@@ -95,9 +105,9 @@ Score each question 0–4:
 
 Suggested pass bar: 15/20, with no score below 2 on bookmarks or publication correctness. For independent senior ownership, target 17/20. Calibrate to the role.
 
-<a id="q-aws-glue-vc-001"></a>
+<a id="answer-q-aws-glue-vc-001"></a>
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
-[Back to question](../questions/03-aws-glue-video-call-elimination-round.md#q-aws-glue-vc-001)
+[Back to question](#q-aws-glue-vc-001)
 
 **Strong answer:** Reconstructs source/arrival contract → trigger/orchestrator → Glue job definition/runtime → script/dependencies → Catalog/connection → target → downstream hand-off. Separates their own code and decisions from platform-team work. Knows where to retrieve run ID/details, logs/metrics, artifact version, job parameters, worker settings, retry/timeout behavior, source manifest and target reconciliation.
 
@@ -112,9 +122,9 @@ Suggested pass bar: 15/20, with no score below 2 on bookmarks or publication cor
 
 ---
 
-<a id="q-aws-glue-vc-002"></a>
+<a id="answer-q-aws-glue-vc-002"></a>
 ## Q-AWS-GLUE-VC-002 — Bookmarks Enabled, Yet Rows Are Missing
-[Back to question](../questions/03-aws-glue-video-call-elimination-round.md#q-aws-glue-vc-002)
+[Back to question](#q-aws-glue-vc-002)
 
 **Correct reasoning:** Do not reset state first. Establish source path/table, job name, bookmark setting, run history, script version, transformation context, job.init/job.commit calls, source object metadata/manifests and whether keys are overwritten. Compare source counts/control totals with last known-good output.
 
@@ -133,9 +143,9 @@ job.init loads bookmark state; transformation_ctx identifies state for relevant 
 
 ---
 
-<a id="q-aws-glue-vc-003"></a>
+<a id="answer-q-aws-glue-vc-003"></a>
 ## Q-AWS-GLUE-VC-003 — Crawler Changed the Schema and Broke Consumers
-[Back to question](../questions/03-aws-glue-video-call-elimination-round.md#q-aws-glue-vc-003)
+[Back to question](#q-aws-glue-vc-003)
 
 **Strong answer:** DynamicFrames represent records with schema flexibility and support Glue-specific transforms/choice-type handling. They can help ingest inconsistent records, but do not replace contracts, validation or quarantine. Conversion to DataFrame is reasonable for Spark SQL/DataFrame APIs and stable typed schemas; ambiguous fields need deliberate resolution/casting.
 
@@ -152,9 +162,9 @@ A crawler infers metadata from discovered data. It is useful for discovery, but 
 
 ---
 
-<a id="q-aws-glue-vc-004"></a>
+<a id="answer-q-aws-glue-vc-004"></a>
 ## Q-AWS-GLUE-VC-004 — Glue Job Is Green, Dataset Is Wrong
-[Back to question](../questions/03-aws-glue-video-call-elimination-round.md#q-aws-glue-vc-004)
+[Back to question](#q-aws-glue-vc-004)
 
 **Strong answer separates three states:**
 1. Execution status: the Glue run completed.
@@ -173,9 +183,9 @@ For overlapping runs, expect concurrency controls, deterministic batch IDs, leas
 
 ---
 
-<a id="q-aws-glue-vc-005"></a>
+<a id="answer-q-aws-glue-vc-005"></a>
 ## Q-AWS-GLUE-VC-005 — Private JDBC Connection Fails After Deployment
-[Back to question](../questions/03-aws-glue-video-call-elimination-round.md#q-aws-glue-vc-005)
+[Back to question](#q-aws-glue-vc-005)
 
 **Strong diagnostic sequence**
 - DNS: resolve endpoint from configured VPC/subnet.
