@@ -219,10 +219,12 @@ Not senior-ready for independent Glue ownership if, after neutral clarification,
 One forgotten API name is not decisive. Look for causal reasoning, safe assumptions and willingness to correct a hypothesis.
 
 ## Official references
-- [Glue bookmarks overview](https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html)
-- [Bookmarks in Glue scripts](https://docs.aws.amazon.com/glue/latest/dg/programming-etl-connect-bookmarks.html)
+- [Glue bookmarks overview and state behavior](https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html)
+- [Bookmarks in Glue scripts and transformation context](https://docs.aws.amazon.com/glue/latest/dg/programming-etl-connect-bookmarks.html)
+- [Glue DynamicFrame toDF and ResolveOption behavior](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-extensions-dynamic-frame.html)
 - [Glue Data Quality](https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html)
 - [DQDL rule reference](https://docs.aws.amazon.com/glue/latest/dg/dqdl.html)
+- [DQDL ReferentialIntegrity rule](https://docs.aws.amazon.com/glue/latest/dg/dqdl-rule-types-ReferentialIntegrity.html)
 - [Glue network access to data stores](https://docs.aws.amazon.com/glue/latest/dg/start-connecting.html)
 - [Troubleshooting Glue connection issues and self-referencing security groups](https://docs.aws.amazon.com/glue/latest/dg/troubleshooting-connection.html)
 - [DynamicFrame toDF and ResolveOption behavior](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-extensions-dynamic-frame.html)
