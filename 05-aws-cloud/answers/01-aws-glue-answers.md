@@ -389,3 +389,254 @@ Do not switch production merely because the job starts on EMR.
 - [EMR Serverless Spark job configuration](https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/jobs-spark.html)
 - [What is Amazon EMR Serverless?](https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/emr-serverless.html)
 
+<a id="q-aws-glue-003"></a>
+## Q-AWS-GLUE-003 — The Glue Job That Would Not Let Go of Its VPC IP Addresses
+
+[Back to question](../questions/01-aws-glue-interview-questions.md#q-aws-glue-003)
+
+### 1. First correct the incident narrative
+
+The team's explanation is plausible, but it combines three separate lifecycles that must be diagnosed independently:
+
+1. **Glue job definition lifecycle:** CloudFormation creates, updates, replaces, or deletes the Glue job definition. The identity performing these Glue API operations is the CloudFormation deployment identity (the caller or the CloudFormation service role), not normally the Glue job's runtime execution role.
+2. **Glue job run and ENI lifecycle:** When a Glue job uses a VPC connection, Glue creates ENIs in the configured subnet. The ENIs consume private IP addresses. AWS documents that the Glue job execution role needs EC2 network-interface permissions, including `ec2:CreateNetworkInterface`, `ec2:DescribeNetworkInterfaces`, and `ec2:DeleteNetworkInterface`. AWS's subnet troubleshooting guidance states that the execution role calls `DeleteNetworkInterface` after the job completes, and that release timing can vary.
+3. **IAM role lifecycle:** The role associated with a Glue job is the runtime role assumed by Glue for the job's AWS access. The CloudFormation deployment identity separately needs permission to pass that role (`iam:PassRole`) and to manage the Glue job resource. If the role is created in the same stack and referenced by the job, CloudFormation infers a dependency: it creates the role before the job and deletes the job before the role. If the role is external/shared, its lifecycle is not automatically tied to the job stack.
+
+**Critical correction:** A generated Glue job name does not, by itself, change the EC2 ENI deletion authorization check. `ec2:DeleteNetworkInterface` is authorized against the network-interface resource and applicable conditions/tags—not against the Glue job ARN. A generated name can break a separate Glue job-management policy that is scoped to a fixed `glue:DeleteJob` resource ARN, but that is a different permission path from ENI cleanup.
+
+Therefore, do not conclude that the role "did not recognize the new job" until CloudTrail/IAM evidence identifies the denied action and principal. The actual incident may have had both a job-definition deletion problem and an ENI cleanup permission problem, or only one of them.
+
+### 2. Most likely failure modes, ranked
+
+**Hypothesis A — execution role cannot delete Glue-created ENIs**
+
+The strongest direct explanation for ENIs remaining after a run is that the role assumed by the Glue job lacks `ec2:DeleteNetworkInterface`, or an explicit deny / permissions boundary / SCP / session policy / VPC endpoint or other applicable control blocks it. The deliberately flawed template above grants create and describe but omits delete.
+
+The standard AWS-managed `AWSGlueServiceRole` policy includes the EC2 network-interface actions, including create, delete, and describe. If using a custom policy, verify the current AWS requirements and do not copy only the create permission. AWS's documented VPC connection permission examples use `Resource: "*"` for these EC2 actions; apply tighter restrictions only when they are compatible with the service's documented authorization context and have been tested.
+
+**Hypothesis B — deployment identity cannot delete the Glue job definition**
+
+If the CloudFormation execution role has `glue:DeleteJob` only on:
+
+```text
+arn:aws:glue:REGION:ACCOUNT_ID:job/orders-etl-prod
+```
+
+but the resource was created with a generated physical name, that resource ARN will not match. CloudFormation may fail to delete the Glue job resource and the stack can enter a deletion-failed state. This does not itself prove that an ENI from a completed run is retained; job-definition deletion and ENI cleanup are separate operations.
+
+If the template specifies a stable `Name`, the deployment policy can scope job-management actions to that exact ARN. If generated names are intentionally used, the deployment policy must match the generated-name strategy (for example, a carefully bounded prefix wildcard), or use a deployment role with an appropriately controlled resource scope. Do not grant `glue:*` on all resources merely to make stack deletion succeed.
+
+**Hypothesis C — asynchronous ENI release delay or overlapping runs**
+
+AWS documents that ENI release timing varies and that rapid job submissions can temporarily exhaust subnet addresses even when permissions are correct. A successful or failed job status does not guarantee that the subnet IP is immediately reusable. A job may also still be running, retrying, or terminating while a new stack is deployed.
+
+**Hypothesis D — role replacement, trust, or policy attachment race**
+
+If each stack creates and deletes its own execution role, rapid replacement can expose ordering or deployment orchestration defects. Verify that the new role exists, trusts `glue.amazonaws.com`, has the required policies attached before the job can run, and is not removed while runs using it are still active. A shared role reduces churn but needs deliberate ownership and policy lifecycle management.
+
+### 3. Corrected CloudFormation template
+
+This example uses a stable job name, creates a dedicated Glue execution role, grants the documented VPC ENI permissions, and makes the job depend on the inline role policy. The role is deliberately separate from the deployment identity.
+
+It is a focused reference template, not a complete production stack: add your own S3 script/data permissions, KMS, Secrets Manager, logs, catalog, tags, security controls, and parameters. Validate the template with `cfn-lint` and in a non-production AWS account before production use.
+
+```yaml
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Glue job with stable identity and VPC ENI lifecycle permissions
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedPattern: '^[a-z0-9-]+$'
+  ApplicationName:
+    Type: String
+    AllowedPattern: '^[a-z0-9-]+$'
+  GlueConnectionName:
+    Type: String
+  ScriptLocation:
+    Type: String
+  DataBucketArn:
+    Type: String
+    Description: S3 bucket ARN used by this job
+
+Resources:
+  GlueExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${Environment}-${ApplicationName}-glue-execution
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: glue.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: GlueVpcEniLifecycle
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: GlueVpcNetworkInterfaceLifecycle
+                Effect: Allow
+                Action:
+                  - ec2:CreateNetworkInterface
+                  - ec2:DeleteNetworkInterface
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeSecurityGroups
+                  - ec2:DescribeVpcAttribute
+                  - ec2:DescribeVpcEndpoints
+                  - ec2:DescribeRouteTables
+                Resource: '*'
+              - Sid: ReadAndWriteJobData
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub ${DataBucketArn}/*
+              - Sid: ListJobDataBucket
+                Effect: Allow
+                Action:
+                  - s3:ListBucket
+                Resource: !Ref DataBucketArn
+
+  GlueJob:
+    Type: AWS::Glue::Job
+    DependsOn: GlueExecutionRole
+    Properties:
+      # Stable physical name: predictable IAM scoping and operations.
+      Name: !Sub ${Environment}-${ApplicationName}-orders-etl
+      Role: !GetAtt GlueExecutionRole.Arn
+      GlueVersion: '5.0'
+      WorkerType: G.1X
+      NumberOfWorkers: 2
+      MaxRetries: 0
+      Timeout: 60
+      ExecutionProperty:
+        MaxConcurrentRuns: 1
+      Command:
+        Name: glueetl
+        ScriptLocation: !Ref ScriptLocation
+        PythonVersion: '3'
+      Connections:
+        Connections:
+          - !Ref GlueConnectionName
+      Tags:
+        Application: !Ref ApplicationName
+        Environment: !Ref Environment
+        ManagedBy: CloudFormation
+
+Outputs:
+  GlueJobName:
+    Value: !Ref GlueJob
+  GlueExecutionRoleArn:
+    Value: !GetAtt GlueExecutionRole.Arn
+```
+
+**Why this is safer:**
+
+- The explicit `Name` gives the job a stable physical identity. Note that changing this property requires replacement; use a controlled naming/versioning strategy for replacements.
+- The execution role has the VPC ENI lifecycle actions, including delete. The permissions are not scoped to a Glue job ARN because these are EC2 network-interface operations.
+- The job references the execution role, so CloudFormation orders role creation before job creation. For an independently managed policy resource, add an explicit `DependsOn` to the job so the policy is attached before the job is used.
+- `MaxConcurrentRuns: 1` is a sample guardrail for this workload; choose concurrency based on subnet capacity and workload requirements rather than copying it blindly.
+- The example's S3 policy is illustrative and should be scoped to the actual script, source, target, temporary, and logging locations. Add KMS/Secrets Manager permissions only as required.
+
+### 4. Correctly scope the deployment identity separately
+
+The CloudFormation deployment role (or the CloudFormation service role configured for the stack) needs permissions to manage the Glue job definition and pass the execution role. Those permissions do **not** belong in the Glue runtime role merely because the job uses that role.
+
+For a stable job name, the deployment policy can scope Glue job actions to the known job ARN. Example statement (merge into the deployment role's broader CloudFormation policy as appropriate):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ManageThisGlueJobDefinition",
+      "Effect": "Allow",
+      "Action": [
+        "glue:CreateJob",
+        "glue:GetJob",
+        "glue:UpdateJob",
+        "glue:DeleteJob"
+      ],
+      "Resource": "arn:aws:glue:REGION:ACCOUNT_ID:job/ENV-APP-orders-etl"
+    },
+    {
+      "Sid": "PassOnlyTheGlueExecutionRole",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/ENV-APP-glue-execution",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "glue.amazonaws.com"
+        }
+      }
+    }
+  ]
+}
+```
+
+The deployment role also needs the CloudFormation and supporting IAM permissions required by the complete stack (including role/policy creation or updates if it owns those resources). The statement above is not a standalone CloudFormation execution policy.
+
+If job names are generated, use a bounded naming convention and matching resource ARN pattern only if the deployment system can reliably constrain which jobs the role may manage. A wildcard such as `job/app-prefix-*` is broader than a single job and should be justified, documented, and constrained by account/region, deployment ownership, and other applicable controls.
+
+### 5. Incident diagnosis: evidence before remediation
+
+Use evidence to distinguish authorization failure from normal cleanup latency.
+
+1. **CloudTrail — EC2:** Search around the job run end time for `DeleteNetworkInterface` events. Identify the event's principal/assumed-role session, error code, error message, ENI ID, subnet, and timestamp. An `UnauthorizedOperation` or explicit access-denied event is strong evidence of an IAM/control-policy issue. Also inspect `CreateNetworkInterface` and `DescribeNetworkInterfaces`.
+2. **CloudTrail — Glue:** Inspect `CreateJob`, `UpdateJob`, `GetJob`, and `DeleteJob`. Identify the principal that performed the operation and whether the stack deployment failed on a Glue API authorization error.
+3. **CloudFormation:** Inspect stack events and the exact logical resource that failed to create/delete. Check whether the job resource reached `DELETE_COMPLETE`, `DELETE_FAILED`, or replacement-related states. Do not infer job deletion success from the stack's top-level status alone.
+4. **Glue job runs:** Correlate job name, run ID, start/end time, terminal state, retries, and concurrent runs. Confirm no run is still active or terminating.
+5. **EC2 network interfaces:** Inspect ENI description, status, requester-managed/owner details, subnet, security groups, attachment state, and tags. Do not manually delete an ENI while it is attached to or managed by an active service operation.
+6. **IAM evaluation:** Check the execution role's attached/inline policies, permissions boundary, session policy, SCP, and any applicable VPC endpoint policy. Separately inspect the CloudFormation deployment role's Glue resource ARN scope and `iam:PassRole`.
+7. **Subnet capacity:** Compare available IP count and ENI inventory over time. Correlate `DeleteNetworkInterface` timestamps with Glue run completion. If deletion is authorized and the ENIs disappear after a delay, this may be normal cleanup latency rather than a persistent leak.
+
+AWS re:Post recommends using CloudTrail `DeleteNetworkInterface` events and comparing their timestamps with Glue job end times to estimate release timing in the environment.
+
+### 6. Safe recovery and deployment controls
+
+- Stop or pause new stack launches into the affected subnet while capacity is critically low.
+- Identify active Glue runs and allow them to complete or terminate through supported Glue controls.
+- Correct the missing/denied execution-role ENI permissions and, separately, correct deployment-role permissions if Glue job deletion is failing.
+- Retry stack deletion/update only after understanding resource state. Use CloudFormation stack events and Glue APIs to reconcile resources that are no longer tracked correctly.
+- Do not indiscriminately delete requester-managed ENIs manually. First establish ownership, attachment state, and whether the owning service still controls them.
+- Introduce a deployment lock or per-environment serialization where stacks/jobs share a small subnet or stable resource names.
+- Wait for old runs to reach terminal state and verify ENI cleanup before launching a replacement at scale. A fixed sleep is not proof; use bounded polling against Glue run state, ENI inventory, and available subnet IPs.
+- Keep execution roles stable where practical, or make role creation, policy attachment, job creation, active-run drain, job deletion, and role deletion explicit lifecycle stages.
+- Add subnet IP headroom alerts and dashboards for available IPs, Glue concurrent runs, ENI count, and cleanup latency. Enable CloudTrail management events and retain enough history for incident correlation.
+- Consider multiple appropriately sized subnets/AZs and Glue connection selection strategy where workload scale and network architecture justify it. More subnets do not fix a missing IAM delete permission.
+
+### 7. Interview follow-up answers
+
+1. **Lifecycle actors:** CloudFormation's execution identity creates/deletes the Glue job definition and supporting IAM resources. Glue assumes the job execution role for runtime access, including the EC2 permissions needed for ENI lifecycle. The Glue service orchestrates the managed job and ENI operations. Keep these identities distinct.
+2. **Does generated Name block ENI deletion?** No, not directly. A generated job name can break a Glue job ARN-scoped `DeleteJob` policy. ENI deletion is an EC2 authorization decision against the ENI and applicable conditions. Prove which API failed.
+3. **Which role needs which permission?** The CloudFormation deployment identity needs Glue job-management permissions and `iam:PassRole`; the Glue execution role needs data-plane permissions and the documented EC2 network-interface permissions. The trust policy allows `glue.amazonaws.com` to assume the execution role.
+4. **What does a missing DeleteJob permission do?** CloudFormation may fail to delete the Glue job definition and the stack may remain in a failed deletion state. It does not establish that completed-run ENIs are retained because ENI cleanup is a separate lifecycle.
+5. **What does a missing DeleteNetworkInterface permission do?** Glue may be unable to delete the ENI after the run, leaving its private IP unavailable until the issue is remediated and cleanup succeeds. Look for the denied EC2 API event and correlate it with the ENI ID.
+6. **How to distinguish delay from denial?** A delay has a later successful delete event and eventual ENI disappearance; an authorization failure has a denied event or persistent ENI plus no successful deletion. Compare timestamps and principal identity.
+7. **Rapid stack replacement risk:** Old runs can outlive the stack operation or still be terminating. New runs can allocate IPs before prior ENIs are released. Stack deletion concerns resource definitions; it is not a synchronous guarantee that every run's network cleanup has completed.
+8. **Stable naming and dependencies:** Use an explicit deterministic job name, role references, policy-before-job dependencies, and controlled replacement. Drain runs before deleting/replacing roles. Keep shared roles outside ephemeral stacks if that better matches ownership.
+9. **Wildcard policy trade-off:** A prefix wildcard can support generated names but broadens authority. Prefer a stable name where possible; otherwise constrain the prefix and deployment identity, and audit the actual resources it matches.
+10. **Operational controls:** Use CloudTrail correlation, stack-event inspection, run-state polling, ENI inventory, subnet IP alarms, deployment locks, bounded retries, and a cleanup runbook. Never equate a fixed delay or successful stack deletion with verified IP release.
+
+### Interviewer scoring rubric
+
+- **Weak:** Blames Glue randomly, says stack deletion frees IPs immediately, or proposes manually deleting every visible ENI.
+- **Competent:** Knows Glue creates ENIs and identifies missing `ec2:DeleteNetworkInterface`.
+- **Strong:** Separates the CloudFormation deployment identity from the Glue execution role, distinguishes `glue:DeleteJob` from EC2 ENI deletion, and uses CloudTrail to prove the failure.
+- **Exceptional:** Challenges the job-name assumption, understands asynchronous cleanup and CloudFormation dependency ordering, designs stable names and least-privilege policies, and proposes safe recovery plus subnet/deployment guardrails.
+
+**Critical elimination signal:** The candidate insists that the Glue job's generated name is directly used by EC2 to authorize `DeleteNetworkInterface`, or claims that deleting a CloudFormation stack synchronously releases every IP. They have not separated the Glue resource lifecycle from the EC2 ENI lifecycle.
+
+### Official references
+
+- [AWS Glue — Set up network access to data stores](https://docs.aws.amazon.com/glue/latest/dg/start-connecting.html)
+- [AWS Glue — Configure a VPC for your ETL job](https://docs.aws.amazon.com/glue/latest/dg/getting-started-vpc-config.html)
+- [AWS Glue — Resolve subnet free-address errors](https://repost.aws/knowledge-center/glue-specified-subnet-free-addresses)
+- [AWS Glue — Create an IAM policy for the AWS Glue service](https://docs.aws.amazon.com/glue/latest/dg/create-service-policy.html)
+- [AWS managed policy — AWSGlueServiceRole](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSGlueServiceRole.html)
+- [AWS CloudFormation — AWS::Glue::Job resource](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-glue-job.html)
+- [AWS Glue — Specifying resource ARNs](https://docs.aws.amazon.com/glue/latest/dg/glue-specifying-resource-arns.html)
+- [AWS Glue — Troubleshooting connection issues](https://docs.aws.amazon.com/glue/latest/dg/troubleshooting-connection.html)
