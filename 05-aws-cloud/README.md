@@ -18,6 +18,7 @@
 - [EMR and EMR Serverless — detailed answers](answers/02-emr-and-emr-serverless-engineering-answers.md)
 - [AWS Glue — detailed answers](answers/01-aws-glue-answers.md)
 - [Senior AWS Glue grilling — detailed interviewer answers and scoring rubric](answers/02-senior-aws-glue-production-grilling-answers.md)
+- [AWS Glue video-call elimination round — interviewer answer key and scoring rubric](questions/03-aws-glue-video-call-elimination-round.md#interviewer-answer-key-and-scoring-rubric)
 - [Event-driven ingestion and orchestration — detailed answers](answers/02-event-driven-data-ingestion-and-orchestration-answers.md)
 - [Data lake catalog and query engineering — detailed answers](answers/03-aws-data-lake-catalog-and-query-engineering-answers.md)
 
