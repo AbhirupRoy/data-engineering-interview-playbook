@@ -199,6 +199,8 @@ One forgotten API detail is not decisive. Look for causal reasoning, safe assump
 
 ## References
 - [Spark 3.5 SQL performance tuning and AQE](https://spark.apache.org/docs/3.5.7/sql-performance-tuning.html)
+- [Spark 3.5 DataFrame repartition API](https://spark.apache.org/docs/3.5.7/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.repartition.html)
+- [Spark 3.5 DataFrame repartitionByRange API](https://spark.apache.org/docs/3.5.7/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.repartitionByRange.html)
 - [Spark SQL guide](https://spark.apache.org/docs/3.5.7/sql-ref.html)
 - [Spark configuration reference](https://spark.apache.org/docs/3.5.7/configuration.html)
 
