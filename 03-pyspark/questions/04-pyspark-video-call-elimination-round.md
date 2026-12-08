@@ -6,6 +6,8 @@ Candidate explains reasoning aloud and may use a shared editor for pseudocode. N
 
 <a id="q-pyspark-vc-001"></a>
 ## Q-PYSPARK-VC-001 — Trace a DataFrame Action to Tasks
+
+[Interviewer answer](#answer-q-pyspark-vc-001)
 **Time: 7 minutes**
 
 Consider this pipeline: read a large source, filter active records, group by customer_id, sum amount, then write Parquet. Talk through what happens from Python statement execution to output files. Identify when execution starts, what the driver does, what executors do, where shuffle occurs and what can fail.
@@ -17,6 +19,8 @@ Consider this pipeline: read a large source, filter active records, group by cus
 
 <a id="q-pyspark-vc-002"></a>
 ## Q-PYSPARK-VC-002 — The Join Is Slow: Prove the Cause
+
+[Interviewer answer](#answer-q-pyspark-vc-002)
 **Time: 9 minutes**
 
 A 2 TB fact DataFrame joins a reference DataFrame estimated at 4 MB. The job takes 50 minutes. One task runs for 25 minutes while most finish quickly; shuffle read and spill are high. A teammate says, “Enable broadcast and AQE; it will be fixed.” Explain your investigation.
@@ -30,6 +34,8 @@ A 2 TB fact DataFrame joins a reference DataFrame estimated at 4 MB. The job tak
 
 <a id="q-pyspark-vc-003"></a>
 ## Q-PYSPARK-VC-003 — Driver OOM, Executor OOM or Python Worker Memory?
+
+[Interviewer answer](#answer-q-pyspark-vc-003)
 **Time: 8 minutes**
 
 A PySpark job intermittently fails with memory errors. One run reports driver OOM; another loses executors. The code includes collect(), toPandas(), a Python UDF, caching and a large join. Explain how you classify the failure and what you inspect before increasing memory.
@@ -41,6 +47,8 @@ A PySpark job intermittently fails with memory errors. One run reports driver OO
 
 <a id="q-pyspark-vc-004"></a>
 ## Q-PYSPARK-VC-004 — Wrong Results After Retry or Repartition
+
+[Interviewer answer](#answer-q-pyspark-vc-004)
 **Time: 8 minutes**
 
 A daily pipeline calculates latest customer state using row_number() over customer_id ordered only by event_timestamp, then writes partitioned Parquet in overwrite mode. Results differ between runs. A retry sometimes leaves unexpected output. Explain causes and propose deterministic, replay-safe design.
@@ -52,6 +60,8 @@ A daily pipeline calculates latest customer state using row_number() over custom
 
 <a id="q-pyspark-vc-005"></a>
 ## Q-PYSPARK-VC-005 — Replace Slow Python Logic and Test the Pipeline
+
+[Interviewer answer](#answer-q-pyspark-vc-005)
 **Time: 8 minutes**
 
 A job uses Python UDFs to parse dates, normalize strings and calculate business flags. The developer says “Python is faster.” Unit tests pass locally, but production output has duplicates and null-handling differences. Explain how you review the code and what test layers you add.
@@ -77,9 +87,9 @@ A job uses Python UDFs to parse dates, normalize strings and calculate business 
 
 **Interviewer-only section.** Do not share this section with candidates during the interview. Score observable reasoning, not exact wording.
 
-<a id="q-pyspark-vc-001"></a>
+<a id="answer-q-pyspark-vc-001"></a>
 ## Q-PYSPARK-VC-001 — Trace a DataFrame Action to Tasks
-[Back to question](../questions/04-pyspark-video-call-elimination-round.md#q-pyspark-vc-001)
+[Back to question](#q-pyspark-vc-001)
 
 **Expected:** Transformations are lazy; building the DataFrame creates a logical plan. The terminal write is an action that triggers planning and execution. Driver coordinates planning/scheduling; executors run tasks on partitions. Stages are separated by shuffle boundaries. A filter is commonly narrow and can be pushed toward the scan; groupBy aggregation normally requires an exchange/shuffle. Writing files is not automatically a transactional multi-file dataset commit.
 
@@ -91,9 +101,9 @@ A job uses Python UDFs to parse dates, normalize strings and calculate business 
 
 ---
 
-<a id="q-pyspark-vc-002"></a>
+<a id="answer-q-pyspark-vc-002"></a>
 ## Q-PYSPARK-VC-002 — The Join Is Slow: Prove the Cause
-[Back to question](../questions/04-pyspark-video-call-elimination-round.md#q-pyspark-vc-002)
+[Back to question](#q-pyspark-vc-002)
 
 **Expected:** A 4 MB estimate is only a hypothesis. Verify filtered/build-side size, statistics, serialized/in-memory expansion, join type and physical plan. One extreme task with high shuffle/spill suggests skew or a pathological partition; prove it with task metrics and key-frequency distribution.
 
@@ -107,9 +117,9 @@ After injection, 900 MB is not automatically safe to broadcast, and a key repres
 
 ---
 
-<a id="q-pyspark-vc-003"></a>
+<a id="answer-q-pyspark-vc-003"></a>
 ## Q-PYSPARK-VC-003 — Driver OOM, Executor OOM or Python Worker Memory?
-[Back to question](../questions/04-pyspark-video-call-elimination-round.md#q-pyspark-vc-003)
+[Back to question](#q-pyspark-vc-003)
 
 **Expected:** Classify the process and phase using exception/exit reason, driver and executor logs, Spark UI, container/runtime metrics and GC evidence.
 
@@ -125,9 +135,9 @@ collect() and toPandas() bring data to the driver. toPandas materializes a local
 
 ---
 
-<a id="q-pyspark-vc-004"></a>
+<a id="answer-q-pyspark-vc-004"></a>
 ## Q-PYSPARK-VC-004 — Wrong Results After Retry or Repartition
-[Back to question](../questions/04-pyspark-video-call-elimination-round.md#q-pyspark-vc-004)
+[Back to question](#q-pyspark-vc-004)
 
 **Expected:** Ordering by timestamp alone is not deterministic when ties exist. row_number needs a total ordering for reproducible latest-row selection: stable source sequence/version, event ID or ingestion sequence with defined business precedence. Do not invent arbitrary precedence.
 
@@ -141,9 +151,9 @@ Shared-path overwrite can expose partial/inconsistent output depending on sink a
 
 ---
 
-<a id="q-pyspark-vc-005"></a>
+<a id="answer-q-pyspark-vc-005"></a>
 ## Q-PYSPARK-VC-005 — Replace Slow Python Logic and Test the Pipeline
-[Back to question](../questions/04-pyspark-video-call-elimination-round.md#q-pyspark-vc-005)
+[Back to question](#q-pyspark-vc-005)
 
 **Expected:** Prefer native Spark SQL/DataFrame expressions for built-in parsing, string/date operations, conditions and arithmetic: Catalyst can optimize them and avoid Python/JVM boundary costs. Python UDFs add serialization/execution overhead and may limit optimizer visibility. Pandas UDFs use Arrow/vectorized batches and can help for logic not expressible natively, but still require Python execution, batch-memory management and compatible types/null behavior.
 
