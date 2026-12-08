@@ -106,7 +106,7 @@ Resources:
         '--conf': 'spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions'
         '--job-bookmark-option': 'job-bookmark-enable'
         '--TempDir': !Join ['', ['s3://', !Ref ScriptsBucketName, '/temp/spark-batch/']]
-        '--enable-metrics': 'true'
+        '--enable-metrics': ''
         '--enable-continuous-cloudwatch-log': 'true'
         '--enable-spark-ui': 'true'
         '--spark-event-logs-path': !Join ['', ['s3://', !Ref ScriptsBucketName, '/spark-ui-events/']]
@@ -141,11 +141,13 @@ Resources:
         '--python-virtual-env-storage-prefix': !Join ['', ['s3://', !Ref ScriptsBucketName, '/venv-cache/spark-streaming/']]
         '--datalake-formats': 'iceberg'
         '--TempDir': !Join ['', ['s3://', !Ref ScriptsBucketName, '/temp/spark-streaming/']]
-        '--enable-metrics': 'true'
+        '--enable-metrics': ''
         '--enable-continuous-cloudwatch-log': 'true'
         '--enable-spark-ui': 'true'
         '--spark-event-logs-path': !Join ['', ['s3://', !Ref ScriptsBucketName, '/spark-ui-events/']]
         '--enable-auto-scaling': 'true'
+        # Controls scaling decisions during micro-batches when auto scaling is enabled.
+        '--auto-scale-within-microbatch': 'true'
         '--KAFKA_TOPIC': 'clickstream-events'
         '--CHECKPOINT_URI': !Join ['', ['s3://', !Ref ScriptsBucketName, '/checkpoints/', !Ref ArtifactRelease, '/clickstream/']]
 
@@ -196,7 +198,12 @@ Resources:
         '--s3-py-modules': !Join ['', ['s3://', !Ref ScriptsBucketName, '/releases/', !Ref ArtifactRelease, '/ray_modules/feature_engineering.whl']]
         '--working-dir': !Join ['', ['s3://', !Ref ScriptsBucketName, '/releases/', !Ref ArtifactRelease, '/ray_working_dir.zip']]
         '--min-workers': '1'
+        # Percentage of free worker-node memory reserved for the Ray object store (1–100).
         '--object_store_memory_worker': '40'
+        # Example disk spill configuration; for S3 spilling use the documented smart_open JSON form
+        # and grant the Glue role access to the spill bucket.
+        '--object_spilling_config': '{"type":"filesystem","params":{"directory_path":"/tmp/ray-spill"}}'
+        '--logging_configuration': '{}'
         '--TempDir': !Join ['', ['s3://', !Ref ScriptsBucketName, '/temp/ray/']]
         '--BATCH_SIZE': '50000'
 ~~~
