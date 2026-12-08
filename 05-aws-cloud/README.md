@@ -7,6 +7,7 @@
 - [S3, object storage, and safe publication](questions/01-s3-object-storage-and-safe-publication.md) — POSIX differences, idempotent ingestion, and provider-aware S3/GCS dataset publication with manifests and conditional writes.
 - [EMR and EMR Serverless engineering](questions/02-emr-and-emr-serverless-engineering.md) — deployment-model choice, Spark resource tuning, Spot capacity, diagnostics, security, and cost.
 - [AWS Glue developer engineering](questions/01-aws-glue-interview-questions.md) — DynamicFrame/DataFrame decisions, schema drift, bookmarks, security, encryption, testing, and performance.
+- [Senior AWS Glue production grilling (10–15 years)](questions/02-senior-aws-glue-production-grilling.md) — evidence-based project deep dive, bookmark/replay correctness, Spark performance and cost claims, schema contracts, VPC/KMS security, CloudFormation deployment, and interviewer scoring.
 - [Event-driven data ingestion and orchestration](questions/02-event-driven-data-ingestion-and-orchestration.md) — SQS, Kinesis, EventBridge, DMS CDC, S3 notifications, Lambda, Step Functions, Glue/EMR integration, retries, DLQs, backpressure, and idempotent publication.
 - [Data lake catalog and query engineering](questions/03-aws-data-lake-catalog-and-query-engineering.md) — Glue Data Catalog, Athena, Redshift Spectrum, Lake Formation, partition projection, Parquet pruning, schema deployment, and governed access.
 
@@ -15,6 +16,7 @@
 - [S3, object storage, and safe publication — detailed answers](answers/01-s3-object-storage-and-safe-publication-answers.md)
 - [EMR and EMR Serverless — detailed answers](answers/02-emr-and-emr-serverless-engineering-answers.md)
 - [AWS Glue — detailed answers](answers/01-aws-glue-answers.md)
+- [Senior AWS Glue grilling — detailed interviewer answers and scoring rubric](answers/02-senior-aws-glue-production-grilling-answers.md)
 - [Event-driven ingestion and orchestration — detailed answers](answers/02-event-driven-data-ingestion-and-orchestration-answers.md)
 - [Data lake catalog and query engineering — detailed answers](answers/03-aws-data-lake-catalog-and-query-engineering-answers.md)
 
