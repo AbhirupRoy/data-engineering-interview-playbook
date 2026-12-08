@@ -48,3 +48,131 @@ Your design must address source and sink access, schema contracts, incremental p
 
 **Answer:** [Read the detailed answer](../answers/01-aws-glue-answers.md#q-aws-glue-002)
 
+<a id="q-aws-glue-003"></a>
+## Q-AWS-GLUE-003 — The Glue Job That Would Not Let Go of Its VPC IP Addresses
+
+**Difficulty:** Expert | **Type:** Production incident, IAM diagnosis, CloudFormation lifecycle, VPC networking
+
+### Candidate scenario
+
+Your team deploys short-lived AWS Glue Spark ETL jobs through CloudFormation. Each deployment creates a Glue job and associates it with a VPC connection so that the job can reach a private JDBC data source.
+
+To support parallel testing, the deployment pipeline creates and deletes CloudFormation stacks rapidly. The template does **not** set the `AWS::Glue::Job.Name` property, so CloudFormation assigns a generated physical name to each job.
+
+One deployment is deleted and another is created almost immediately. The new job does not start successfully. The subnet begins running short of available private IP addresses. Investigation shows that Glue-created elastic network interfaces (ENIs) from earlier runs are still visible in the subnet, and the cleanup path appears to have failed.
+
+The team reports the following observations:
+
+- The Glue job is associated with an IAM execution role that was also created or managed as part of the deployment pattern.
+- Some IAM permissions are scoped to a specific Glue job name/ARN rather than to a stable application-level naming pattern.
+- The newly created job has a different generated physical name from the previous deployment.
+- Stack deletion/recreation happens quickly, and the deployment team assumes deleting a stack should immediately free all IP addresses used by its Glue runs.
+- The team is unsure whether the failure is caused by the generated job name, the IAM role, CloudFormation resource deletion, Glue ENI cleanup, or simply delayed ENI release.
+
+**You are the senior engineer called into the incident. Do not assume the team's explanation is correct. Diagnose it.**
+
+Explain the sequence of events you believe is occurring, identify which assumptions you would challenge, and describe how you would prove the root cause before changing the template or IAM policy.
+
+### Deliberately flawed CloudFormation example
+
+This is a simplified diagnostic example, not a recommended deployment template. It intentionally omits the Glue job's explicit name and gives the execution role create/describe permissions without the corresponding ENI delete permission. It also shows a deployment permission scoped to a fixed job ARN even though the template does not create a predictably named job.
+
+```yaml
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Deliberately flawed Glue job lifecycle example
+
+Parameters:
+  GlueConnectionName:
+    Type: String
+  ScriptLocation:
+    Type: String
+  DeploymentRoleName:
+    Type: String
+    Description: Existing role used by the CloudFormation deployment pipeline
+
+Resources:
+  GlueExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: glue.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: GlueVpcPermissions-Incomplete
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:CreateNetworkInterface
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeSecurityGroups
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: arn:aws:s3:::example-data-bucket/*
+
+  GlueJob:
+    Type: AWS::Glue::Job
+    Properties:
+      # BUG: Name is omitted; CloudFormation generates the physical job name.
+      Role: !GetAtt GlueExecutionRole.Arn
+      GlueVersion: '5.0'
+      WorkerType: G.1X
+      NumberOfWorkers: 2
+      Command:
+        Name: glueetl
+        ScriptLocation: !Ref ScriptLocation
+        PythonVersion: '3'
+      Connections:
+        Connections:
+          - !Ref GlueConnectionName
+
+  # This policy is attached to the deployment principal, NOT the Glue
+  # runtime execution role. The fixed name may not match the generated job.
+  DeploymentGlueDeletePolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: DeleteOnlyExpectedGlueJob
+      Roles:
+        - !Ref DeploymentRoleName
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - glue:DeleteJob
+              - glue:GetJob
+            Resource: !Sub arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:job/orders-etl-prod
+```
+
+### Your investigation
+
+1. Draw the lifecycle from CloudFormation deployment, Glue job definition creation, Glue job run, ENI creation, job completion/failure, ENI deletion, and stack deletion. Which actor performs each operation?
+2. Does omitting `AWS::Glue::Job.Name` itself prevent Glue from deleting ENIs? Explain the difference between a generated Glue job physical name and the EC2 network-interface permissions used by the job execution role.
+3. Which IAM role is responsible for what: the CloudFormation deployment/execution role, the Glue job execution role, and the Glue service principal? Which role needs `glue:DeleteJob`, and which role needs `ec2:DeleteNetworkInterface`?
+4. Why is a policy scoped to `job/orders-etl-prod` unsafe or insufficient if the job is created with a generated physical name? What would happen during stack deletion or replacement?
+5. What happens if the Glue execution role can create an ENI but cannot delete it? Which CloudTrail events, Glue job states, EC2 network-interface descriptions/tags, and IAM denied events would you inspect?
+6. Could the ENIs simply be awaiting asynchronous cleanup after a job run? How would you distinguish delayed cleanup from a persistent authorization failure?
+7. What is the risk of deleting and recreating stacks rapidly while previous Glue runs are still active or cleaning up? Why is stack deletion not proof that every run's ENIs have already been released?
+8. How would you design stable naming, IAM scoping, CloudFormation dependencies, role lifecycle, and stack teardown to avoid recurrence?
+9. Would you use a wildcard Glue job ARN? If so, where and with what boundary conditions? What least-privilege alternative would you choose?
+10. What alarms, subnet IP headroom checks, deployment serialization/locking, cleanup verification, and runbook steps would you add?
+
+### Candidate deliverable
+
+Give the interviewer:
+- Your most likely root-cause hypotheses, ranked.
+- The exact IAM principal and API action you believe failed.
+- The evidence you would collect before making a change.
+- A corrected CloudFormation/IAM design.
+- A safe recovery and redeployment plan that does not manually delete an ENI still attached to an active Glue run.
+
+**Answer:** [Read the detailed diagnosis, corrected template, IAM separation, recovery plan, and follow-up answers](../answers/01-aws-glue-answers.md#q-aws-glue-003)
