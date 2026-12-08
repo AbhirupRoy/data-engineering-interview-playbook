@@ -6,6 +6,7 @@
 
 - [S3, object storage, and safe publication](questions/01-s3-object-storage-and-safe-publication.md) — POSIX differences, idempotent ingestion, and provider-aware S3/GCS dataset publication with manifests and conditional writes.
 - [EMR and EMR Serverless engineering](questions/02-emr-and-emr-serverless-engineering.md) — deployment-model choice, Spark resource tuning, Spot capacity, diagnostics, security, and cost.
+- [Service-agnostic PySpark: Glue to EMR portability](questions/01-aws-glue-interview-questions.md#q-aws-glue-002) — DataFrame versus DynamicFrame boundaries, Glue bookmark portability, platform adapters, dependency/runtime compatibility, and migration validation for EMR on EC2 and EMR Serverless.
 - [AWS Glue developer engineering](questions/01-aws-glue-interview-questions.md) — DynamicFrame/DataFrame decisions, schema drift, bookmarks, security, encryption, testing, and performance.
 - [Senior AWS Glue production grilling (10–15 years)](questions/02-senior-aws-glue-production-grilling.md) — evidence-based project deep dive, bookmark/replay correctness, Spark performance and cost claims, schema contracts, VPC/KMS security, CloudFormation deployment, and interviewer scoring.
 - [AWS Glue video-call elimination round — questions and interviewer answers](questions/03-aws-glue-video-call-elimination-round.md) — five time-boxed verbal scenarios with follow-up probes, expected answers, red flags, scoring and elimination signals on the same page.
