@@ -82,7 +82,7 @@ Resources:
     Properties:
       # No explicit Name property is configured.
       Role: !GetAtt GlueExecutionRole.Arn
-      GlueVersion: '5.0'
+      GlueVersion: '6.1'
       WorkerType: G.1X
       NumberOfWorkers: 2
       Command:
