@@ -1,25 +1,25 @@
-# AWS Glue VPC ENI Cleanup, IAM Roles, and CloudFormation Lifecycle
+# AWS Glue Production Incident: Job Startup Failures and Resource Lifecycle
 
 <a id="q-aws-glue-003"></a>
-## Q-AWS-GLUE-003 — The Glue Job That Would Not Let Go of Its VPC IP Addresses
+## Q-AWS-GLUE-003 — The Jobs That Suddenly Stopped Starting
 
-**Difficulty:** Expert | **Type:** Production incident, IAM diagnosis, CloudFormation lifecycle, VPC networking
+**Difficulty:** Expert | **Type:** Open-ended production troubleshooting, IAM, CloudFormation, resource lifecycle
 
 ### Candidate scenario
 
-Your team deploys short-lived AWS Glue Spark ETL jobs through CloudFormation. Each job uses a Glue connection to reach a private JDBC database in a VPC. Glue creates elastic network interfaces (ENIs) in the selected subnet for the job's network access. Those ENIs consume subnet IP addresses.
+Your team deploys short-lived AWS Glue Spark ETL jobs through CloudFormation. The jobs access a private JDBC data source. To support parallel testing, the deployment pipeline creates and deletes CloudFormation stacks rapidly. The template does not explicitly set `AWS::Glue::Job.Name`.
 
-The deployment pipeline creates and deletes CloudFormation stacks rapidly to support parallel testing. The template does not set `AWS::Glue::Job.Name`, so CloudFormation assigns a generated physical name. A stack is deleted and another is created almost immediately.
+After several rounds of deployment and teardown, a new set of jobs that had previously run successfully starts failing during startup with infrastructure/resource-allocation errors. The failures are intermittent at first, then become frequent. Retrying the same job does not reliably help. The application code has not changed.
 
-One day, new Glue job runs begin failing with subnet IP exhaustion. You find ENIs from previous Glue runs still present. The team says:
+The platform team reports that the previous stacks were deleted and that the new jobs have different generated physical names. Someone proposes this explanation:
 
-> "The old stack was deleted. The new job got a different generated name. The IAM role was associated with the old job name, so it did not recognize the new Glue job and could not delete the old job. The old job's ENIs therefore remained attached and consumed the subnet IPs."
+> "The IAM role was associated with the old job name. When CloudFormation created the next job with a different generated name, the role did not recognize it. The old job could not be deleted, so something from the old deployment is blocking the new one."
 
-You are the senior engineer called into the incident. **Do not accept the team's explanation at face value.** It may contain more than one failure, and it may confuse Glue job-definition deletion with EC2 network-interface cleanup.
+You are the senior engineer called into the incident. **You are not initially told which AWS resource is exhausted, which API call failed, or whether the team's IAM explanation is correct.** Start by asking for the evidence you need. Think aloud and explain how you would isolate the failing layer before changing the template or permissions.
 
 ### Your task
 
-Explain what you think happened, what you would challenge in the team's explanation, and how you would prove the root cause before changing IAM or CloudFormation.
+Explain your investigation from first principles. Do not jump straight to IAM or assume that the generated name is causal. State the first evidence you would request, the hypotheses you would test, and how you would prove the root cause.
 
 Address these areas:
 
@@ -34,14 +34,9 @@ Address these areas:
 9. Design a safe recovery and redeployment process. Would you manually delete the ENIs?
 10. What monitoring and deployment guardrails would prevent recurrence?
 
-### Deliberately flawed CloudFormation example
+### Optional diagnostic artifacts — reveal after the candidate's initial hypothesis
 
-The following is a teaching example containing **two independent defects**. It is intentionally not production-ready.
-
-- The Glue job name is omitted, so CloudFormation generates its physical name.
-- The execution role can create and describe ENIs but is missing `ec2:DeleteNetworkInterface`.
-
-The separate deployment-role policy shown after the template is also incorrectly scoped to a fixed job name, so it may not authorize deletion of a generated-name job. Notice that this is a different role and permission path from ENI cleanup.
+Do not show these artifacts in the opening minute. First ask the candidate what evidence they need. Then provide the following simplified CloudFormation template and deployment-role policy as an investigation artifact. Ask the candidate to review them without telling them what is wrong. The template is intentionally incomplete and is not production-ready.
 
 ```yaml
 AWSTemplateFormatVersion: '2010-09-09'
@@ -85,7 +80,7 @@ Resources:
   GlueJob:
     Type: AWS::Glue::Job
     Properties:
-      # BUG 1: Name is omitted; CloudFormation generates the physical name.
+      # No explicit Name property is configured.
       Role: !GetAtt GlueExecutionRole.Arn
       GlueVersion: '5.0'
       WorkerType: G.1X
@@ -116,6 +111,6 @@ Example of the **separate, flawed deployment-role policy** (not an inline policy
 
 ### Interviewer instruction
 
-Do not reveal the answer or the two defects initially. Ask the candidate to reason aloud, draw the identity/permission boundaries, and request the evidence they would collect. If they immediately blame the generated job name for ENI deletion, probe whether they understand that Glue job deletion and EC2 ENI deletion are separate API operations.
+Begin with only the scenario. Do not say subnet, IP exhaustion, ENI, network interface, `DeleteNetworkInterface`, or the expected IAM permission. Do not display the templates until the candidate has explained their initial investigation plan. If they focus on generated job names, ask: Which exact AWS API call do you believe is failing, and which principal makes it? If they mention networking, ask them to quantify capacity and explain the cleanup lifecycle. The aim is to see whether they independently discover the network-resource exhaustion path and distinguish it from job-definition deletion.
 
 **Answer:** [Detailed diagnosis, corrected CloudFormation template, IAM policy separation, recovery, follow-ups and scoring rubric](../answers/05-glue-vpc-eni-cleanup-iam-cloudformation-answers.md#q-aws-glue-003)
