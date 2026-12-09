@@ -2,6 +2,7 @@
 
 <a id="q-aws-glue-001"></a>
 ## Q-AWS-GLUE-001 — Choose Between Glue DynamicFrames and Spark DataFrames; Secure the Job
+**Ask it directly:** “You have semi-structured S3 records with inconsistent field types and optional columns. You need to normalize them, join reference data, and publish a stable Parquet contract. Would you use DynamicFrames, DataFrames, or both? Walk me through the boundary you would choose, how you resolve ambiguous types, and how you prevent schema drift or security gaps from reaching production.”
 
 **Difficulty:** Advanced | **Type:** Design, implementation, and operational reasoning
 
@@ -25,6 +26,7 @@ Explain when you would use a Glue DynamicFrame versus a Spark DataFrame, how you
 
 <a id="q-aws-glue-002"></a>
 ## Q-AWS-GLUE-002 — Design a Service-Agnostic PySpark Job That Can Move from Glue to EMR
+**Ask it directly:** “We must run this PySpark workload on Glue now, but may move it later to EMR on EC2 or EMR Serverless without rewriting the business transformations. Design the code and deployment boundary. Show me what remains reusable, what is Glue-specific, and how you preserve incremental correctness when Glue bookmarks are no longer available.”
 
 **Difficulty:** Expert | **Type:** Architecture, portability, migration, and implementation
 
