@@ -198,7 +198,7 @@ Test injected crashes after each file upload, after all uploads but before manif
 
 ## Progressive follow-up answers
 
-The following sections map to the three question IDs in the [S3 and object-storage question collection](../questions/01-s3-object-storage-and-safe-publication.md).
+The following sections map to the three question IDs in the [S3 and object-storage question collection](../questions/s3-questions.md).
 
 <a id="q-aws-s3-001-follow-ups"></a>
 
@@ -235,10 +235,3 @@ The following sections map to the three question IDs in the [S3 and object-stora
 7. **Concurrent corrections:** Give each correction a new immutable revision with source version and reason. Serialize or conditionally publish the winning revision according to a defined source precedence rule; never overwrite the prior manifest. Keep a revision history so readers can pin a consistent snapshot.
 8. **Failure/concurrency tests:** Inject crashes after every upload and commit boundary, lost acknowledgements, missing/corrupt objects, stale writer resumes, simultaneous create-only attempts, failed compare-and-swap, and cleanup races. Assert that readers see either the old committed revision or the new complete revision, never a partial mixture.
 
-
-
----
-
-<!-- Consolidated from 05-aws-cloud/answers/02-emr-and-emr-serverless-engineering-answers.md; original answer content retained. -->
-
-# EMR and EMR Serverless — Detailed Answers
