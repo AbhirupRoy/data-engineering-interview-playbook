@@ -576,16 +576,12 @@ Do not reveal the expected architecture before the candidate answers. Ask for th
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/04-aws-glue-job-types-runtime-cloudformation-cicd.md; candidate-facing prompts retained. -->
+<!-- Consolidated from 05-aws-cloud/questions/04-aws-glue-job-types-runtime-cloudformation-cicd.md; candidate-facing questions and follow-ups retained. -->
 
 # AWS Glue — Job Types, Runtime, CloudFormation and CI/CD Interview Questions
 
 **Audience:** 10–15 years of data engineering experience  
 **Version checked:** 8 December 2026. Re-check AWS documentation before production use.
-
-## 7. Interview grilling pack — CI/CD and CloudFormation claims
-
-Ask for sequence, artifacts, evidence and personal contribution. Do not accept a service-name list as proof.
 
 <a id="q-glue-cicd-001"></a>
 ### Q-GLUE-CICD-001 — Draw the pipeline you personally built
@@ -597,7 +593,11 @@ Ask for sequence, artifacts, evidence and personal contribution. Do not accept a
 2. Which stages run tests, dependency checks, CloudFormation validation, deployment and data-quality checks?
 3. How do you prove production runs the exact artifact tested in lower environments?
 
-**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-001)<a id="q-glue-cicd-002"></a>
+**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-001)
+
+---
+
+<a id="q-glue-cicd-002"></a>
 ### Q-GLUE-CICD-002 — CloudFormation updated the job, but the script did not change
 
 **Prompt:** Deployment succeeds and the Glue job definition shows new configuration, but the run still executes old Python logic. Diagnose it.
@@ -607,7 +607,11 @@ Ask for sequence, artifacts, evidence and personal contribution. Do not accept a
 2. How do you prevent stale S3 artifacts or wrong environment prefixes?
 3. How do you prove which script/dependencies a run used?
 
-**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-002)<a id="q-glue-cicd-003"></a>
+**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-002)
+
+---
+
+<a id="q-glue-cicd-003"></a>
 ### Q-GLUE-CICD-003 — Dependencies work locally but fail in Glue 6.1
 
 **Prompt:** A package worked on a developer laptop and Glue 5.0. After moving to Glue 6.1, import errors or native-library failures occur. Explain investigation and prevention.
@@ -617,7 +621,11 @@ Ask for sequence, artifacts, evidence and personal contribution. Do not accept a
 2. How do you package/promote wheels, zip files and JARs? What does a platform-specific wheel tag mean?
 3. Would you install latest packages from PyPI at every job start?
 
-**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-003)<a id="q-glue-cicd-004"></a>
+**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-003)
+
+---
+
+<a id="q-glue-cicd-004"></a>
 ### Q-GLUE-CICD-004 — Change set wants to replace a resource or broaden IAM
 
 **Prompt:** A routine release unexpectedly proposes resource replacement or broad IAM policy changes. Deadline is near. What do you do?
@@ -627,7 +635,11 @@ Ask for sequence, artifacts, evidence and personal contribution. Do not accept a
 2. How do you separate Glue execution role from CI deployment role?
 3. How do you handle secrets, KMS, S3 and cross-account access without AdministratorAccess?
 
-**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-004)<a id="q-glue-cicd-005"></a>
+**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-004)
+
+---
+
+<a id="q-glue-cicd-005"></a>
 ### Q-GLUE-CICD-005 — Stack rollback completed, but data is duplicated
 
 **Prompt:** A Glue job writes part of a batch, advances its bookmark, then a downstream step fails. CloudFormation rolls back. The next run duplicates or misses data. Explain why and design recovery.
@@ -637,7 +649,11 @@ Ask for sequence, artifacts, evidence and personal contribution. Do not accept a
 2. How do you identify incomplete batch and bookmark/checkpoint position?
 3. How do you replay without double-publishing to S3 or Snowflake?
 
-**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-005)<a id="q-glue-cicd-006"></a>
+**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-005)
+
+---
+
+<a id="q-glue-cicd-006"></a>
 ### Q-GLUE-CICD-006 — What did you test before promoting a Glue runtime?
 
 **Prompt:** Your team upgrades 25 production jobs. What evidence is required before production?
@@ -647,7 +663,11 @@ Ask for sequence, artifacts, evidence and personal contribution. Do not accept a
 2. How do you test correctness/performance with representative data?
 3. What if unit tests pass but production-scale skew, permissions or VPC connectivity fail?
 
-**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-006)<a id="q-glue-cicd-007"></a>
+**Answer:** [Interviewer answer and scoring](../answers/aws-cloud-interview-answers.md#q-glue-cicd-006)
+
+---
+
+<a id="q-glue-cicd-007"></a>
 ### Q-GLUE-CICD-007 — Environment configuration and drift
 
 **Prompt:** DEV and PROD have different buckets, roles, connections, secrets and worker counts. A developer changed production manually in the console. How do you restore control safely?
