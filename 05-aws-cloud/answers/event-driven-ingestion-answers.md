@@ -104,7 +104,7 @@ Set concurrency based on downstream capacity, not solely on how quickly the trig
 
 Do not let downstream consumers infer that a batch is committed by listing a prefix while a producer is still writing. Write to an immutable attempt prefix, validate schema and business counts, and publish a manifest or use a transactional table format/catalog commit. Consumers should read only committed manifests/table snapshots.
 
-This complements the repository's [S3 safe-publication question](01-s3-object-storage-and-safe-publication-answers.md#q-aws-obj-001); it does not replace it. The key distinction is that event delivery starts work, while a commit protocol defines when a dataset is ready for readers.
+This complements the repository's [S3 safe-publication question](s3-answers.md#q-aws-obj-001); it does not replace it. The key distinction is that event delivery starts work, while a commit protocol defines when a dataset is ready for readers.
 
 ### 9. Security and observability
 
