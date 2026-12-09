@@ -125,3 +125,14 @@ A later structural review identified Q-AWS-OBJ-001 (S3/GCS object publication) a
 
 | Current session — cross-engine SQL tuning interview question | Monthly product/category revenue; threshold-before-ranking; deterministic top-N; shared Spark SQL and Snowflake query; physical-plan tuning, SCD2 correctness, join fan-out, and late-data handling | Added Q-SQL-TUNE-001 with a separate detailed answer and reciprocal explicit anchors. The sample SQL is instructional and was not executed against Spark or Snowflake in this contribution. |
 | Current session — lakehouse table-format selection | Compare Iceberg, Delta Lake, and Hudi for multi-engine CDC workloads; metadata/commit models, delete representations, incremental/CDC semantics, protocol compatibility, maintenance, and interoperability testing | Added Q-LAKE-FORMAT-001 with a separate detailed answer and reciprocal explicit anchors. The comparison is version-sensitive and instructional; no Spark, Flink, Trino, Iceberg, Delta, or Hudi runtime was executed in this contribution. |
+
+## AWS / Cloud consolidation — 9 December 2026
+
+The AWS / Cloud topic has been consolidated into two primary navigation files:
+
+- `05-aws-cloud/questions/aws-cloud-interview-questions.md` — candidate-facing content moved from all 10 original AWS question files.
+- `05-aws-cloud/answers/aws-cloud-interview-answers.md` — detailed content moved from all 8 original answer files, plus the interviewer-only answer key and scoring rubric formerly embedded in the Glue video-call question file.
+
+The migration preserves the original primary question IDs and answer-section anchors, progressive follow-ups, code/YAML/JSON examples, tables, scoring rubrics, red flags, references, and cross-topic references. The original 10 question paths and 8 answer paths remain as compatibility pointer files with legacy anchors so existing repository links and bookmarks continue to resolve.
+
+The AWS topic README and master index now point to the consolidated collections. This was a structural move only: technical content was not intentionally rewritten as part of the consolidation. The new consolidated question and answer files were created on `main`; compatibility pointers and indexes were updated directly on `main`. Link and ID validation remains a final verification step before this topic is marked complete.
