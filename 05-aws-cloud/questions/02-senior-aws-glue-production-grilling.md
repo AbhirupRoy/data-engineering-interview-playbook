@@ -1,28 +1,5 @@
-# Moved: AWS / Cloud Interview Questions
+# Moved: AWS Glue Senior Production Grilling
 
-This legacy path is retained for bookmarks and inbound links. The complete candidate-facing collection is in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
+This legacy path is retained for bookmarks. All senior production-grilling questions are now grouped in [AWS Glue — Interview Questions](aws-glue-questions.md).
 
-<a id="q-aws-glue-sr-001"></a>
-
-[Open q-aws-glue-sr-001 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-sr-001)
-
-<a id="q-aws-glue-sr-002"></a>
-
-[Open q-aws-glue-sr-002 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-sr-002)
-
-<a id="q-aws-glue-sr-003"></a>
-
-[Open q-aws-glue-sr-003 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-sr-003)
-
-<a id="q-aws-glue-sr-004"></a>
-
-[Open q-aws-glue-sr-004 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-sr-004)
-
-<a id="q-aws-glue-sr-005"></a>
-
-[Open q-aws-glue-sr-005 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-sr-005)
-
-<a id="q-aws-glue-sr-006"></a>
-
-[Open q-aws-glue-sr-006 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-sr-006)
-
+[Open the AWS Glue senior grilling section](aws-glue-questions.md#q-aws-glue-sr-001)
