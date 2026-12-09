@@ -1,8 +1,5 @@
-# Moved: AWS / Cloud Interview Questions
+# Moved: Amazon EMR and EMR Serverless Questions
 
-This legacy path is retained for bookmarks and inbound links. The complete candidate-facing collection is in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
+This legacy path is retained for bookmarks. The complete candidate-facing collection is in [Amazon EMR and EMR Serverless — Interview Questions](emr-questions.md).
 
-<a id="q-aws-emr-001"></a>
-
-[Open q-aws-emr-001 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-emr-001)
-
+[Open EMR question](emr-questions.md#q-aws-emr-001)
