@@ -3,6 +3,7 @@
 <a id="q-spark-stream-002"></a>
 
 ## Q-SPARK-STREAM-002 — Design a Stateful Structured Streaming Pipeline
+**Ask it directly:** “You process clickstream events into 10-minute event-time aggregates. Events can be duplicated, arrive out of order, and be as much as 45 minutes late. Design the watermark, deduplication, state and output strategy. Explain what happens to late events at the boundary and how you prove state remains bounded after restart.”
 
 **Difficulty:** Senior  
 **Category:** Structured Streaming correctness and state management  
