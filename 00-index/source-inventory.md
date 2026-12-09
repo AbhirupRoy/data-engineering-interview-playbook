@@ -136,3 +136,19 @@ The AWS / Cloud topic has been consolidated into two primary navigation files:
 The migration preserves the original primary question IDs and answer-section anchors, progressive follow-ups, code/YAML/JSON examples, tables, scoring rubrics, red flags, references, and cross-topic references. The original 10 question paths and 8 answer paths remain as compatibility pointer files with legacy anchors so existing repository links and bookmarks continue to resolve.
 
 The AWS topic README and master index now point to the consolidated collections. This was a structural move only: technical content was not intentionally rewritten as part of the consolidation. The new consolidated question and answer files were created on `main`; compatibility pointers and indexes were updated directly on `main`. Link and ID validation remains a final verification step before this topic is marked complete.
+
+
+## AWS technology-level consolidation — 9 December 2026
+
+The AWS-wide question and answer collections were too broad for the required navigation model. The user clarified that every technology must have one candidate-facing question file and one separate interviewer-answer file, with related questions grouped into sections inside those files.
+
+Completed and verified as present on `main`:
+- AWS Glue: `05-aws-cloud/questions/aws-glue-questions.md` and `05-aws-cloud/answers/aws-glue-answers.md`. Includes Glue fundamentals, service-agnostic PySpark migration, senior production grilling, five video-call elimination scenarios, seven job-type/runtime/CloudFormation/CI/CD questions, and the VPC/ENI lifecycle incident.
+- Amazon S3: `05-aws-cloud/questions/s3-questions.md` and `05-aws-cloud/answers/s3-answers.md`. Includes three primary questions and their follow-up answer sections.
+
+The Glue question and answer anchors were cross-checked after correcting the five video-call answer IDs. The S3 question/answer anchor links were also checked. Legacy Glue and S3 paths now redirect to the technology-specific collections.
+
+Not yet complete:
+- EMR/EMR Serverless, event-driven ingestion, data lake/catalog/query engineering, and Step Functions/Lambda still need their own technology-level question/answer pairs.
+- The broad AWS files remain as retained archive/recovery sources and are not the preferred navigation entry point.
+- A repository-wide link audit and content-by-content source/target losslessness audit has not yet been completed. Do not describe the entire AWS migration as complete.
