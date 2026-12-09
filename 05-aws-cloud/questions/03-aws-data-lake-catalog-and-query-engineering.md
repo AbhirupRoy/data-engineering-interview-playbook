@@ -1,8 +1,5 @@
-# Moved: AWS / Cloud Interview Questions
+# Moved: AWS Data Lake, Catalog and Query Engineering Questions
 
-This legacy path is retained for bookmarks and inbound links. The complete candidate-facing collection is in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
+This legacy path is retained for bookmarks. The candidate-facing collection is in [AWS Data Lake, Catalog and Query Engineering — Interview Questions](data-lake-catalog-questions.md).
 
-<a id="q-aws-lake-001"></a>
-
-[Open q-aws-lake-001 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-lake-001)
-
+[Open data lake question](data-lake-catalog-questions.md#q-aws-lake-001)
