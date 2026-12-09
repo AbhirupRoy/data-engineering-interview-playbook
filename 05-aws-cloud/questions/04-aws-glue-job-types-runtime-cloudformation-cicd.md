@@ -42,15 +42,118 @@ Calling these “four job types” is understandable when Spark batch and stream
 - Glue 6.1 defaults new Spark jobs without an explicit worker type to Graviton/arm64. Validate native libraries and wheel architecture.
 - Test correctness, performance, permissions, network connectivity and replay before promotion.
 
-## 3. Worker and capacity models
+## 3. Worker types, DPU defaults, driver/executor sizing and limits
 
-**Spark:** G workers are general purpose (G.1X through G.16X); R workers are memory optimized (R.1X through R.8X), subject to Glue version and Region. Graviton variants use the .GRAVITON suffix on supported Glue 6.0+ configurations. Streaming supports a narrower worker matrix; AWS documents G.1X.GRAVITON and G.2X.GRAVITON for Graviton streaming.
+This is a frequent senior-interview trap: **DPU, worker, executor, core and task are not interchangeable units.** A DPU describes a Glue capacity unit; a worker is a provisioned node; a Spark executor is a JVM process; an executor core is a concurrent task slot (approximately one task per core); a task processes one partition in a stage.
 
-For Spark, normally set WorkerType plus NumberOfWorkers. Do not also set MaxCapacity on the same job. MaxCapacity is the older capacity model.
+### 3.1 Spark worker types
 
-**Python Shell:** uses MaxCapacity, not Spark WorkerType / NumberOfWorkers. Documented values are 0.0625 or 1.0 DPU. There is no Spark executor fleet.
+A standard DPU represents 4 vCPUs and 16 GB memory. An R worker uses memory-optimized DPUs (M-DPUs): 4 vCPUs and 32 GB per M-DPU. Disk figures below are approximate provisioned / free local disk from AWS documentation; they are not durable storage.
 
-**Ray:** uses WorkerType Z.2X and NumberOfWorkers in the documented Glue for Ray model. Do not copy G/R Spark worker types into Ray. Ray uses M-DPUs.
+| Worker type | DPU per worker | vCPU per worker | Memory per worker | Local disk (approx.) | Typical fit / availability |
+|---|---:|---:|---:|---:|---|
+| G.025X | 0.25 DPU | 2 | 4 GB | 84 / 34 GB free | Low-volume Spark Streaming only; Glue 3.0+ |
+| G.1X | 1 DPU | 4 | 16 GB | 94 / 44 GB free | General-purpose Spark batch; common starting point |
+| G.2X | 2 DPUs | 8 | 32 GB | 138 / 78 GB free | More CPU/memory per executor |
+| G.4X | 4 DPUs | 16 | 64 GB | 256 / 230 GB free | Large joins, aggregations and heavier transformations; Glue 3.0+ in supported Regions |
+| G.8X | 8 DPUs | 32 | 128 GB | 512 / 485 GB free | Large, demanding Spark workloads; Glue 3.0+ in supported Regions |
+| G.12X | 12 DPUs | 48 | 192 GB | 768 / 741 GB free | Very large batch workloads; Glue 4.0+ in supported Regions |
+| G.16X | 16 DPUs | 64 | 256 GB | 1,024 / 996 GB free | Largest general-purpose batch worker; Glue 4.0+ in supported Regions |
+| R.1X | 1 M-DPU | 4 | 32 GB | 94 / 44 GB free | Memory-heavy batch workloads; Glue 4.0+ in supported Regions |
+| R.2X | 2 M-DPUs | 8 | 64 GB | 138 / 78 GB free | Memory-heavy joins, aggregations and caching |
+| R.4X | 4 M-DPUs | 16 | 128 GB | 256 / 230 GB free | Large memory-heavy workloads |
+| R.8X | 8 M-DPUs | 32 | 256 GB | 512 / 485 GB free | Very large memory-heavy workloads |
+
+AWS documents one Spark executor per G/R worker for these worker types. G.025X is a special low-volume streaming option; do not assume it is available for batch jobs. R workers trade a higher memory-to-vCPU ratio for memory-intensive workloads; they are not a generic cure for skew or inefficient joins. G.12X/G.16X and R workers can have higher startup latency.
+
+**Graviton:** On Glue 6.0+, supported G/R worker types can use the `.GRAVITON` suffix (arm64), with the same advertised DPU/vCPU/memory shape. Streaming on Graviton supports only G.1X.GRAVITON and G.2X.GRAVITON in the documented matrix. Without the suffix, the corresponding worker type is x86. Validate Python wheel ABI, native libraries, JNI and connector binaries for arm64. Regional/account availability must be checked.
+
+### 3.2 Which capacity setting applies to each job type?
+
+| Job command | Capacity setting | Documented baseline/default | What it means |
+|---|---|---|---|
+| `glueetl` Spark batch | `WorkerType` + `NumberOfWorkers` | No universal DPU default should be assumed; set both explicitly. Console/usage-profile defaults can differ. | Total configured worker capacity is derived from worker size × worker count. |
+| `gluestreaming` Spark streaming | `WorkerType` + `NumberOfWorkers` | Same worker model; G.025X is available for low-volume streaming. | Capacity is long-lived; size for sustained state, throughput and micro-batch latency, not just batch input size. |
+| `pythonshell` | `MaxCapacity` | 0.0625 DPU by default; supported values are 0.0625 or 1 DPU. | Single managed Python environment; no Spark driver/executor fleet. |
+| `glueray` | `WorkerType: Z.2X` + `NumberOfWorkers` | No Spark DPU default; specify worker count and, if needed, `--min-workers`. | Each Z.2X is 2 M-DPUs, 8 vCPUs, 64 GB and up to 8 Ray workers. Ray is not Spark. |
+
+**Legacy capacity model:** For Glue 1.0 and earlier, Spark jobs used the `Standard` worker / `MaxCapacity` model. The API documents 2–100 DPUs for Spark ETL/streaming in that legacy model, with a 10-DPU default. Do not apply that legacy default to a modern Glue 2.0+ job configured with `WorkerType` and `NumberOfWorkers`. For modern Spark jobs, omit `MaxCapacity`; do not combine it with `WorkerType`/`NumberOfWorkers`.
+
+**Defaults are not the same as limits.** AWS Glue usage profiles can set an administrator-defined default, minimum, maximum and allowed worker types. Those profile values are policy controls for users assigned to the profile, not universal service defaults. For reproducible IaC, explicitly specify `WorkerType` and `NumberOfWorkers` for Spark, `MaxCapacity` for Python Shell, and `Z.2X` plus `NumberOfWorkers` for eligible Ray jobs.
+
+### 3.3 Spark driver and executor calculation
+
+For Glue 3.0+ Spark jobs, AWS Prescriptive Guidance describes one worker as reserved for the Spark driver. The remaining workers host Spark executors. Each G/R worker provides one executor; the executor's advertised core capacity follows the worker vCPU count.
+
+For a fixed-size Spark job, use this as the planning calculation:
+
+```text
+driver_workers          = 1
+executor_workers        = NumberOfWorkers - 1
+executors_per_worker    = 1
+executor_count          = NumberOfWorkers - 1
+executor_cores          = vCPUs_per_worker
+total_executor_cores    = (NumberOfWorkers - 1) * vCPUs_per_worker
+approx_task_slots       = total_executor_cores
+configured_DPU          = NumberOfWorkers * DPU_per_worker
+configured_M_DPU        = NumberOfWorkers * M_DPU_per_worker   # R workers
+```
+
+The driver is not an executor and does not contribute executor task slots. The driver worker still consumes a worker allocation and contributes to configured capacity. The calculation is a sizing model, not a guarantee that every slot is busy: actual executor allocation, Spark settings, dynamic/managed scaling, task count, skew and available partitions determine observed parallelism. A stage with 10 tasks cannot use 100 available task slots.
+
+**Worked examples (fixed worker count, no scaling):**
+
+| Configuration | Configured worker capacity | Driver | Executors | Cores per executor | Approx. concurrent executor task slots |
+|---|---:|---:|---:|---:|---:|
+| G.1X × 10 workers | 10 DPU; 40 vCPU; 160 GB nominal worker memory | 1 × G.1X | 9 | 4 | 36 |
+| G.2X × 10 workers | 20 DPUs; 80 vCPU; 320 GB nominal worker memory | 1 × G.2X | 9 | 8 | 72 |
+| G.4X × 10 workers | 40 DPUs; 160 vCPU; 640 GB nominal worker memory | 1 × G.4X | 9 | 16 | 144 |
+| R.2X × 10 workers | 20 M-DPUs; 80 vCPU; 640 GB nominal worker memory | 1 × R.2X | 9 | 8 | 72 |
+| G.025X × 10 workers (streaming only) | 2.5 DPU; 20 vCPU; 40 GB nominal worker memory | 1 × G.025X | 9 | 2 | 18 (planning estimate; verify actual runtime) |
+
+Memory in this table is the worker's advertised physical memory, **not** the Spark executor heap size. Spark reserves memory for the OS, JVM overhead, off-heap/native use, Python workers and Glue runtime components. Do not tell an interviewer that a G.1X executor has a 16-GB Spark heap. Obtain actual executor/driver memory from Spark UI, Spark configuration and runtime metrics.
+
+**Example calculation — G.1X, 10 workers:**
+
+- Total configured capacity = 10 workers × 1 DPU = 10 DPU.
+- One worker is assigned to the driver.
+- Executor workers = 10 − 1 = 9.
+- One executor per worker gives 9 executors.
+- Each G.1X executor has 4 vCPUs, so approximate task slots = 9 × 4 = 36.
+- A sensible initial partition target for a well-balanced stage might be a multiple of 36 (for example 72–144 tasks to allow more than one wave), but partition sizing must consider bytes per partition, skew, task duration and shuffle cost. It is not a fixed AWS rule.
+
+**Managed scaling / auto scaling changes the arithmetic during a run.** With managed scaling profile `balanced`, AWS says the run starts with one executor, keeps at least one executor, and can grow up to `NumberOfWorkers - 1` because one worker hosts the driver. Therefore, the table above is the configured maximum shape, not necessarily the resources used from minute one. Inspect actual executor counts and worker allocation over time in Spark UI/CloudWatch. Do not multiply the maximum worker count by cores and claim all those slots were present throughout the run.
+
+### 3.4 Minimums, maximums and how to choose assignments
+
+- The Glue usage-profile parameter for Number of workers has a minimum allowed value of 1; an administrator can configure a lower/higher policy maximum and a default. The profile maximum is not the same thing as the account's Glue service quota.
+- For a useful distributed Spark cluster, plan for at least **2 workers**: one driver worker plus at least one executor worker. A value of 1 is not a useful parallel Spark fleet and leaves no executor worker under the driver-reservation model.
+- There is no single safe maximum worker count to memorize for every account, Region, Glue version and worker type. The effective maximum is constrained by the job/API validation, supported worker/Glue/Region combinations, usage profile, account-level concurrent DPU quota, VPC subnet IP availability and service capacity. Request quota increases where supported; do not treat an old whitepaper's example limits as universal hard limits.
+- AWS guidance has historically used examples such as 299 G.1X workers or 149 G.2X workers for sizing illustrations. Those are not a substitute for checking the current account/Region quotas and API validation, and they should not be generalized to G.4X/G.8X/G.12X/G.16X or R workers.
+- For Python Shell, the documented capacity choices are exactly 0.0625 or 1 DPU; it has no worker-count or executor calculation.
+- For Ray, each Z.2X worker has 8 Ray workers (one per vCPU); `NumberOfWorkers` is the available worker-node count and `--min-workers` sets a minimum. Ray's autoscaler and M-DPU quota govern its usable capacity; do not apply Spark's driver-plus-executors formula to Ray.
+- For Spark Streaming, G.025X is available for low-volume jobs, while other worker types follow the Spark worker model. Choose capacity from sustained input rate, state-store size, micro-batch duration, checkpoint/storage throughput and backlog recovery requirements.
+
+**Sizing method expected from a senior engineer:**
+
+1. Start from measured input volume and format/splittability, not just compressed S3 size.
+2. Inspect the actual number of input partitions and stage tasks; one large unsplittable gzip object can leave most executors idle.
+3. Estimate parallel slots from the worker shape, then provide enough partitions for multiple task waves without creating tiny-task overhead.
+4. Measure peak executor memory, shuffle spill, GC, skew, disk pressure, source/target throughput and driver memory separately.
+5. Increase worker count when there is enough parallel work; increase worker size when per-executor CPU/memory/disk requirements justify it. Consider R workers only when evidence points to memory pressure.
+6. Run controlled tests at two or more configurations and compare elapsed time, failure rate and cost per successfully processed unit. Do not assume doubling workers halves runtime.
+
+**Interview calculation prompt:** “A Glue 5/6 Spark batch job is configured as G.2X with 12 workers. Calculate configured DPUs, driver workers, executor count, cores per executor and theoretical concurrent task slots. Then explain why the Spark UI may show fewer active tasks.”
+
+**Expected calculation:** 12 × 2 = 24 DPUs; 1 driver worker; 11 executor workers; 11 executors; 8 cores per executor; 88 theoretical task slots. Fewer active tasks can result from fewer input/shuffle partitions, skew, stage dependencies, source throttling, insufficient parallelism, idle time between micro-batches, or executor scaling not yet reaching the configured maximum.
+
+**Do not accept these shortcuts:**
+- “10 workers means 10 executors.” Under the Glue 3.0+ driver-reservation planning model, 10 workers means 1 driver worker + up to 9 executor workers.
+- “10 G.2X workers means 10 DPUs.” It means 20 DPUs.
+- “R.2X is 2 DPUs with 32 GB.” It is 2 M-DPUs, 8 vCPUs and 64 GB.
+- “A DPU is an executor.” DPU is a capacity accounting unit.
+- “More workers always improve performance.” Not if the workload has too few partitions, skew, a serial bottleneck or source/target limits.
+- “The maximum is always 299.” Maximum usable workers are constrained by the current API, account, Region, quotas, profile and network capacity.
 
 ## 4. CloudFormation reference — four modes and engine-specific parameters
 
