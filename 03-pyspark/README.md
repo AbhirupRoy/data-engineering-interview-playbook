@@ -2,19 +2,15 @@
 
 **Scope:** Distributed data processing with Spark, from the execution model to production-scale performance and reliability.
 
-## Question collections
+## Consolidated question collection
 
-- [Spark execution, performance, and testing](questions/01-spark-execution-performance-and-testing.md) — job/stage/task execution, skewed joins, partition sizing, PySpark tests, window execution, Python UDF overhead, and streaming recovery semantics.
-- [Serialization and schema contracts](questions/02-pyspark-serialization-and-schema.md) — Py4J, Python workers, pickle/closure serialization, UDF boundaries, Scala trade-offs, and schema-on-read versus schema-on-write.
-- [Structured Streaming state, watermarks, and late data](questions/03-structured-streaming-state-and-watermarks.md) — event-time windows, lateness guarantees, state cleanup, deduplication, stream-stream joins, checkpoint compatibility, and state observability.
-- [PySpark video-call elimination round — questions and interviewer answers](questions/04-pyspark-video-call-elimination-round.md) — five time-boxed verbal scenarios with follow-up probes, expected answers, red flags, scoring and elimination signals on the same page.
+- [PySpark and Apache Spark — all interview questions](questions/pyspark-questions.md) — execution, performance, joins/skew, partitioning, testing, SQL/window execution, Python/JVM serialization, schema contracts, Structured Streaming, state/watermarks, and the 10–15-year video-call elimination round.
 
-## Detailed answer collections
+## Consolidated answer collection
 
-- [Spark execution, performance, and testing — detailed answers](answers/01-spark-execution-performance-and-testing-answers.md)
-- [Serialization and schema contracts — detailed answers](answers/02-pyspark-serialization-and-schema-answers.md)
-- [Structured Streaming state and watermarks — detailed answers](answers/03-structured-streaming-state-and-watermarks-answers.md)
-- [PySpark video-call elimination round — interviewer answer key and scoring rubric](questions/04-pyspark-video-call-elimination-round.md#interviewer-answer-key-and-scoring-rubric)
+- [PySpark — detailed interviewer answers](answers/pyspark-answers.md) — full model answers, progressive follow-ups, worked examples, interviewer calibration, red flags, scoring and references for all question sections.
+
+The earlier topic-specific files are retained temporarily as source/recovery copies while the consolidated collections are verified. They are not the preferred navigation entry points.
 
 ## Planned coverage
 
