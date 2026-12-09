@@ -58,12 +58,12 @@ The optimized Glue integration supports the Run a Job pattern:
   "RunGlueJob": {
     "Type": "Task",
     "Resource": "arn:aws:states:::glue:startJobRun.sync",
-    "Arguments": {
+    "Parameters": {
       "JobName": "customer-curation",
       "Arguments": {
         "--batch_id.$": "$.batchId",
         "--source_uri.$": "$.sourceUri",
-        "--attempt_id.$": "$$.Execution.Id"
+        "--attempt_id.$": "$.Execution.Id"
       }
     },
     "Next": "ValidateOutput"
