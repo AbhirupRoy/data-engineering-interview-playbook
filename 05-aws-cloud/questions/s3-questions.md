@@ -8,8 +8,6 @@ The original question IDs and section anchors are retained.
 
 <!-- Consolidated from 05-aws-cloud/questions/01-s3-object-storage-and-safe-publication.md; original section content retained. -->
 
-# S3, Object Storage, and Safe Publication — Interview Questions
-
 <a id="q-aws-s3-001"></a>
 
 ## Q-AWS-S3-001 — Why Object Storage Does Not Behave Like a POSIX Filesystem
