@@ -3,6 +3,7 @@
 <a id="q-spark-arch-001"></a>
 
 ## Q-SPARK-ARCH-001 — Explain a Spark Job from Action to Tasks
+**Ask it directly:** “I have a DataFrame pipeline with a filter, join, groupBy aggregation and write. Starting from the write action, trace what Spark does until executor tasks run. Draw the driver, logical/physical plans, stages, shuffle boundaries, partitions and tasks. Tell me where you would look when one stage dominates runtime.”
 
 **Difficulty:** Advanced  
 **Category:** Spark execution model  
@@ -25,6 +26,7 @@ A PySpark application reads a Parquet dataset, filters rows, joins another datas
 <a id="q-spark-perf-001"></a>
 
 ## Q-SPARK-PERF-001 — Diagnose a Slow Join and Data Skew
+**Ask it directly:** “A 2 TB fact dataset joins a reference dataset. The job normally finishes in 25 minutes, but now takes 90 minutes and a few tasks run far longer than the rest. A teammate says to broadcast the reference table and enable AQE. Before accepting that, show me how you would prove whether this is skew, a bad join strategy, insufficient parallelism, or resource pressure—and how you would choose a safe fix.”
 
 **Difficulty:** Senior  
 **Category:** Performance engineering  
@@ -49,6 +51,7 @@ A PySpark join on a large fact dataset and a smaller dimension dataset runs much
 <a id="q-spark-perf-002"></a>
 
 ## Q-SPARK-PERF-002 — Partition Sizing and Small Files
+**Ask it directly:** “Our Spark job produces hundreds of thousands of tiny Parquet files. Downstream queries and job planning are slowing down. Redesign the write path. Explain how you choose execution partitions, output file sizing and directory partition columns without creating a single-task bottleneck or a high-cardinality small-file problem.”
 
 **Difficulty:** Senior  
 **Category:** File layout and resource management  
@@ -71,6 +74,7 @@ A Spark pipeline writes millions of small Parquet files to object storage. Expla
 <a id="q-spark-test-001"></a>
 
 ## Q-SPARK-TEST-001 — Unit Testing PySpark Transformations
+**Ask it directly:** “You inherit a transformation that joins two DataFrames, applies business rules, handles NULLs and deduplicates. The happy-path tests pass, but production has duplicate and boundary-value defects. Design a test strategy and show me the fixtures and assertions you would write. Explain what belongs in unit, Spark integration and end-to-end tests.”
 
 **Difficulty:** Advanced  
 **Category:** Testing distributed data transformations  
@@ -94,6 +98,7 @@ You have a PySpark transformation that joins two DataFrames, applies business ru
 <a id="q-spark-sql-001"></a>
 
 ## Q-SPARK-SQL-001 — Window Functions and Distributed Execution
+**Ask it directly:** “A pipeline uses row_number over customer_id ordered by update_timestamp to keep the latest row. Explain the result when timestamps tie, the shuffle/sort work Spark performs, how skew affects it, and how you would make the selected record deterministic without inventing business precedence.”
 
 **Difficulty:** Advanced  
 **Category:** Spark SQL  
@@ -117,6 +122,7 @@ A pipeline uses `row_number()` over a window partitioned by customer ID and orde
 <a id="q-spark-perf-003"></a>
 
 ## Q-SPARK-PERF-003 — Diagnose Python UDF Overhead and Choose the Right Expression API
+**Ask it directly:** “A DataFrame transformation using several Python UDFs is much slower than a SQL expression doing the same work. Explain the JVM/Python execution boundary, how you would prove the UDF is the bottleneck, and when you would use native expressions, a regular UDF or a Pandas UDF.”
 
 **Difficulty:** Senior  
 **Category:** PySpark execution and Python/JVM boundary  
@@ -141,6 +147,7 @@ A PySpark pipeline applies several Python UDFs to a large DataFrame and becomes 
 <a id="q-spark-stream-001"></a>
 
 ## Q-SPARK-STREAM-001 — Explain Exactly-Once Processing in Structured Streaming
+**Ask it directly:** “The team says its Structured Streaming pipeline is exactly-once because it has a checkpoint. The sink is object storage and a driver failure can happen after files are written but before the micro-batch is recorded complete. Challenge the claim and design a replay-safe source-to-sink protocol.”
 
 **Difficulty:** Senior  
 **Category:** Streaming correctness and recovery  
@@ -164,6 +171,7 @@ A Structured Streaming job reads events from a replayable source, aggregates the
 
 <a id="q-spark-mem-001"></a>
 ## Q-SPARK-MEM-001 — Diagnose Driver/Executor Memory Pressure and GC
+**Ask it directly:** “A PySpark job slows as volume grows, spills heavily, spends time in GC and sometimes loses the driver or executors. Walk me through how you identify the process and memory domain that failed, connect it to a stage or operation, and fix the cause before simply increasing memory.”
 
 **Difficulty:** Senior | **Type:** Production incident diagnosis
 
