@@ -9,9 +9,16 @@
 - [Amazon S3 — Interview Questions](questions/s3-questions.md) — object semantics, safe publication, idempotent ingestion, and S3/GCS publication design.
 - [Amazon S3 — Detailed Interview Answers](answers/s3-answers.md) — detailed answers and follow-up reasoning for the S3/object-storage questions.
 
-## Other AWS topics awaiting the same technology-level organization
+## Other technology-specific collections
 
-The existing EMR, event-driven ingestion, data-lake/catalog, and Step Functions/Lambda material is retained in the legacy AWS-wide collections while it is separated into its own question/answer pairs. Those broad files are retained as a recovery/archive source, not the preferred navigation entry point:
+These topic pairs have been created, but their original-source recovery and lossless migration audits are still pending. Treat them as in-progress until that comparison is complete:
+
+- [EMR — Interview Questions](questions/emr-questions.md) · [Detailed Answers](answers/emr-answers.md)
+- [Event-driven ingestion — Interview Questions](questions/event-driven-ingestion-questions.md) · [Detailed Answers](answers/event-driven-ingestion-answers.md)
+- [Data lake and catalog — Interview Questions](questions/data-lake-catalog-questions.md) · [Detailed Answers](answers/data-lake-catalog-answers.md)
+- [Step Functions and Lambda — Interview Questions](questions/step-functions-lambda-questions.md) · [Detailed Answers](answers/step-functions-lambda-answers.md)
+
+The broad AWS-wide files remain retained as recovery/archive sources, not the preferred navigation entry point:
 
 - [Legacy AWS-wide question archive](questions/aws-cloud-interview-questions.md)
 - [Legacy AWS-wide answer archive](answers/aws-cloud-interview-answers.md)
