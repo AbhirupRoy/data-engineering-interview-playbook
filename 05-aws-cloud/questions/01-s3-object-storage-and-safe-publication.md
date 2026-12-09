@@ -1,6 +1,6 @@
 # Moved: AWS / Cloud Interview Questions
 
-This legacy path is retained for bookmarks and inbound links. The complete candidate-facing question collection is now in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
+This legacy path is retained for bookmarks and inbound links. The complete candidate-facing collection is in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
 
 <a id="q-aws-s3-001"></a>
 
