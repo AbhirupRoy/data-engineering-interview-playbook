@@ -132,16 +132,6 @@ You are responsible for deciding whether the job is actually inefficient, identi
 
 **Talk me through the first 10–15 minutes of your investigation.** Tell me exactly which artifacts and metrics you would inspect first, what patterns you expect to see, and how each observation would change your next hypothesis. Do not begin by proposing a bigger worker, auto scaling, caching, broadcast, or salting. First establish what is slow and why.”
 
-### Interviewer evidence-release sequence
-
-Do not provide every metric at once. Ask the candidate what they need, then reveal one evidence set at a time:
-
-1. **Baseline request:** Ask for input bytes and object counts, run duration breakdown, worker configuration, concurrency, retries, output size, freshness/SLA, and actual cost source. If the candidate does not ask for comparable workload scope, challenge the 30% claim.
-2. **Execution evidence:** If requested, provide Spark UI/Glue metrics showing stage duration, task-duration distribution, shuffle read/write, spill, GC, executor utilization/loss, and output file sizes. Ask which metric is diagnostic rather than merely correlated.
-3. **Data-distribution evidence:** Reveal that one join key is much more frequent than the median only if the candidate asks for key-frequency or partition-level skew analysis. Ask how they would prove that the hot key causes the straggler.
-4. **Configuration evidence:** Reveal worker type/count, Glue version, auto-scaling setting, execution class, shuffle partition settings, and relevant job arguments. Ask which settings affect compute capacity, scheduling, or Spark execution—and which do not fix the observed cause.
-5. **Optimization proposal:** Only after diagnosis, ask the candidate to choose one change, predict its measurable effect, define a controlled benchmark, and state the correctness/SLA risks.
-
 ### Required candidate output
 
 Before finishing, the candidate must provide:
@@ -217,15 +207,6 @@ Design a safe release and operational model. Focus on resources and behavior a d
 4. How do you handle CloudFormation drift, replacement-sensitive names, shared resources, secrets and cross-stack references?
 5. How do you roll back code/configuration while preserving or deliberately resetting bookmark state, run history and already-published target data?
 6. Design concurrency control, retries, timeout, alerting, DLQ/quarantine, runbook and replay. What prevents overlapping runs publishing conflicting batches?
-
----
-
-## Interviewer use
-
-Use this as a structured evidence test, not six mandatory monologues. The paired answer guide contains expected reasoning, follow-up answers, probes, red flags and scoring guidance. Ask the candidate to stay with one real implementation long enough to expose contradictions, then use the other scenarios to test whether the reasoning generalizes.
-
-
----
 
 ---
 
@@ -310,23 +291,6 @@ A Glue job in private subnets can no longer connect to a JDBC source. The same r
 1. How do you distinguish DNS, routing/security groups, subnet IP exhaustion, TLS, authentication and authorization failures?
 2. Which principal needs permission to retrieve a secret and use its KMS key? What does a Glue Connection configure, and what does it not grant?
 3. What belongs in CloudFormation? How do you promote immutable code/configuration and roll back without assuming bookmark state or target data rolls back?
-
----
-
-## Interviewer instructions
-- Use the same five prompts and time boxes for every candidate.
-- Ask for symptom → hypothesis → evidence → action → validation → prevention.
-- Reveal the failure injection only after the candidate commits to an initial design.
-- If the answer becomes generic, ask: “What did you inspect first, and what observation changed your decision?”
-- A candidate may sketch state transitions or pseudocode. Do not grade drawing or typing speed.
-- Do not request proprietary screenshots, production access, source code or customer data.
-- Keep Spark execution internals out of this round; assess them separately in the PySpark round.
-
-
-
----
-
----
 
 ---
 
@@ -548,9 +512,5 @@ Example of the **separate, flawed deployment-role policy** (not an inline policy
   ]
 }
 ```
-
-### Interviewer instruction
-
-Begin with only the scenario. Do not say subnet, IP exhaustion, ENI, network interface, `DeleteNetworkInterface`, or the expected IAM permission. Do not display the templates until the candidate has explained their initial investigation plan. If they focus on generated job names, ask: Which exact AWS API call do you believe is failing, and which principal makes it? If they mention networking, ask them to quantify capacity and explain the cleanup lifecycle. The aim is to see whether they independently discover the network-resource exhaustion path and distinguish it from job-definition deletion.
 
 **Answer:** [Detailed diagnosis, corrected CloudFormation template, IAM policy separation, recovery, follow-ups and scoring rubric](../answers/aws-glue-answers.md#q-aws-glue-003)
