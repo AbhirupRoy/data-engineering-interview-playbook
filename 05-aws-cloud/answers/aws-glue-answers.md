@@ -559,6 +559,27 @@ A strong candidate changes one material variable at a time unless testing an exp
 
 ---
 
+
+
+### Interviewer evidence-release sequence
+
+Do not provide every metric at once. Ask the candidate what they need, then reveal one evidence set at a time:
+
+1. **Baseline request:** Ask for input bytes and object counts, run duration breakdown, worker configuration, concurrency, retries, output size, freshness/SLA, and actual cost source. If the candidate does not ask for comparable workload scope, challenge the 30% claim.
+2. **Execution evidence:** If requested, provide Spark UI/Glue metrics showing stage duration, task-duration distribution, shuffle read/write, spill, GC, executor utilization/loss, and output file sizes. Ask which metric is diagnostic rather than merely correlated.
+3. **Data-distribution evidence:** Reveal that one join key is much more frequent than the median only if the candidate asks for key-frequency or partition-level skew analysis. Ask how they would prove that the hot key causes the straggler.
+4. **Configuration evidence:** Reveal worker type/count, Glue version, auto-scaling setting, execution class, shuffle partition settings, and relevant job arguments. Ask which settings affect compute capacity, scheduling, or Spark execution—and which do not fix the observed cause.
+5. **Optimization proposal:** Only after diagnosis, ask the candidate to choose one change, predict its measurable effect, define a controlled benchmark, and state the correctness/SLA risks.
+
+### Interviewer use
+
+Use this as a structured evidence test, not six mandatory monologues. The paired answer guide contains expected reasoning, follow-up answers, probes, red flags and scoring guidance. Ask the candidate to stay with one real implementation long enough to expose contradictions, then use the other scenarios to test whether the reasoning generalizes.
+
+
+---
+
+---
+
 <a id="q-aws-glue-sr-004"></a>
 ## Q-AWS-GLUE-SR-004 — Handle Schema Drift, Data Quality and Catalog Contracts
 
@@ -741,6 +762,11 @@ Check the deployed Glue version and Region before treating a feature or worker t
 ## Q-AWS-GLUE-003 — The Jobs That Suddenly Stopped Starting
 
 [Back to question](../questions/aws-glue-questions.md#q-aws-glue-003)
+
+
+### Interviewer instruction
+
+Begin with only the scenario. Do not say subnet, IP exhaustion, ENI, network interface, `DeleteNetworkInterface`, or the expected IAM permission. Do not display the templates until the candidate has explained their initial investigation plan. If they focus on generated job names, ask: Which exact AWS API call do you believe is failing, and which principal makes it? If they mention networking, ask them to quantify capacity and explain the cleanup lifecycle. The aim is to see whether they independently discover the network-resource exhaustion path and distinguish it from job-definition deletion.
 
 ### 1. Start by challenging the incident explanation
 
@@ -1018,6 +1044,26 @@ Score each question 0–4:
 - 4: Precise operational reasoning, anticipates edge cases and proposes tests/controls.
 
 Suggested pass bar: 15/20, with no score below 2 on bookmarks or publication correctness. For independent senior ownership, target 17/20. Calibrate to the role.
+
+
+
+## Interviewer instructions
+
+- Use the same five prompts and time boxes for every candidate.
+- Ask for symptom → hypothesis → evidence → action → validation → prevention.
+- Reveal the failure injection only after the candidate commits to an initial design.
+- If the answer becomes generic, ask: “What did you inspect first, and what observation changed your decision?”
+- A candidate may sketch state transitions or pseudocode. Do not grade drawing or typing speed.
+- Do not request proprietary screenshots, production access, source code or customer data.
+- Keep Spark execution internals out of this round; assess them separately in the PySpark round.
+
+
+
+---
+
+---
+
+---
 
 <a id="q-aws-glue-vc-001"></a>
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
