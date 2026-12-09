@@ -8,8 +8,6 @@ The original question IDs and section anchors are retained.
 
 <!-- Consolidated from 05-aws-cloud/questions/01-aws-glue-interview-questions.md; original section content retained. -->
 
-# AWS Glue — Interview Questions
-
 <a id="q-aws-glue-001"></a>
 ## Q-AWS-GLUE-001 — Choose Between Glue DynamicFrames and Spark DataFrames; Secure the Job
 **Ask it directly:** “You have semi-structured S3 records with inconsistent field types and optional columns. You need to normalize them, join reference data, and publish a stable Parquet contract. Would you use DynamicFrames, DataFrames, or both? Walk me through the boundary you would choose, how you resolve ambiguous types, and how you prevent schema drift or security gaps from reaching production.”
@@ -63,15 +61,13 @@ Your design must address source and sink access, schema contracts, incremental p
 ---
 
 **Additional production scenario:** [Q-AWS-GLUE-003 — The Jobs That Suddenly Stopped Starting](#q-aws-glue-003) is maintained as a separate discovery-led incident question with its own detailed answer.
-
-
----
+ 
 
 ---
 
 <!-- Consolidated from 05-aws-cloud/questions/02-senior-aws-glue-production-grilling.md; original section content retained. -->
 
-# Senior AWS Glue — Production Engineering Grilling (10–15 Years)
+## Senior AWS Glue — Production Engineering Grilling (10–15 Years)
 
 <a id="q-aws-glue-sr-001"></a>
 ## Q-AWS-GLUE-SR-001 — Reconstruct a Production Pipeline You Personally Owned
@@ -212,7 +208,7 @@ Design a safe release and operational model. Focus on resources and behavior a d
 
 <!-- Consolidated from 05-aws-cloud/questions/03-aws-glue-video-call-elimination-round.md; original section content retained. -->
 
-# AWS Glue — Video-Call Elimination Round (10–15 Years)
+## AWS Glue — Video-Call Elimination Round (10–15 Years)
 
 **Purpose:** A 40-minute, interviewer-led remote elimination round focused only on AWS Glue engineering. PySpark execution internals are assessed separately in the [PySpark round](../../03-pyspark/questions/04-pyspark-video-call-elimination-round.md).
 
@@ -296,7 +292,7 @@ A Glue job in private subnets can no longer connect to a JDBC source. The same r
 
 <!-- Consolidated from 05-aws-cloud/questions/04-aws-glue-job-types-runtime-cloudformation-cicd.md; candidate-facing prompts retained. -->
 
-# AWS Glue — Job Types, Runtime, CloudFormation and CI/CD Interview Questions
+## AWS Glue — Job Types, Runtime, CloudFormation and CI/CD Interview Questions
 
 **Audience:** 10–15 years of data engineering experience  
 **Version checked:** 8 December 2026. Re-check AWS documentation before production use.
@@ -402,7 +398,7 @@ A Glue job in private subnets can no longer connect to a JDBC source. The same r
 
 <!-- Consolidated from 05-aws-cloud/questions/05-glue-vpc-eni-cleanup-iam-cloudformation.md; original section content retained. -->
 
-# AWS Glue Production Incident: Job Startup Failures and Resource Lifecycle
+## AWS Glue Production Incident: Job Startup Failures and Resource Lifecycle
 
 <a id="q-aws-glue-003"></a>
 ## Q-AWS-GLUE-003 — The Jobs That Suddenly Stopped Starting
