@@ -576,7 +576,7 @@ Do not reveal the expected architecture before the candidate answers. Ask for th
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/04-aws-glue-job-types-runtime-cloudformation-cicd.md; candidate-facing questions and follow-ups retained. -->
+<!-- Consolidated from 05-aws-cloud/questions/04-aws-glue-job-types-runtime-cloudformation-cicd.md; candidate-facing prompts retained. -->
 
 # AWS Glue — Job Types, Runtime, CloudFormation and CI/CD Interview Questions
 
