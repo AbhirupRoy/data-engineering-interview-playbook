@@ -2,29 +2,30 @@
 
 **Scope:** Cloud primitives and managed services used to build secure, scalable, reliable data platforms.
 
-## Consolidated interview collections
+## Technology-specific interview collections
 
-- [AWS / Cloud — Interview Questions](questions/aws-cloud-interview-questions.md) — all candidate-facing AWS and cloud prompts, including Glue, S3, EMR, event-driven ingestion, Step Functions/Lambda, data lake governance, CloudFormation/CI/CD, and the Glue VPC/ENI incident.
-- [AWS / Cloud — Detailed Interview Answers](answers/aws-cloud-interview-answers.md) — detailed interviewer answers, progressive follow-up answers, worked examples, CloudFormation templates, scoring rubrics, red flags, and references.
+- [AWS Glue — Interview Questions](questions/aws-glue-questions.md) — all Glue candidate prompts, grouped by fundamentals, senior production grilling, elimination scenarios, job types/runtime, CloudFormation/CI/CD, and VPC/ENI lifecycle.
+- [AWS Glue — Detailed Interview Answers](answers/aws-glue-answers.md) — interviewer answers, follow-up answers, runtime and worker reference, CloudFormation examples, rubrics, red flags, and official references.
+- [Amazon S3 — Interview Questions](questions/s3-questions.md) — object semantics, safe publication, idempotent ingestion, and S3/GCS publication design.
+- [Amazon S3 — Detailed Interview Answers](answers/s3-answers.md) — detailed answers and follow-up reasoning for the S3/object-storage questions.
 
-The original topic files are retained as compatibility pointers for existing bookmarks and inbound links. The consolidated collections preserve the original question IDs and section anchors.
+## Other AWS topics awaiting the same technology-level organization
+
+The existing EMR, event-driven ingestion, data-lake/catalog, and Step Functions/Lambda material is retained in the legacy AWS-wide collections while it is separated into its own question/answer pairs. Those broad files are retained as a recovery/archive source, not the preferred navigation entry point:
+
+- [Legacy AWS-wide question archive](questions/aws-cloud-interview-questions.md)
+- [Legacy AWS-wide answer archive](answers/aws-cloud-interview-answers.md)
 
 ## Navigation and maintenance
 
-- Question and answer content is deliberately separate.
-- Every primary question links to its answer section; each answer section links back to the consolidated question collection.
-- The Glue video-call elimination round keeps candidate prompts separate from its interviewer-only answer key, which is now in the consolidated answer collection.
+- Candidate-facing questions and interviewer answers remain separate.
+- Each primary question must link to its matching answer anchor; each answer must link back to its candidate-facing question.
+- Keep all questions for one technology together in one question file and all corresponding answers in one answer file.
+- Legacy source paths are retained as compatibility pointers where they have been redirected. Do not delete the archives until every technology migration and link audit is complete.
 - Practical challenges remain in their own topic because they are standalone assessment exercises rather than ordinary topical interview-question collections.
 
 ## Coverage
 
-The collection covers:
-
-- S3 object semantics, consistency, multipart uploads, and safe publication patterns.
-- IAM, KMS, cross-account access, and least-privilege design.
-- Glue, EMR, EMR Serverless, Lambda, SQS, Kinesis, EventBridge, Step Functions, and DMS CDC.
-- Data lake layouts, partitioning, lifecycle, catalog integration, Athena, Redshift Spectrum, and Lake Formation.
-- Glue job types, runtime compatibility, worker/capacity models, CloudFormation, CI/CD, release promotion, and rollback.
-- Monitoring, failure recovery, scaling, capacity, and cost optimization.
+The AWS material addresses S3 object semantics and publication; IAM/KMS and cross-account access; Glue job types, runtime compatibility, worker/capacity models, CloudFormation, CI/CD, networking and cleanup; EMR/EMR Serverless; event-driven ingestion; Step Functions/Lambda; data lake layouts, catalogs and query engines; monitoring, recovery, scaling and cost.
 
 Be precise about object-store semantics; do not assume that rename, multi-object writes, or filesystem transactions behave like local POSIX operations.
