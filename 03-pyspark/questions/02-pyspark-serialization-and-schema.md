@@ -3,6 +3,7 @@
 <a id="q-spark-int-001"></a>
 
 ## Q-SPARK-INT-001 — Explain PySpark Serialization, Py4J, and Python/JVM Boundaries
+**Ask it directly:** “A PySpark job is fast when written with DataFrame expressions but becomes slow and intermittently fails after a developer adds Python UDFs and custom objects in closures. Trace the Python driver/JVM/worker boundaries, explain what is serialized, and show how you would isolate and reduce the overhead.”
 
 **Difficulty:** Senior  
 **Category:** PySpark internals and performance  
