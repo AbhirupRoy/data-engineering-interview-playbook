@@ -62,7 +62,7 @@ Your design must address source and sink access, schema contracts, incremental p
 
 ---
 
-**Additional production scenario:** [Q-AWS-GLUE-003 — The Jobs That Suddenly Stopped Starting](05-glue-vpc-eni-cleanup-iam-cloudformation.md#q-aws-glue-003) is maintained as a separate discovery-led incident question with its own detailed answer.
+**Additional production scenario:** [Q-AWS-GLUE-003 — The Jobs That Suddenly Stopped Starting](#q-aws-glue-003) is maintained as a separate discovery-led incident question with its own detailed answer.
 
 
 ---
