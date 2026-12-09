@@ -254,7 +254,7 @@ Explain how you would design the query, choose a watermark, define output semant
 
 ---
 
-# PySpark — Video-Call Elimination Round (10–15 Years)
+## PySpark — Video-Call Elimination Round (10–15 Years)
 
 **Purpose:** A separate 40-minute remote elimination round focused on Apache Spark/PySpark execution, debugging and correctness. AWS Glue bookmarks, Catalog, IAM, connections and CloudFormation are assessed in the [AWS Glue round](../../05-aws-cloud/questions/aws-glue-questions.md).
 
