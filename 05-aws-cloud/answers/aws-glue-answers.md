@@ -398,16 +398,10 @@ Do not switch production merely because the job starts on EMR.
 ---
 
 The VPC resource-lifecycle incident has its own maintained question and answer pair:
-[Q-AWS-GLUE-003 — Candidate question](../questions/aws-glue-questions.md#q-aws-glue-003) · [Detailed answer](05-glue-vpc-eni-cleanup-iam-cloudformation-answers.md#q-aws-glue-003).
+[Q-AWS-GLUE-003 — Candidate question](../questions/aws-glue-questions.md#q-aws-glue-003) · [Detailed answer](aws-glue-answers.md#q-aws-glue-003).
 
 
 ---
-
-<!-- Consolidated from 05-aws-cloud/answers/01-s3-object-storage-and-safe-publication-answers.md; original answer content retained. -->
-
-# S3, Object Storage, and Safe Publication — Detailed Answers
-
-
 
 ---
 
@@ -740,12 +734,6 @@ Check the deployed Glue version and Region before treating a feature or worker t
 
 
 ---
-
-<!-- Consolidated from 05-aws-cloud/answers/03-aws-data-lake-catalog-and-query-engineering-answers.md; original answer content retained. -->
-
-# AWS Data Lake Catalog and Query Engineering — Detailed Answers
-
-
 
 ---
 
@@ -1590,6 +1578,10 @@ CloudFormation rollback is **not** data rollback. It can restore resource config
 - Use a forward-fix or data compensation/backfill plan for side effects.
 - Plan bookmark/checkpoint compatibility and controlled backfill separately.
 - Document infrastructure rollback, application artifact rollback and data recovery as separate procedures.
+
+### Interviewer grilling pack — CI/CD and CloudFormation claims
+
+Ask for sequence, artifacts, evidence and personal contribution. Do not accept a service-name list as proof.
 
 <a id="q-glue-cicd-001"></a>
 
