@@ -161,3 +161,12 @@ Not yet complete:
 - EMR/EMR Serverless, event-driven ingestion, data lake/catalog/query engineering, and Step Functions/Lambda still need their own technology-level question/answer pairs.
 - The broad AWS files remain as retained archive/recovery sources and are not the preferred navigation entry point.
 - A repository-wide link audit and content-by-content source/target losslessness audit has not yet been completed. Do not describe the entire AWS migration as complete.
+
+
+## PySpark technology-level consolidation — 9 December 2026
+
+The four original PySpark question files and three original answer files have been combined into:
+- `03-pyspark/questions/pyspark-questions.md` — all candidate-facing questions, including the 10–15-year video-call elimination round.
+- `03-pyspark/answers/pyspark-answers.md` — detailed answers, progressive follow-ups, interviewer guidance, scoring, red flags, worked examples and references.
+
+Original question and answer anchors were retained. The consolidated files were re-fetched after updates: all 15 question anchors and 25 answer/follow-up anchors are unique, and all internal question↔answer links resolve. The candidate question file contains no interviewer answer key, scoring rubric or interviewer-only instruction sections. The PySpark README and master index point to the consolidated files. Legacy source files remain untouched as recovery copies. Technical accuracy review remains separate from this structural consolidation.
