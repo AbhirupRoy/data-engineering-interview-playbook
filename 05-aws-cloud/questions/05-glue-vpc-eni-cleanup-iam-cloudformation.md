@@ -1,8 +1,3 @@
-# Moved: AWS / Cloud Interview Questions
+# Moved: AWS Glue VPC/ENI Cleanup and CloudFormation Incident
 
-This legacy path is retained for bookmarks and inbound links. The complete candidate-facing collection is in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
-
-<a id="q-aws-glue-003"></a>
-
-[Open q-aws-glue-003 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-003)
-
+This legacy path is retained for bookmarks. The candidate scenario is in [AWS Glue — Interview Questions](aws-glue-questions.md#q-aws-glue-003), with diagnosis and corrected CloudFormation examples in [AWS Glue — Detailed Interview Answers](../answers/aws-glue-answers.md#q-aws-glue-003).
