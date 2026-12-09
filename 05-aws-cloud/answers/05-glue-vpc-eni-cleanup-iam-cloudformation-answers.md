@@ -1,7 +1,7 @@
-# AWS Glue VPC ENI Cleanup, IAM Roles, and CloudFormation — Detailed Answer
+# AWS Glue Production Incident — Detailed Interviewer Answer
 
 <a id="q-aws-glue-003"></a>
-## Q-AWS-GLUE-003 — The Glue Job That Would Not Let Go of Its VPC IP Addresses
+## Q-AWS-GLUE-003 — The Jobs That Suddenly Stopped Starting
 
 [Back to question](../questions/05-glue-vpc-eni-cleanup-iam-cloudformation.md#q-aws-glue-003)
 
@@ -217,3 +217,41 @@ A missing permission often produces a denied API event. Normal cleanup latency m
 - [AWS managed policy — AWSGlueServiceRole](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSGlueServiceRole.html)
 - [CloudFormation — AWS::Glue::Job](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-glue-job.html)
 - [AWS Glue — Specifying resource ARNs](https://docs.aws.amazon.com/glue/latest/dg/glue-specifying-resource-arns.html)
+
+### 8. What the AWS re:Post guidance adds — capacity is not only an IAM problem
+
+The AWS re:Post article is important because it identifies several independent causes of the same startup symptom:
+
+- The job's worker/DPU configuration may require more addresses than are currently available.
+- Other workloads may consume addresses in the same subnet.
+- Previous job-created network interfaces may not yet have been released.
+- Network-interface cleanup is asynchronous in practical operation: AWS states that the Glue execution role calls `DeleteNetworkInterface` after a job completes, but release timing varies by system conditions. Rapidly submitting jobs can therefore produce temporary address pressure even when cleanup permissions are correct.
+- AWS recommends comparing CloudTrail `DeleteNetworkInterface` event timestamps with Glue job end times to estimate the release delay in the environment.
+- AWS Glue job queuing can hold jobs when resources, including IP addresses, are unavailable. Queuing mitigates transient bursts; it does **not** increase subnet capacity or fix a persistent cleanup/permissions problem.
+
+The candidate should also know that DPU count is not a one-to-one substitute for network-interface count. Capacity must be reasoned about using the actual Glue worker type, number of workers, Glue version, concurrency, and other consumers of the subnet. Do not accept a simplistic statement such as 40 DPUs means 40 IPs without asking for the worker model and Glue version.
+
+### 9. Strong investigation sequence expected from a senior candidate
+
+1. **Establish the exact failure:** Capture the complete Glue error and startup phase from job-run details and CloudWatch logs. Distinguish an explicit `InsufficientFreeAddressesInSubnet` error from an ENI quota error, IAM denial, connection timeout, or Spark executor startup failure. Similar-looking symptoms can have different causes.
+2. **Identify the connection's network placement:** Find the Glue connection attached to the job, its VPC/subnet/security groups, and the subnet's available IPv4 address count at the time of failure.
+3. **Quantify demand:** For every affected job, calculate approximate concurrent worker-side address demand using its Glue version, worker type, number of workers, and maximum concurrent runs. Include other jobs/services using the same subnet and preserve headroom. Do not confuse DPU capacity with IP address count.
+4. **Inventory network interfaces:** Filter ENIs by subnet and inspect status, description, requester-managed attributes, attachment, tags, and creation time. Correlate candidates with Glue job runs. Do not delete resources solely because they look old.
+5. **Prove cleanup behaviour:** In CloudTrail, filter EC2 management events for `DeleteNetworkInterface`; inspect the event principal, event time, ENI ID, error code and message. Compare successful/denied deletion times with Glue run end times. A denied event points to an authorization/control-policy issue; a later successful deletion points to cleanup latency; no matching event requires further investigation rather than an assumption.
+6. **Separate job control-plane permissions:** Inspect CloudFormation stack events and CloudTrail Glue `CreateJob`, `UpdateJob`, and `DeleteJob` events. Determine whether the deployment identity's resource ARN scope matches the actual physical job name.
+7. **Evaluate all effective policy layers:** Inspect the Glue execution role's policies, permissions boundary, session policy, SCP and any applicable endpoint policy. Separately inspect the CloudFormation service/deployment role and `iam:PassRole`.
+8. **Mitigate based on evidence:** Reduce concurrency/worker demand if necessary, enable job queuing for transient bursts, expand or select a suitably sized subnet if capacity is structurally inadequate, and repair the exact denied permission if cleanup is blocked. These mitigations address different causes and may need to be combined.
+
+### 10. Additional operational mitigations from AWS guidance
+
+- **Job queuing:** Enable Glue job queuing where supported and appropriate, with a finite queue timeout. It smooths temporary contention but is not a substitute for sufficient address capacity.
+- **Worker sizing:** Validate worker type and worker count against actual workload needs. Avoid oversizing jobs by default.
+- **Subnet capacity:** Ensure the selected subnet has adequate free addresses for peak concurrent runs plus other consumers and operational headroom. Consider a larger subnet or a dedicated Glue subnet when network design permits.
+- **Cleanup latency:** Measure the environment's actual release delay from CloudTrail instead of assuming immediate reuse or inserting an arbitrary fixed sleep.
+- **Deployment lifecycle:** Do not equate CloudFormation stack deletion with termination of every Glue run or completion of every network cleanup operation. Drain/verify runs and cleanup before aggressive redeployment.
+- **Monitoring:** Alert on low available IPv4 addresses, growth in unused Glue-associated ENIs, failed job starts, queue wait time, concurrent runs, and unusually long cleanup delay.
+
+### References for this incident
+
+- [AWS re:Post — Resolve the subnet free-address error in AWS Glue](https://repost.aws/knowledge-center/glue-specified-subnet-free-addresses) — causes, worker/address capacity, ENI cleanup timing, CloudTrail method, and job queuing.
+- [AWS re:Post — AWS Glue does not clean up network interfaces](https://repost.aws/questions/QUrmpoQEFxRwWvt5Es6nGmaA/aws-glue-does-not-clean-up-network-interfaces) — community incident discussion; useful as a secondary signal, not definitive service documentation.
