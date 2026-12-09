@@ -112,6 +112,12 @@ Use Spark UI and plans to identify Python evaluation nodes, stage time, serializ
 
 ---
 
+## Interviewer calibration — Py4J, serialization and schema contracts
+
+A senior candidate should distinguish the Python driver-to-JVM control/API bridge from executor-side Python worker data/function serialization. Do not accept “Py4J serializes every row” as an explanation. Ask the candidate to identify which operation introduces Python execution, what object is captured in the closure, which process owns the failing memory, and how the physical plan changes when the UDF is replaced by a native expression.
+
+For schema discussion, require an explicit contract: declared types, nullability expectations, malformed-value handling, timestamp/time-zone policy, and behavior when a producer adds, removes or changes a field. Schema inference is not a substitute for a production compatibility policy.
+
 ## Progressive follow-up answers
 
 These answers follow the numbered prompts in the [serialization and schema question](../questions/02-pyspark-serialization-and-schema.md).
