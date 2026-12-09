@@ -240,7 +240,7 @@ Use this as a structured evidence test, not six mandatory monologues. The paired
 <a id="q-aws-glue-vc-001"></a>
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
 
-[Interviewer answer](#answer-q-aws-glue-vc-001)
+[Interviewer answer](#q-aws-glue-vc-001)
 
 **Time: 7 minutes**
 
@@ -254,7 +254,7 @@ Pick one production Glue job you personally implemented or materially changed. I
 <a id="q-aws-glue-vc-002"></a>
 ## Q-AWS-GLUE-VC-002 — Bookmarks Enabled, Yet Rows Are Missing
 
-[Interviewer answer](#answer-q-aws-glue-vc-002)
+[Interviewer answer](#q-aws-glue-vc-002)
 
 **Time: 9 minutes**
 
@@ -270,7 +270,7 @@ A scheduled Glue job reads S3 with job bookmarks and writes curated data. Yester
 <a id="q-aws-glue-vc-003"></a>
 ## Q-AWS-GLUE-VC-003 — Crawler Changed the Schema and Broke Consumers
 
-[Interviewer answer](#answer-q-aws-glue-vc-003)
+[Interviewer answer](#q-aws-glue-vc-003)
 
 **Time: 7 minutes**
 
@@ -284,7 +284,7 @@ A nightly crawler updates a Catalog table. The source adds a nullable field, cha
 <a id="q-aws-glue-vc-004"></a>
 ## Q-AWS-GLUE-VC-004 — Glue Job Is Green, Dataset Is Wrong
 
-[Interviewer answer](#answer-q-aws-glue-vc-004)
+[Interviewer answer](#q-aws-glue-vc-004)
 
 **Time: 8 minutes**
 
@@ -300,7 +300,7 @@ A Glue job succeeds, but only part of the expected batch is in the curated datas
 <a id="q-aws-glue-vc-005"></a>
 ## Q-AWS-GLUE-VC-005 — Private JDBC Connection Fails After Deployment
 
-[Interviewer answer](#answer-q-aws-glue-vc-005)
+[Interviewer answer](#q-aws-glue-vc-005)
 
 **Time: 9 minutes**
 
