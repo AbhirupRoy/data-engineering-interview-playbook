@@ -1,16 +1,5 @@
-# Moved: AWS / Cloud Interview Questions
+# Moved: S3 Object Storage and Safe Publication Questions
 
-This legacy path is retained for bookmarks and inbound links. The complete candidate-facing collection is in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
+This legacy path is retained for bookmarks. All S3/object-storage questions are in [Amazon S3 — Interview Questions](s3-questions.md).
 
-<a id="q-aws-s3-001"></a>
-
-[Open q-aws-s3-001 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-s3-001)
-
-<a id="q-aws-s3-002"></a>
-
-[Open q-aws-s3-002 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-s3-002)
-
-<a id="q-aws-obj-001"></a>
-
-[Open q-aws-obj-001 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-obj-001)
-
+[Open S3 questions](s3-questions.md#q-aws-s3-001)
