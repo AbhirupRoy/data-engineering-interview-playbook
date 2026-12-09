@@ -45,9 +45,40 @@ Explain how you prevent missing, duplicated, partially published or silently cha
 
 **Difficulty:** Expert | **Type:** Performance incident and cost-claim verification
 
-A candidate claims: “I optimized Glue and reduced ETL cost by 30%.” Treat that as an unverified hypothesis. You inherit a job whose runtime and cost vary substantially. Some runs are slow despite low input volume; other runs spill heavily. It joins a large fact dataset to reference data and writes partitioned Parquet.
+### Read this scenario aloud
 
-Walk through a measurement-led investigation. Do not start by increasing workers, enabling auto scaling, or changing worker family.
+“I want you to diagnose a production AWS Glue performance incident. You inherit a Spark ETL job that reads a large fact dataset from S3, joins it to reference data, applies business transformations, and writes partitioned Parquet for downstream analytics.
+
+The team reports three symptoms:
+
+- Runtime varies sharply between runs, even when the reported input volume looks similar.
+- Some runs spend a long time in a small number of tasks; other runs show substantial shuffle spill and garbage-collection activity.
+- A previous engineer claims the job was optimized and ETL cost fell by 30%, but nobody can show the baseline, workload normalization, or cost calculation.
+
+You are responsible for deciding whether the job is actually inefficient, identifying the dominant bottleneck, and validating any proposed optimization.
+
+**Talk me through the first 10–15 minutes of your investigation.** Tell me exactly which artifacts and metrics you would inspect first, what patterns you expect to see, and how each observation would change your next hypothesis. Do not begin by proposing a bigger worker, auto scaling, caching, broadcast, or salting. First establish what is slow and why.”
+
+### Interviewer evidence-release sequence
+
+Do not provide every metric at once. Ask the candidate what they need, then reveal one evidence set at a time:
+
+1. **Baseline request:** Ask for input bytes and object counts, run duration breakdown, worker configuration, concurrency, retries, output size, freshness/SLA, and actual cost source. If the candidate does not ask for comparable workload scope, challenge the 30% claim.
+2. **Execution evidence:** If requested, provide Spark UI/Glue metrics showing stage duration, task-duration distribution, shuffle read/write, spill, GC, executor utilization/loss, and output file sizes. Ask which metric is diagnostic rather than merely correlated.
+3. **Data-distribution evidence:** Reveal that one join key is much more frequent than the median only if the candidate asks for key-frequency or partition-level skew analysis. Ask how they would prove that the hot key causes the straggler.
+4. **Configuration evidence:** Reveal worker type/count, Glue version, auto-scaling setting, execution class, shuffle partition settings, and relevant job arguments. Ask which settings affect compute capacity, scheduling, or Spark execution—and which do not fix the observed cause.
+5. **Optimization proposal:** Only after diagnosis, ask the candidate to choose one change, predict its measurable effect, define a controlled benchmark, and state the correctness/SLA risks.
+
+### Required candidate output
+
+Before finishing, the candidate must provide:
+- A ranked list of root-cause hypotheses and the evidence supporting each.
+- One proposed change tied to a specific bottleneck.
+- A before/after measurement plan using the same business workload and output contract.
+- A cost calculation normalized by successful work, including retries and failed runs where material.
+- A rollback trigger and checks proving row counts, aggregates, schema, freshness, and output publication remain correct.
+
+### Progressive follow-ups
 
 **Progressive follow-ups**
 1. Reconstruct the before/after baseline: same input scope, distribution, output contract, freshness, retries and success criteria. Which cost numerator and workload denominator would you compare?
