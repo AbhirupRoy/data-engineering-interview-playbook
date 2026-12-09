@@ -157,8 +157,8 @@ Partitioning by a high-cardinality field can create a very large directory/file 
 Suppose the input is a DataFrame of events and the common downstream predicate is event_date. Choose a write layout based on measured post-compression volume and typical query filters, not on a fixed partition-count recipe.
 
 ~~~python
-# Rebalance before writing when the current distribution is unsuitable.
-# This causes a shuffle; inspect the resulting task distribution.
+### Rebalance before writing when the current distribution is unsuitable.
+### This causes a shuffle; inspect the resulting task distribution.
 prepared = events.repartition(240)  # distribute rows without forcing one partition per event_date
 
 (
@@ -396,8 +396,8 @@ For every case, assert the final logical sink contents, not just that the query 
 A practical integration test should use a real streaming source and a temporary checkpoint directory, then deliberately restart from that same checkpoint. foreachBatch receives a batch DataFrame and batch ID; the sink must make repeated processing of the same logical batch safe. Spark does not make arbitrary side effects inside the callback transactional.
 
 ~~~python
-# Illustrative pattern: the sink implementation must enforce uniqueness
-# on (query_id, batch_id) or publish to a deterministic transactional table.
+### Illustrative pattern: the sink implementation must enforce uniqueness
+### on (query_id, batch_id) or publish to a deterministic transactional table.
 def write_batch_idempotently(batch_df, batch_id):
     if batch_already_committed(query_id, batch_id):
         return
@@ -657,7 +657,7 @@ Before replacing one with the other, define semantics: both expressions above pr
 Avoid capturing a large driver-side object in a transformation:
 
 ~~~python
-# Risky: the returned function closes over the entire config object.
+### Risky: the returned function closes over the entire config object.
 def make_enricher(config):
     def enrich(row):
         return apply_rule(row, config)
