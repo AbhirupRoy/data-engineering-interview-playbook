@@ -168,6 +168,18 @@ References:
 
 ---
 
+## Interviewer calibration — event time, watermark and recovery
+
+A senior candidate must state the business lateness contract before selecting a watermark. They should explain that a watermark is an event-time progress estimate used by stateful operators, not a timer that guarantees every event inside the delay is retained or every event outside it is immediately dropped at a wall-clock boundary.
+
+Require the candidate to separate:
+- event-time window semantics from processing-time trigger cadence;
+- deduplication state from aggregate state;
+- source replay/offset progress from state-store checkpointing;
+- Spark's processing guarantees from the sink's commit/idempotency guarantees.
+
+Ask them to walk through a restart after a sink-side partial failure and explain exactly how duplicate or missing effects are prevented. A checkpoint directory alone is not an exactly-once sink protocol.
+
 ## Progressive follow-up answers
 
 These answers follow the numbered prompts in the [stateful Structured Streaming question](../questions/03-structured-streaming-state-and-watermarks.md).
