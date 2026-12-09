@@ -1,12 +1,5 @@
-# Moved: AWS / Cloud Interview Questions
+# Moved: AWS Glue Interview Questions
 
-This legacy path is retained for bookmarks and inbound links. The complete candidate-facing collection is in [AWS / Cloud — Interview Questions](aws-cloud-interview-questions.md).
+This legacy path is retained for bookmarks. The complete candidate-facing Glue collection is in [AWS Glue — Interview Questions](aws-glue-questions.md).
 
-<a id="q-aws-glue-001"></a>
-
-[Open q-aws-glue-001 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-001)
-
-<a id="q-aws-glue-002"></a>
-
-[Open q-aws-glue-002 in the consolidated question collection](aws-cloud-interview-questions.md#q-aws-glue-002)
-
+[Open the AWS Glue question collection](aws-glue-questions.md#q-aws-glue-001)
