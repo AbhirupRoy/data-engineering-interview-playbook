@@ -1,5 +1,7 @@
 # AWS / Cloud — Interview Questions
 
+This file is retained as a migration archive/recovery source, not the preferred navigation entry point. AWS Glue questions are now maintained in [AWS Glue — Interview Questions](aws-glue-questions.md); S3/object-storage questions are in [Amazon S3 — Interview Questions](s3-questions.md). Remaining AWS technology material will be split into its own collections. Avoid adding new questions to this archive.
+
 This is the consolidated candidate-facing question collection for AWS and cloud data-platform engineering. Detailed interviewer answers, follow-up answers, worked examples and scoring guidance are maintained separately in [AWS / Cloud — Interview Answers](../answers/aws-cloud-interview-answers.md).
 
 Question IDs and original section wording are retained. The former source files remain as compatibility pointers.
