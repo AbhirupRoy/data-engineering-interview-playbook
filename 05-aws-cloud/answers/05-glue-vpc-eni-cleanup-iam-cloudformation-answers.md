@@ -1,8 +1,3 @@
-# Moved: AWS / Cloud Interview Answers
+# Moved: AWS Glue VPC/ENI Incident Answers
 
-This legacy path is retained for bookmarks and inbound links. The complete interviewer answer collection is in [AWS / Cloud — Detailed Interview Answers](aws-cloud-interview-answers.md).
-
-<a id="q-aws-glue-003"></a>
-
-[Open q-aws-glue-003 in the consolidated answer collection](aws-cloud-interview-answers.md#q-aws-glue-003)
-
+This legacy path is retained for bookmarks. The incident diagnosis, bad/corrected CloudFormation examples, IAM separation and recovery guidance are in [AWS Glue — Detailed Interview Answers](aws-glue-answers.md#q-aws-glue-003).
