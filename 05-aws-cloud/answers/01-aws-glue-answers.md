@@ -1,20 +1,5 @@
-# Moved: AWS / Cloud Interview Answers
+# Moved: AWS Glue Interview Answers
 
-This legacy path is retained for bookmarks and inbound links. The complete interviewer answer collection is in [AWS / Cloud — Detailed Interview Answers](aws-cloud-interview-answers.md).
+This legacy path is retained for bookmarks. All Glue interviewer answers, follow-up answers, rubrics and technical reference material are in [AWS Glue — Detailed Interview Answers](aws-glue-answers.md).
 
-<a id="q-aws-glue-001"></a>
-
-[Open q-aws-glue-001 in the consolidated answer collection](aws-cloud-interview-answers.md#q-aws-glue-001)
-
-<a id="q-aws-glue-001-follow-ups"></a>
-
-[Open q-aws-glue-001-follow-ups in the consolidated answer collection](aws-cloud-interview-answers.md#q-aws-glue-001-follow-ups)
-
-<a id="q-aws-glue-002"></a>
-
-[Open q-aws-glue-002 in the consolidated answer collection](aws-cloud-interview-answers.md#q-aws-glue-002)
-
-<a id="q-aws-glue-002-follow-ups"></a>
-
-[Open q-aws-glue-002-follow-ups in the consolidated answer collection](aws-cloud-interview-answers.md#q-aws-glue-002-follow-ups)
-
+[Open Glue answers](aws-glue-answers.md#q-aws-glue-001)
