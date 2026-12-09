@@ -91,7 +91,7 @@ Resources:
       # Stable physical name makes job ARN scoping and operations predictable.
       Name: !Sub ${Environment}-${ApplicationName}-orders-etl
       Role: !GetAtt GlueExecutionRole.Arn
-      GlueVersion: '5.0'
+      GlueVersion: '6.1'
       WorkerType: G.1X
       NumberOfWorkers: 2
       ExecutionProperty:
@@ -114,6 +114,9 @@ Outputs:
   GlueExecutionRoleArn:
     Value: !GetAtt GlueExecutionRole.Arn
 ```
+
+
+**Runtime note (current as of 9 December 2026):** The example uses Glue 6.1, which runs Spark 4.1.3 and Python 3.14 on Java 17. The template explicitly selects `G.1X` (x86); Glue 6.1 new Spark jobs that omit `WorkerType` default to Graviton/arm64. If using `.GRAVITON` workers, rebuild and test native wheels/JNI libraries for arm64. Confirm regional availability and the target account's supported configuration before deployment. This example is still a teaching template and has not been deployed or validated in a live account.
 
 The role is referenced by the job, so CloudFormation infers the dependency and creates the role before the job. Because the ENI policy is inline in the role, it is present as part of that role resource. If permissions are supplied by a separate `AWS::IAM::Policy` resource, add an explicit dependency from the Glue job to that policy to ensure it is attached before job use.
 
@@ -213,6 +216,8 @@ A missing permission often produces a denied API event. Normal cleanup latency m
 - [AWS Glue — Set up network access to data stores](https://docs.aws.amazon.com/glue/latest/dg/start-connecting.html)
 - [AWS Glue — Configure a VPC for your ETL job](https://docs.aws.amazon.com/glue/latest/dg/getting-started-vpc-config.html)
 - [AWS re:Post — Resolve subnet free-address errors](https://repost.aws/knowledge-center/glue-specified-subnet-free-addresses)
+- [AWS Glue — Configure job properties and job-run queuing limitations](https://docs.aws.amazon.com/glue/latest/dg/add-job.html)
+- [AWS Glue 6.1 migration guide — runtime and Graviton changes](https://docs.aws.amazon.com/glue/latest/dg/migrating-version-61.html)
 - [AWS Glue — Create an IAM policy for the AWS Glue service](https://docs.aws.amazon.com/glue/latest/dg/create-service-policy.html)
 - [AWS managed policy — AWSGlueServiceRole](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSGlueServiceRole.html)
 - [CloudFormation — AWS::Glue::Job](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-glue-job.html)
@@ -227,7 +232,7 @@ The AWS re:Post article is important because it identifies several independent c
 - Previous job-created network interfaces may not yet have been released.
 - Network-interface cleanup is asynchronous in practical operation: AWS states that the Glue execution role calls `DeleteNetworkInterface` after a job completes, but release timing varies by system conditions. Rapidly submitting jobs can therefore produce temporary address pressure even when cleanup permissions are correct.
 - AWS recommends comparing CloudTrail `DeleteNetworkInterface` event timestamps with Glue job end times to estimate the release delay in the environment.
-- AWS Glue job queuing can hold jobs when resources, including IP addresses, are unavailable. Queuing mitigates transient bursts; it does **not** increase subnet capacity or fix a persistent cleanup/permissions problem.
+- AWS Glue job queuing can help when resources are unavailable at job launch, but it has an important VPC-IP limitation: current Glue job-properties guidance says queuing is activated for an IP shortage detected at launch; if the shortage occurs after the driver starts while executors are being provisioned, the job fails rather than being queued. Queuing mitigates only some transient launch-time contention; it does **not** increase subnet capacity or fix cleanup/permissions problems.
 
 The candidate should also know that DPU count is not a one-to-one substitute for network-interface count. Capacity must be reasoned about using the actual Glue worker type, number of workers, Glue version, concurrency, and other consumers of the subnet. Do not accept a simplistic statement such as 40 DPUs means 40 IPs without asking for the worker model and Glue version.
 
