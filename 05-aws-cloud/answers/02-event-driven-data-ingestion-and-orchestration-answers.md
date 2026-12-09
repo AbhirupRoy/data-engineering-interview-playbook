@@ -1,12 +1,5 @@
-# Moved: AWS / Cloud Interview Answers
+# Moved: AWS Event-Driven Data Ingestion Answers
 
-This legacy path is retained for bookmarks and inbound links. The complete interviewer answer collection is in [AWS / Cloud — Detailed Interview Answers](aws-cloud-interview-answers.md).
+This legacy path is retained for bookmarks. Detailed interviewer answers are in [AWS Event-Driven Data Ingestion — Detailed Answers](event-driven-ingestion-answers.md).
 
-<a id="q-aws-pipe-001"></a>
-
-[Open q-aws-pipe-001 in the consolidated answer collection](aws-cloud-interview-answers.md#q-aws-pipe-001)
-
-<a id="q-aws-pipe-001-follow-ups"></a>
-
-[Open q-aws-pipe-001-follow-ups in the consolidated answer collection](aws-cloud-interview-answers.md#q-aws-pipe-001-follow-ups)
-
+[Open event-driven ingestion answer](event-driven-ingestion-answers.md#q-aws-pipe-001)
