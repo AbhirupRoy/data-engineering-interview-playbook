@@ -477,6 +477,8 @@ Weak: immediately increases memory or changes GC flags. Competent: distinguishes
 
 The core Spark explanations are deliberately version-aware rather than tied to one vendor runtime. Spark 3.5.10 is a useful reference for the existing 3.5-era examples; upstream Apache Spark 4.2.0 was released in December 2026, while AWS Glue 6.1 embeds Spark 4.1.3. EMR release labels and Spark distributions must be checked independently. Do not assume that the latest upstream Spark API, SQL behavior, UDF defaults, or state-store feature is available in Glue or a particular EMR release. Ask candidates to name the runtime they operated and verify behavior against that runtime's documentation and integration tests.
 
+References: [Apache Spark 4.2.0 release notes](https://spark.apache.org/releases/spark-release-4-2-0.html); [AWS Glue 6.1 migration guide](https://docs.aws.amazon.com/glue/latest/dg/migrating-version-61.html).
+
 ## Senior-level answer calibration across the eight scenarios
 
 Use the detailed answers below as the technical reference, but grade candidates on the causal chain they establish. A strong candidate does not jump from symptom to a familiar Spark knob.
