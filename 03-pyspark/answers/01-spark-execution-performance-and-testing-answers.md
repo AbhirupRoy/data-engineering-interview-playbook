@@ -473,6 +473,21 @@ Weak: immediately increases memory or changes GC flags. Competent: distinguishes
 
 ---
 
+## Senior-level answer calibration across the eight scenarios
+
+Use the detailed answers below as the technical reference, but grade candidates on the causal chain they establish. A strong candidate does not jump from symptom to a familiar Spark knob.
+
+- **Execution:** connects a DataFrame operation to the physical operator, stage boundary, task distribution and observed metric.
+- **Joins/skew:** verifies actual build-side size and key distribution; reads the executed plan and task metrics; preserves join semantics when salting or pre-aggregating.
+- **Partitions/files:** distinguishes execution partitioning from directory partitioning and chooses layout from both write workload and downstream access patterns.
+- **Testing:** asserts schema, null semantics, multiplicity, deterministic results and replay behavior—not only row equality on a happy path.
+- **Windows:** defines a valid total ordering from business/source semantics; recognizes that an arbitrary tie-breaker can make output repeatable but still wrong.
+- **Python UDFs:** identifies the actual Python execution boundary and benchmarks alternatives; does not claim Arrow makes Python execution free.
+- **Streaming:** treats source offsets, checkpoint state and sink commits as separate mechanisms; tests failure windows and idempotent recovery.
+- **Memory:** identifies the killed process/container and memory domain before tuning heap, overhead, cache or GC.
+
+When a candidate proposes a change, ask: “Which metric should improve if your hypothesis is correct? Which metric or correctness check could get worse? What result would make you abandon this hypothesis?” This separates causal engineering from memorized tuning advice.
+
 ## Progressive follow-up answers
 
 The following sections map directly to the numbered prompts in the [Spark execution, performance, and testing questions](../questions/01-spark-execution-performance-and-testing.md).
