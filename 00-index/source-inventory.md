@@ -22,6 +22,15 @@ Track which interview material has been recovered from Project chat sessions, co
 
 The accessible context includes summaries of some older chats rather than every complete transcript. Do not claim verbatim recovery where only a summary is available. Preserve exact prompts and follow-ups whenever their original chat content is available; otherwise identify additions as consolidated, reconstructed, or extended.
 
+
+
+## 2026-12-09 technology-level consolidation checkpoint
+
+- AWS Glue: recovered all five original question sources and three answer sources from Git history; consolidated candidate prompts and interviewer guidance are separated into one question file and one answer file. Structural link/anchor checks passed. Full semantic and technical review remains pending.
+- Amazon S3: recovered the original question and answer sources from Git history; consolidated pair retains all three primary question IDs, all three answer sections and all three follow-up answer anchors. Structural link/anchor checks passed. Full technical review remains pending.
+- EMR, event-driven ingestion, data lake/catalog, and Step Functions/Lambda: technology-specific pairs exist, but original-source lossless comparisons have not yet been completed. Do not label these migrations verified.
+- PySpark: still has multiple question and answer files; consolidation into one question file and one answer file remains outstanding.
+
 ## Current inventory
 
 The current maintained inventory contains **83 primary questions**, each represented by a unique question anchor and a matching detailed answer anchor. The domain distribution below is the authoritative count. Earlier contribution totals in historical notes are retained for provenance only and should not be treated as a running count. The current structural audit found 83 question IDs and 83 matching answer IDs across 40 question files and 40 answer files, with no duplicate, missing, or orphaned IDs.
