@@ -97,6 +97,42 @@ Do not accept “increase DPUs,” “use G.2X,” “enable auto scaling,” �
 5. Change one major variable at a time and test representative, peak and skewed data.
 6. Compare cost per successful unit of work and operational risk, not just one run's billed amount.
 
+### What an excellent candidate should do before naming an optimization
+
+The candidate should establish a causal chain, not recite a tuning checklist:
+
+**Symptom → measurement → operator/stage → data or resource cause → controlled change → correctness/performance verification.**
+
+For example, “high spill” is not yet a root cause. Ask whether it is concentrated in one stage, whether the stage is a join/aggregation, whether one or a few tasks dominate, whether partition sizes are imbalanced, and whether executor memory/GC pressure is secondary to skew or oversized partitions.
+
+A useful diagnosis table for the interviewer:
+
+| Evidence pattern | Plausible interpretation | Next proof |
+|---|---|---|
+| Long driver time before tasks start; very high S3 object count | Listing, file discovery, metadata or planning overhead | Separate Glue startup from source listing and scan; inspect object count/size distribution and partition metadata |
+| Most tasks finish quickly; a few have extreme duration and shuffle bytes | Skew or uneven partition sizes | Compare max/p95/median task metrics and inspect key-frequency distribution |
+| Broadly high shuffle read/write and spill across many tasks | Expensive wide dependency, large join/aggregation, or poor partition sizing | Inspect executed physical plan, exchange operators, shuffle volume and partition sizes |
+| High GC and executor loss across many tasks | Memory pressure, oversized partitions, cache/broadcast pressure, or Python/native overhead | Correlate GC time, peak execution/storage memory, container metrics, executor logs and task input size |
+| Low executor utilization with long wall-clock time | Insufficient parallelism, scheduling/resource wait, serial bottleneck, or driver-side work | Inspect task count/duration, executor slots, scheduler delay, job startup and stage dependencies |
+| Large number of tiny output files | Excessive output partitions or high-cardinality directory partitioning | Inspect files per partition, file-size distribution and downstream planning/listing cost |
+| Runtime improves but retries, missed SLA or data defects increase | Optimization invalidated the business success criteria | Compare successful complete batches, quality controls, retries and end-to-end freshness |
+
+Do not imply one metric maps uniquely to one cause. Require the candidate to triangulate Spark UI, Glue/CloudWatch metrics, event logs, job-run details, input layout and the physical plan.
+
+### A defensible cost calculation
+
+A useful normalized measure is:
+
+`cost_per_successful_TB = total_relevant_compute_cost / successfully_published_input_TB`
+
+For a fixed batch, the denominator may instead be successfully published records or batches. State exactly what is included: Glue DPU/worker consumption, retries and failed attempts, FLEX or other execution class effects, orchestration, storage/request costs where material, and downstream reprocessing caused by the job. Compare equivalent input scope, data distribution, output contract, freshness and concurrency. Do not compare a quiet low-volume week with a peak-volume week and call the difference an optimization.
+
+A 30% claim is only credible when the candidate can show the measurement source, comparison windows, workload normalization, successful output counts, and the change that caused the reduction. A shorter single run or lower worker count is not enough.
+
+### Controlled experiment standard
+
+A strong candidate changes one material variable at a time unless testing an explicitly designed bundle. They preserve a representative baseline, include peak and skewed data, run enough repetitions to understand variance, compare p50/p95 duration and cost per successful unit, and verify output equivalence. They also define a rollback threshold—for example, unacceptable p95 runtime, cost regression, increased failure rate, or any correctness/SLA breach.
+
 ### Follow-up answers and probes
 
 1. **Cost baseline:** Compare total cost for the same completed business workload (for example, cost per successful batch or per TB/records), not merely cost per run if input volumes changed. Include retries, failed runs, orchestration, storage/request effects and downstream reprocessing where material. Hold freshness, completeness, quality, concurrency and output format constant. A 30% claim needs dates, usage evidence, workload normalization and the change.
