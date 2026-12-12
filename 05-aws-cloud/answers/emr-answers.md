@@ -98,7 +98,7 @@ Check subnet routing, S3 endpoints, security groups, KMS permissions, cross-acco
 
 ## Progressive follow-up answers
 
-These answers follow the numbering in the [EMR engineering question](../questions/02-emr-and-emr-serverless-engineering.md).
+These answers follow the numbering in the [EMR engineering question](../questions/emr-questions.md).
 
 <a id="q-aws-emr-001-follow-ups"></a>
 
