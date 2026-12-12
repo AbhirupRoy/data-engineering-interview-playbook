@@ -88,7 +88,7 @@ Test mixed types, missing/extra fields, malformed records, decimal precision, nu
 
 ## Progressive follow-up answers
 
-These answers follow the numbering in the [AWS Glue question](../questions/01-aws-glue-interview-questions.md).
+These answers follow the numbering in the [AWS Glue question](../questions/aws-glue-questions.md).
 
 <a id="q-aws-glue-001-follow-ups"></a>
 
