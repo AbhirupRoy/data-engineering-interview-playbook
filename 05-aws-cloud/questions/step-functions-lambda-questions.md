@@ -57,4 +57,4 @@ Do not reveal the expected architecture before the candidate answers. Ask for th
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/04-aws-glue-job-types-runtime-cloudformation-cicd.md; candidate-facing prompts retained. -->
+<!-- Consolidated from 05-aws-cloud/questions/03-step-functions-lambda-etl-orchestration.md; original candidate-facing prompt and follow-ups retained. -->
