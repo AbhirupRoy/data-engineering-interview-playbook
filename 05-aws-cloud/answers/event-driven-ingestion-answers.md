@@ -141,7 +141,7 @@ Test:
 
 ## Progressive follow-up answers
 
-These answers follow the numbering in the [event-driven ingestion question](../questions/02-event-driven-data-ingestion-and-orchestration.md).
+These answers follow the numbering in the [event-driven ingestion question](../questions/event-driven-ingestion-questions.md).
 
 <a id="q-aws-pipe-001-follow-ups"></a>
 
