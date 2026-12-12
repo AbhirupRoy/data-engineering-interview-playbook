@@ -117,7 +117,7 @@ Do not infer that every feature is available in every Athena engine version, Glu
 
 ## Progressive follow-up answers
 
-These answers follow the numbering in the [AWS data lake question](../questions/03-aws-data-lake-catalog-and-query-engineering.md).
+These answers follow the numbering in the [AWS data lake question](../questions/data-lake-catalog-questions.md).
 
 <a id="q-aws-lake-001-follow-ups"></a>
 
