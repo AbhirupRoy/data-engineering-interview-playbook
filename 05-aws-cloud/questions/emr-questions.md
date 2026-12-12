@@ -38,4 +38,4 @@ Explain how you would diagnose the existing workload, choose the execution model
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/02-event-driven-data-ingestion-and-orchestration.md; original section content retained. -->
+<!-- Consolidated from 05-aws-cloud/questions/02-emr-and-emr-serverless-engineering.md; original section content retained. -->
