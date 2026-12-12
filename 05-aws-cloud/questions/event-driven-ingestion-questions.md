@@ -38,4 +38,4 @@ Design the pipeline using appropriate AWS services. Explain where you would use 
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/02-senior-aws-glue-production-grilling.md; original section content retained. -->
+<!-- Consolidated from 05-aws-cloud/questions/02-event-driven-data-ingestion-and-orchestration.md; original section content retained. -->
