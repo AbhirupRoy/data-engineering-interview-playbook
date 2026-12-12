@@ -6,8 +6,6 @@ The original question IDs and section anchors are retained.
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/01-aws-glue-interview-questions.md; original section content retained. -->
-
 <a id="q-aws-glue-001"></a>
 ## Q-AWS-GLUE-001 — Choose Between Glue DynamicFrames and Spark DataFrames; Secure the Job
 **Ask it directly:** “You have semi-structured S3 records with inconsistent field types and optional columns. You need to normalize them, join reference data, and publish a stable Parquet contract. Would you use DynamicFrames, DataFrames, or both? Walk me through the boundary you would choose, how you resolve ambiguous types, and how you prevent schema drift or security gaps from reaching production.”
@@ -64,8 +62,6 @@ Your design must address source and sink access, schema contracts, incremental p
  
 
 ---
-
-<!-- Consolidated from 05-aws-cloud/questions/02-senior-aws-glue-production-grilling.md; original section content retained. -->
 
 ## Senior AWS Glue — Production Engineering Grilling (10–15 Years)
 
@@ -127,6 +123,16 @@ The team reports three symptoms:
 You are responsible for deciding whether the job is actually inefficient, identifying the dominant bottleneck, and validating any proposed optimization.
 
 **Talk me through the first 10–15 minutes of your investigation.** Tell me exactly which artifacts and metrics you would inspect first, what patterns you expect to see, and how each observation would change your next hypothesis. Do not begin by proposing a bigger worker, auto scaling, caching, broadcast, or salting. First establish what is slow and why.”
+
+### Interviewer evidence-release sequence
+
+Do not provide every metric at once. Ask the candidate what they need, then reveal one evidence set at a time:
+
+1. **Baseline request:** Ask for input bytes and object counts, run duration breakdown, worker configuration, concurrency, retries, output size, freshness/SLA, and actual cost source. If the candidate does not ask for comparable workload scope, challenge the 30% claim.
+2. **Execution evidence:** If requested, provide Spark UI/Glue metrics showing stage duration, task-duration distribution, shuffle read/write, spill, GC, executor utilization/loss, and output file sizes. Ask which metric is diagnostic rather than merely correlated.
+3. **Data-distribution evidence:** Reveal that one join key is much more frequent than the median only if the candidate asks for key-frequency or partition-level skew analysis. Ask how they would prove that the hot key causes the straggler.
+4. **Configuration evidence:** Reveal worker type/count, Glue version, auto-scaling setting, execution class, shuffle partition settings, and relevant job arguments. Ask which settings affect compute capacity, scheduling, or Spark execution—and which do not fix the observed cause.
+5. **Optimization proposal:** Only after diagnosis, ask the candidate to choose one change, predict its measurable effect, define a controlled benchmark, and state the correctness/SLA risks.
 
 ### Required candidate output
 
@@ -206,8 +212,6 @@ Design a safe release and operational model. Focus on resources and behavior a d
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/03-aws-glue-video-call-elimination-round.md; original section content retained. -->
-
 ## AWS Glue — Video-Call Elimination Round (10–15 Years)
 
 **Purpose:** A 40-minute, interviewer-led remote elimination round focused only on AWS Glue engineering. PySpark execution internals are assessed separately in the [PySpark round](../../03-pyspark/questions/04-pyspark-video-call-elimination-round.md).
@@ -217,7 +221,7 @@ Design a safe release and operational model. Focus on resources and behavior a d
 <a id="q-aws-glue-vc-001"></a>
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
 
-[Interviewer answer](#q-aws-glue-vc-001)
+[Interviewer answer](../answers/aws-glue-answers.md#answer-q-aws-glue-vc-001)
 
 **Time: 7 minutes**
 
@@ -231,7 +235,7 @@ Pick one production Glue job you personally implemented or materially changed. I
 <a id="q-aws-glue-vc-002"></a>
 ## Q-AWS-GLUE-VC-002 — Bookmarks Enabled, Yet Rows Are Missing
 
-[Interviewer answer](#q-aws-glue-vc-002)
+[Interviewer answer](../answers/aws-glue-answers.md#answer-q-aws-glue-vc-002)
 
 **Time: 9 minutes**
 
@@ -247,7 +251,7 @@ A scheduled Glue job reads S3 with job bookmarks and writes curated data. Yester
 <a id="q-aws-glue-vc-003"></a>
 ## Q-AWS-GLUE-VC-003 — Crawler Changed the Schema and Broke Consumers
 
-[Interviewer answer](#q-aws-glue-vc-003)
+[Interviewer answer](../answers/aws-glue-answers.md#answer-q-aws-glue-vc-003)
 
 **Time: 7 minutes**
 
@@ -261,7 +265,7 @@ A nightly crawler updates a Catalog table. The source adds a nullable field, cha
 <a id="q-aws-glue-vc-004"></a>
 ## Q-AWS-GLUE-VC-004 — Glue Job Is Green, Dataset Is Wrong
 
-[Interviewer answer](#q-aws-glue-vc-004)
+[Interviewer answer](../answers/aws-glue-answers.md#answer-q-aws-glue-vc-004)
 
 **Time: 8 minutes**
 
@@ -277,7 +281,7 @@ A Glue job succeeds, but only part of the expected batch is in the curated datas
 <a id="q-aws-glue-vc-005"></a>
 ## Q-AWS-GLUE-VC-005 — Private JDBC Connection Fails After Deployment
 
-[Interviewer answer](#q-aws-glue-vc-005)
+[Interviewer answer](../answers/aws-glue-answers.md#answer-q-aws-glue-vc-005)
 
 **Time: 9 minutes**
 
@@ -289,8 +293,6 @@ A Glue job in private subnets can no longer connect to a JDBC source. The same r
 3. What belongs in CloudFormation? How do you promote immutable code/configuration and roll back without assuming bookmark state or target data rolls back?
 
 ---
-
-<!-- Consolidated from 05-aws-cloud/questions/04-aws-glue-job-types-runtime-cloudformation-cicd.md; candidate-facing prompts retained. -->
 
 ## AWS Glue — Job Types, Runtime, CloudFormation and CI/CD Interview Questions
 
@@ -395,8 +397,6 @@ A Glue job in private subnets can no longer connect to a JDBC source. The same r
 ---
 
 ---
-
-<!-- Consolidated from 05-aws-cloud/questions/05-glue-vpc-eni-cleanup-iam-cloudformation.md; original section content retained. -->
 
 ## AWS Glue Production Incident: Job Startup Failures and Resource Lifecycle
 
@@ -508,5 +508,9 @@ Example of the **separate, flawed deployment-role policy** (not an inline policy
   ]
 }
 ```
+
+### Interviewer instruction
+
+Begin with only the scenario. Do not say subnet, IP exhaustion, ENI, network interface, `DeleteNetworkInterface`, or the expected IAM permission. Do not display the templates until the candidate has explained their initial investigation plan. If they focus on generated job names, ask: Which exact AWS API call do you believe is failing, and which principal makes it? If they mention networking, ask them to quantify capacity and explain the cleanup lifecycle. The aim is to see whether they independently discover the network-resource exhaustion path and distinguish it from job-definition deletion.
 
 **Answer:** [Detailed diagnosis, corrected CloudFormation template, IAM policy separation, recovery, follow-ups and scoring rubric](../answers/aws-glue-answers.md#q-aws-glue-003)
