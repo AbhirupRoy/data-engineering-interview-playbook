@@ -39,4 +39,4 @@ Design the catalog, table layout, access model, and query strategy. Explain the 
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/03-aws-glue-video-call-elimination-round.md; original section content retained. -->
+<!-- Consolidated from 05-aws-cloud/questions/03-aws-data-lake-catalog-and-query-engineering.md; original section content retained. -->
