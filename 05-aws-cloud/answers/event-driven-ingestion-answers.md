@@ -157,11 +157,3 @@ These answers follow the numbering in the [event-driven ingestion question](../q
 8. **Idempotent S3 publication:** Write immutable attempt files, validate them, publish a manifest/commit marker conditionally, and make readers follow only committed manifests. Use deterministic batch IDs, versioned keys, conditional writes, and cleanup of unreferenced attempts. A successful object notification alone is not a dataset commit.
 9. **Monitoring:** Track source CDC position/lag, S3 event age and notification failures, SQS visible/in-flight/oldest age, Kinesis iterator age and shard throttles, Lambda errors/throttles/duration/concurrency, Glue/EMR queue/startup/runtime, DLQ depth, rejected rows, manifest commits, and end-to-end freshness.
 10. **Failure tests:** Inject duplicate/out-of-order notifications, DMS replay/gaps, worker crash before/after side effects, throttling, visibility timeout expiry, DLQ redrive, prolonged consumer outage, backlog catch-up, and manifest publication failure. Verify no missing/duplicate business effects and measure recovery time/cost.
-
-
-
----
-
-<!-- Consolidated from 05-aws-cloud/answers/02-senior-aws-glue-production-grilling-answers.md; original answer content retained. -->
-
-# Senior AWS Glue — Detailed Interviewer Answers and Evaluation Rubric
