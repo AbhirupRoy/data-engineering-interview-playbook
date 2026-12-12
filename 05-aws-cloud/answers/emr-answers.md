@@ -114,11 +114,3 @@ These answers follow the numbering in the [EMR engineering question](../question
 8. **Deployment differences:** EMR on EC2 uses cluster bootstrap actions, EC2 instance profiles/roles, cluster security/network configuration, and cluster-scoped dependencies. EMR Serverless uses application/runtime configuration, job execution roles, application network settings, and supported custom images/dependency archives. Both need least-privilege IAM, private network access, and Secrets Manager/other approved secret retrieval; packaging and supported Spark/Python versions differ.
 9. **Cost baseline:** Track source bytes and rows, runtime by stage, compute units/instance-hours, startup time, retries, S3 request/storage costs, and successful output volume. Define cost per TB processed and cost per successful batch, with equivalent input snapshots and correctness checks.
 10. **Large succeeds, small fails:** Determine whether failure is resource exhaustion, skew, partition sizing, executor loss, timeout, or a nondeterministic correctness bug masked by timing. Inspect OOM/container logs, spill, GC, per-task sizes, and concurrency. Fix the algorithm/data distribution or resource envelope; do not simply require the larger cluster without understanding the cause.
-
-
-
----
-
-<!-- Consolidated from 05-aws-cloud/answers/02-event-driven-data-ingestion-and-orchestration-answers.md; original answer content retained. -->
-
-# AWS Event-Driven Data Ingestion and Orchestration — Detailed Answers
