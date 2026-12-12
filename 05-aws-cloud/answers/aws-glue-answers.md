@@ -764,10 +764,6 @@ Check the deployed Glue version and Region before treating a feature or worker t
 [Back to question](../questions/aws-glue-questions.md#q-aws-glue-003)
 
 
-### Interviewer instruction
-
-Begin with only the scenario. Do not say subnet, IP exhaustion, ENI, network interface, `DeleteNetworkInterface`, or the expected IAM permission. Do not display the templates until the candidate has explained their initial investigation plan. If they focus on generated job names, ask: Which exact AWS API call do you believe is failing, and which principal makes it? If they mention networking, ask them to quantify capacity and explain the cleanup lifecycle. The aim is to see whether they independently discover the network-resource exhaustion path and distinguish it from job-definition deletion.
-
 ### 1. Start by challenging the incident explanation
 
 The team's explanation combines two distinct resource lifecycles:
@@ -1065,7 +1061,7 @@ Suggested pass bar: 15/20, with no score below 2 on bookmarks or publication cor
 
 ---
 
-<a id="q-aws-glue-vc-001"></a>
+<a id="answer-q-aws-glue-vc-001"></a>
 ## Q-AWS-GLUE-VC-001 — Prove You Personally Owned a Glue Pipeline
 [Back to question](../questions/aws-glue-questions.md#q-aws-glue-vc-001)
 
@@ -1082,7 +1078,7 @@ Suggested pass bar: 15/20, with no score below 2 on bookmarks or publication cor
 
 ---
 
-<a id="q-aws-glue-vc-002"></a>
+<a id="answer-q-aws-glue-vc-002"></a>
 ## Q-AWS-GLUE-VC-002 — Bookmarks Enabled, Yet Rows Are Missing
 [Back to question](../questions/aws-glue-questions.md#q-aws-glue-vc-002)
 
@@ -1108,7 +1104,7 @@ For supported S3 sources, bookmarks use object last-modified timestamps. Modifie
 
 ---
 
-<a id="q-aws-glue-vc-003"></a>
+<a id="answer-q-aws-glue-vc-003"></a>
 ## Q-AWS-GLUE-VC-003 — Crawler Changed the Schema and Broke Consumers
 [Back to question](../questions/aws-glue-questions.md#q-aws-glue-vc-003)
 
@@ -1125,7 +1121,7 @@ For supported S3 sources, bookmarks use object last-modified timestamps. Modifie
 
 ---
 
-<a id="q-aws-glue-vc-004"></a>
+<a id="answer-q-aws-glue-vc-004"></a>
 ## Q-AWS-GLUE-VC-004 — Glue Job Is Green, Dataset Is Wrong
 [Back to question](../questions/aws-glue-questions.md#q-aws-glue-vc-004)
 
@@ -1146,7 +1142,7 @@ Use a deterministic batch ID, isolated staging output, validation and a durable 
 
 ---
 
-<a id="q-aws-glue-vc-005"></a>
+<a id="answer-q-aws-glue-vc-005"></a>
 ## Q-AWS-GLUE-VC-005 — Private JDBC Connection Fails After Deployment
 [Back to question](../questions/aws-glue-questions.md#q-aws-glue-vc-005)
 
