@@ -134,11 +134,3 @@ These answers follow the numbering in the [AWS data lake question](../questions/
 9. **Iceberg versus plain Parquet:** Iceberg adds snapshots, atomic metadata commits, schema/partition evolution, and row-level delete/update semantics depending on engine support. Validate each engine's read/write version, catalog integration, format version, delete-file support, locking/commit behavior, and feature subset. A Parquet reader is not automatically an Iceberg-aware table reader.
 10. **Diagnose scans/duplicates/stale partitions:** Inspect Athena query stats/EXPLAIN, bytes scanned, partition predicates/projection, file count/size, Parquet schema/statistics, and duplicate-producing joins. Compare S3 inventory/manifest with catalog partitions and table metadata; repair/add partitions or deploy catalog changes explicitly. For Iceberg, inspect snapshot/metadata state rather than running MSCK REPAIR as if it were a plain Hive table.
 11. **Safe catalog deployment:** Store schema/table definitions and partition transforms in version control; promote through environment-specific parameters and CI roles. Apply additive/backward-compatible changes first, validate consumers, and use controlled partition registration or Iceberg metadata commits. Run drift checks comparing expected schema/location/properties with catalog state; do not let an ad hoc crawler silently publish breaking changes.
-
-
-
----
-
-<!-- Consolidated from 05-aws-cloud/answers/03-step-functions-lambda-etl-orchestration-answers.md; original answer content retained. -->
-
-# AWS Step Functions and Lambda for ETL Orchestration — Detailed Interview Answers
