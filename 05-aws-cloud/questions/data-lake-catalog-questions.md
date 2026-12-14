@@ -36,7 +36,4 @@ Design the catalog, table layout, access model, and query strategy. Explain the 
 
 **Answer:** [Read the detailed answer](../answers/data-lake-catalog-answers.md#q-aws-lake-001)
 
-
 ---
-
-<!-- Consolidated from 05-aws-cloud/questions/03-aws-data-lake-catalog-and-query-engineering.md; original section content retained. -->
