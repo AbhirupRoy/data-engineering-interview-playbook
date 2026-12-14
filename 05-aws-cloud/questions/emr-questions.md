@@ -35,7 +35,4 @@ Explain how you would diagnose the existing workload, choose the execution model
 
 **Answer:** [Read the detailed answer](../answers/emr-answers.md#q-aws-emr-001)
 
-
 ---
-
-<!-- Consolidated from 05-aws-cloud/questions/02-emr-and-emr-serverless-engineering.md; original section content retained. -->
