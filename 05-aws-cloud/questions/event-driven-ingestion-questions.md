@@ -35,7 +35,4 @@ Design the pipeline using appropriate AWS services. Explain where you would use 
 
 **Answer:** [Read the detailed answer](../answers/event-driven-ingestion-answers.md#q-aws-pipe-001)
 
-
 ---
-
-<!-- Consolidated from 05-aws-cloud/questions/02-event-driven-data-ingestion-and-orchestration.md; original section content retained. -->
