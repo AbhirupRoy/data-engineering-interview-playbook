@@ -6,8 +6,6 @@ The original question IDs and section anchors are retained.
 
 ---
 
-<!-- Consolidated from 05-aws-cloud/questions/01-s3-object-storage-and-safe-publication.md; original section content retained. -->
-
 <a id="q-aws-s3-001"></a>
 
 ## Q-AWS-S3-001 — Why Object Storage Does Not Behave Like a POSIX Filesystem
@@ -54,7 +52,6 @@ A daily ingestion job writes partitioned Parquet data to S3. The job can fail af
 
 **Answer:** [Read the detailed answer](../answers/s3-answers.md#q-aws-s3-002)
 
-
 <a id="q-aws-obj-001"></a>
 
 ## Q-AWS-OBJ-001 — Design Safe Dataset Publication Across Amazon S3 and Google Cloud Storage
@@ -88,6 +85,5 @@ Your answer should compare:
 8. What would you test with injected failures and concurrent writers?
 
 **Answer:** [Read the detailed answer](../answers/s3-answers.md#q-aws-obj-001)
-
 
 ---
