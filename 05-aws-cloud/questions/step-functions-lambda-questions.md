@@ -54,7 +54,4 @@ Do not reveal the expected architecture before the candidate answers. Ask for th
 
 **Answer:** [Read the detailed interviewer answer, implementation patterns, failure scenarios and scoring rubric](../answers/step-functions-lambda-answers.md#q-aws-pipe-002)
 
-
 ---
-
-<!-- Consolidated from 05-aws-cloud/questions/03-step-functions-lambda-etl-orchestration.md; original candidate-facing prompt and follow-ups retained. -->
