@@ -2,16 +2,19 @@
 
 All PySpark/Spark candidate-facing prompts are grouped in this file by execution, performance, testing, serialization/schema, Structured Streaming, and elimination-round scenarios. Detailed interviewer answers, follow-up answers, rubrics and references are in [PySpark — Detailed Interview Answers](../answers/pyspark-answers.md).
 
+**How to conduct the interview:** Read only the **Ask it directly** prompt first; headings, difficulty labels, expanded prompts, answer links, and solution-specific probes are interviewer aids. Let the candidate explain their reasoning and ask clarifying questions before using the expanded prompt or numbered follow-ups. Do not reveal expected techniques prematurely. For each scenario, ask for evidence, a justified decision, and a correctness check. Accept equivalent valid designs and version-aware answers.
+
 <a id="q-spark-arch-001"></a>
 
 ## Q-SPARK-ARCH-001 — Explain a Spark Job from Action to Tasks
-**Ask it directly:** “I have a DataFrame pipeline with a filter, join, groupBy aggregation and write. Starting from the write action, trace what Spark does until executor tasks run. Draw the driver, logical/physical plans, stages, shuffle boundaries, partitions and tasks. Tell me where you would look when one stage dominates runtime.”
+
+**Ask it directly:** “A PySpark pipeline reads Parquet, filters rows, joins a second DataFrame, groups by a key, and writes the result. Walk me through what happens from building the pipeline to the output being written. Sketch the execution if helpful. If one stage takes most of the runtime, how would you find out why?”
 
 **Difficulty:** Advanced  
 **Category:** Spark execution model  
 **Question type:** Conceptual + troubleshooting
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
 A PySpark application reads a Parquet dataset, filters rows, joins another dataset, groups by a key, and writes output. Walk through what happens from the moment an action is called until tasks execute. Explain the roles of the driver, executors, DAG scheduler, task scheduler, stages, and partitions.
 
@@ -28,15 +31,16 @@ A PySpark application reads a Parquet dataset, filters rows, joins another datas
 <a id="q-spark-perf-001"></a>
 
 ## Q-SPARK-PERF-001 — Diagnose a Slow Join and Data Skew
-**Ask it directly:** “A 2 TB fact dataset joins a reference dataset. The job normally finishes in 25 minutes, but now takes 90 minutes and a few tasks run far longer than the rest. A teammate says to broadcast the reference table and enable AQE. Before accepting that, show me how you would prove whether this is skew, a bad join strategy, insufficient parallelism, or resource pressure—and how you would choose a safe fix.”
+
+**Ask it directly:** “A PySpark job joins a 2 TB fact dataset with a smaller reference dataset. It usually finishes in 25 minutes but now takes 90 minutes. Most tasks finish quickly, but a few take much longer. How would you investigate the regression, decide what to change, and verify that your change preserves the results?”
 
 **Difficulty:** Senior  
 **Category:** Performance engineering  
 **Question type:** Scenario + optimization
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
-A PySpark join on a large fact dataset and a smaller dimension dataset runs much longer than expected. One task takes far longer than all others. Explain how you would diagnose the issue and choose between broadcast hash join, sort-merge join, repartitioning, skew handling, and Adaptive Query Execution.
+A PySpark join on a large fact dataset and a smaller dimension dataset runs much longer than expected. A few tasks take far longer than the others. Explain how you would diagnose the issue and choose between broadcast hash join, sort-merge join, repartitioning, skew handling, and Adaptive Query Execution.
 
 **Follow-ups**
 
@@ -53,15 +57,16 @@ A PySpark join on a large fact dataset and a smaller dimension dataset runs much
 <a id="q-spark-perf-002"></a>
 
 ## Q-SPARK-PERF-002 — Partition Sizing and Small Files
-**Ask it directly:** “Our Spark job produces hundreds of thousands of tiny Parquet files. Downstream queries and job planning are slowing down. Redesign the write path. Explain how you choose execution partitions, output file sizing and directory partition columns without creating a single-task bottleneck or a high-cardinality small-file problem.”
+
+**Ask it directly:** “Our Spark pipeline writes roughly one million small Parquet files to object storage, and downstream queries and planning have become slow. How would you redesign the write path? Explain what information you would gather, how you would choose the output layout, and how you would verify the improvement without sacrificing write parallelism.”
 
 **Difficulty:** Senior  
 **Category:** File layout and resource management  
 **Question type:** Design + troubleshooting
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
-A Spark pipeline writes millions of small Parquet files to object storage. Explain why this is problematic and how you would control output partitioning and file sizes without creating a single oversized task or stranding data in too few partitions.
+A Spark pipeline writes roughly one million small Parquet files to object storage. Explain why this is problematic and how you would control output partitioning and file sizes without creating a single oversized task or stranding data in too few partitions.
 
 **Follow-ups**
 
@@ -76,13 +81,14 @@ A Spark pipeline writes millions of small Parquet files to object storage. Expla
 <a id="q-spark-test-001"></a>
 
 ## Q-SPARK-TEST-001 — Unit Testing PySpark Transformations
-**Ask it directly:** “You inherit a transformation that joins two DataFrames, applies business rules, handles NULLs and deduplicates. The happy-path tests pass, but production has duplicate and boundary-value defects. Design a test strategy and show me the fixtures and assertions you would write. Explain what belongs in unit, Spark integration and end-to-end tests.”
+
+**Ask it directly:** “You inherit a transformation that joins two DataFrames, applies business rules, handles nulls, and deduplicates records. Happy-path tests pass, but production has duplicate and boundary-value defects. How would you test it? Define a small example input and expected output, then explain the assertions and additional tests you would write.”
 
 **Difficulty:** Advanced  
 **Category:** Testing distributed data transformations  
 **Question type:** Practical test design
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
 You have a PySpark transformation that joins two DataFrames, applies business rules, handles NULL values, and deduplicates records. How would you test it reliably and efficiently?
 
@@ -100,13 +106,14 @@ You have a PySpark transformation that joins two DataFrames, applies business ru
 <a id="q-spark-sql-001"></a>
 
 ## Q-SPARK-SQL-001 — Window Functions and Distributed Execution
-**Ask it directly:** “A pipeline uses row_number over customer_id ordered by update_timestamp to keep the latest row. Explain the result when timestamps tie, the shuffle/sort work Spark performs, how skew affects it, and how you would make the selected record deterministic without inventing business precedence.”
+
+**Ask it directly:** “A customer-state pipeline uses row_number over customer_id ordered by update_timestamp to keep the latest row. Some customers have many more records than others, and the selected row is not always the same between runs. Explain what the code does, why these symptoms may occur, and how you would make it correct and efficient.”
 
 **Difficulty:** Advanced  
 **Category:** Spark SQL  
 **Question type:** Implementation + performance
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
 A pipeline uses `row_number()` over a window partitioned by customer ID and ordered by update timestamp to retain the latest record. Explain the logical result and the physical work Spark may need to perform.
 
@@ -124,13 +131,14 @@ A pipeline uses `row_number()` over a window partitioned by customer ID and orde
 <a id="q-spark-perf-003"></a>
 
 ## Q-SPARK-PERF-003 — Diagnose Python UDF Overhead and Choose the Right Expression API
-**Ask it directly:** “A DataFrame transformation using several Python UDFs is much slower than a SQL expression doing the same work. Explain the JVM/Python execution boundary, how you would prove the UDF is the bottleneck, and when you would use native expressions, a regular UDF or a Pandas UDF.”
+
+**Ask it directly:** “A PySpark pipeline using several Python UDFs runs much slower than a version using DataFrame expressions on the same data. How would you explain the difference, identify the bottleneck using runtime evidence, and choose a correct replacement if one is needed?”
 
 **Difficulty:** Senior  
 **Category:** PySpark execution and Python/JVM boundary  
 **Question type:** Performance troubleshooting
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
 A PySpark pipeline applies several Python UDFs to a large DataFrame and becomes much slower than an equivalent SQL/DataFrame expression. Explain the execution overhead, how you would prove where the time is spent, and how you would redesign the transformation.
 
@@ -149,15 +157,16 @@ A PySpark pipeline applies several Python UDFs to a large DataFrame and becomes 
 <a id="q-spark-stream-001"></a>
 
 ## Q-SPARK-STREAM-001 — Explain Exactly-Once Processing in Structured Streaming
-**Ask it directly:** “The team says its Structured Streaming pipeline is exactly-once because it has a checkpoint. The sink is object storage and a driver failure can happen after files are written but before the micro-batch is recorded complete. Challenge the claim and design a replay-safe source-to-sink protocol.”
+
+**Ask it directly:** “A Structured Streaming job reads a replayable event source, aggregates records, and writes to object storage. The team says it provides exactly-once output because it has a checkpoint. The driver can fail after files are written but before Spark records the batch as complete. Is the claim justified? Walk me through recovery and explain how you would verify the output guarantee. State your assumptions about the sink.”
 
 **Difficulty:** Senior  
 **Category:** Streaming correctness and recovery  
 **Question type:** Architecture + failure analysis
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
-A Structured Streaming job reads events from a replayable source, aggregates them, and writes to object storage. The team claims the pipeline is exactly-once because it has a checkpoint directory. Evaluate that claim. Explain the roles of source replayability, offsets, checkpointing, sink commit behavior, idempotency, and recovery after a failure.
+A Structured Streaming job reads events from a replayable source, aggregates them, and writes to object storage. The team claims the pipeline is exactly-once because it has a checkpoint directory. Evaluate that claim, distinguishing Spark's built-in streaming file sink from a custom append sink. Explain the roles of source replayability, offsets, checkpointing, sink commit behavior, idempotency, and recovery after a failure.
 
 **Follow-ups**
 
@@ -173,9 +182,12 @@ A Structured Streaming job reads events from a replayable source, aggregates the
 
 <a id="q-spark-mem-001"></a>
 ## Q-SPARK-MEM-001 — Diagnose Driver/Executor Memory Pressure and GC
-**Ask it directly:** “A PySpark job slows as volume grows, spills heavily, spends time in GC and sometimes loses the driver or executors. Walk me through how you identify the process and memory domain that failed, connect it to a stage or operation, and fix the cause before simply increasing memory.”
+
+**Ask it directly:** “A PySpark batch slows as its input grows. The Spark UI shows heavy spill and high executor GC time; some runs lose an executor and others lose the driver. How would you investigate the incident, identify the actual failure, and choose and validate a remediation?”
 
 **Difficulty:** Senior | **Type:** Production incident diagnosis
+
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
 A PySpark batch slows down as data volume grows. Spark UI shows high executor GC time and spill; occasionally the driver or an executor is killed. Explain how to distinguish driver memory problems from executor pressure, identify GC causes, and improve the job before simply increasing memory.
 
@@ -195,13 +207,14 @@ A PySpark batch slows down as data volume grows. Spark UI shows high executor GC
 <a id="q-spark-int-001"></a>
 
 ## Q-SPARK-INT-001 — Explain PySpark Serialization, Py4J, and Python/JVM Boundaries
-**Ask it directly:** “A PySpark job is fast when written with DataFrame expressions but becomes slow and intermittently fails after a developer adds Python UDFs and custom objects in closures. Trace the Python driver/JVM/worker boundaries, explain what is serialized, and show how you would isolate and reduce the overhead.”
+
+**Ask it directly:** “A PySpark DataFrame job becomes slower and intermittently reports serialization errors after developers add Python UDFs and capture custom objects in distributed functions. How would you explain the execution path, diagnose the errors and overhead, and change the implementation without changing its results?”
 
 **Difficulty:** Senior  
 **Category:** PySpark internals and performance  
 **Question type:** Internals + troubleshooting
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
 A PySpark job uses Python UDFs and passes custom Python objects into distributed transformations. It is slower than an equivalent DataFrame expression and sometimes fails with serialization errors. Explain the roles of Python serialization, Py4J, the JVM, and Python workers. Describe how you would diagnose and reduce boundary-crossing overhead.
 
@@ -224,15 +237,16 @@ A PySpark job uses Python UDFs and passes custom Python objects into distributed
 <a id="q-spark-stream-002"></a>
 
 ## Q-SPARK-STREAM-002 — Design a Stateful Structured Streaming Pipeline
-**Ask it directly:** “You process clickstream events into 10-minute event-time aggregates. Events can be duplicated, arrive out of order, and be as much as 45 minutes late. Design the watermark, deduplication, state and output strategy. Explain what happens to late events at the boundary and how you prove state remains bounded after restart.”
+
+**Ask it directly:** “A clickstream pipeline must produce 10-minute event-time counts and prevent duplicate event IDs from inflating them. Events arrive out of order, can be duplicated, and may arrive up to 45 minutes late. How would you design the query and define what consumers see? Explain your assumptions about event timestamps and duplicate deliveries, how you would limit retained data, and how you would verify the behavior after a restart.”
 
 **Difficulty:** Senior  
 **Category:** Structured Streaming correctness and state management  
 **Question type:** Scenario + implementation + failure analysis
 
-**Primary question**
+**Expanded prompt (if clarification or deeper coverage is needed)**
 
-A PySpark Structured Streaming pipeline consumes clickstream events. Events can arrive out of order, be duplicated, and arrive up to 45 minutes after their event time. The pipeline must produce 10-minute event-time aggregates and suppress duplicate event IDs without allowing state to grow without bound.
+A PySpark Structured Streaming pipeline consumes clickstream events. Events can arrive out of order, be duplicated, and arrive up to 45 minutes after their event time. The pipeline must produce 10-minute event-time aggregates and suppress duplicate event IDs within a justified deduplication horizon without allowing state to grow without bound. State how you handle duplicates outside that horizon.
 
 Explain how you would design the query, choose a watermark, define output semantics, and validate correctness under late arrival, replay, and failure.
 
@@ -267,9 +281,9 @@ Candidate explains reasoning aloud and may use a shared editor for pseudocode. N
 
 **Time: 7 minutes**
 
-Consider this pipeline: read a large source, filter active records, group by customer_id, sum amount, then write Parquet. Talk through what happens from Python statement execution to output files. Identify when execution starts, what the driver does, what executors do, where shuffle occurs and what can fail.
+**Ask it directly:** “Consider a PySpark pipeline that reads a large source, filters active records, groups by customer_id, sums amount, and writes Parquet. Walk me through what happens from the Python statements to the output files. Where is work performed, when does it begin, and what could fail?”
 
-**Probes**
+**Follow-up probes (after the initial answer)**
 1. How do you inspect the physical plan and connect it to stages/tasks in Spark UI?
 2. Which operations are narrow versus wide here? What causes the shuffle?
 3. If there are thousands of tasks but low executor utilization, what do you inspect before changing partition counts?
@@ -281,11 +295,11 @@ Consider this pipeline: read a large source, filter active records, group by cus
 
 **Time: 9 minutes**
 
-A 2 TB fact DataFrame joins a reference DataFrame estimated at 4 MB. The job takes 50 minutes. One task runs for 25 minutes while most finish quickly; shuffle read and spill are high. A teammate says, “Enable broadcast and AQE; it will be fixed.” Explain your investigation.
+**Ask it directly:** “A 2 TB fact DataFrame joins a reference DataFrame estimated at 4 MB. The job takes 50 minutes. One task runs for 25 minutes while most finish quickly; shuffle read and spill are high. How would you investigate, decide what to change, and verify your diagnosis?”
 
-**Failure injection:** The reference grows to 900 MB after a source change, and one customer key represents 35% of fact rows.
+**Interviewer-only challenge (after the initial answer):** A teammate suggests, “Enable broadcast and AQE; it will be fixed.” Ask the candidate to evaluate that proposal, then reveal that the reference grows to 900 MB after a source change, and one customer key represents 35% of fact rows.
 
-**Probes**
+**Follow-up probes (after the initial answer)**
 1. What Spark UI evidence distinguishes skew from generally insufficient parallelism?
 2. When is broadcast appropriate, and what are the driver/executor memory risks?
 3. Explain AQE skew handling, repartitioning, salting and pre-aggregation. What correctness issue can careless salting introduce?
@@ -297,9 +311,9 @@ A 2 TB fact DataFrame joins a reference DataFrame estimated at 4 MB. The job tak
 
 **Time: 8 minutes**
 
-A PySpark job intermittently fails with memory errors. One run reports driver OOM; another loses executors. The code includes collect(), toPandas(), a Python UDF, caching and a large join. Explain how you classify the failure and what you inspect before increasing memory.
+**Ask it directly:** “A PySpark job intermittently fails with memory errors. One run reports driver OOM; another loses executors. The code includes collect(), toPandas(), a Python UDF, caching, and a large join. How would you classify each failure, decide what to inspect next, and verify a fix before increasing memory?”
 
-**Probes**
+**Follow-up probes (after the initial answer)**
 1. Distinguish driver heap, executor JVM heap, off-heap/native memory and Python worker memory.
 2. Why can toPandas() fail after distributed transformations complete?
 3. When can caching increase failure risk, and how do you prove cached data is reused?
@@ -311,9 +325,9 @@ A PySpark job intermittently fails with memory errors. One run reports driver OO
 
 **Time: 8 minutes**
 
-A daily pipeline calculates latest customer state using row_number() over customer_id ordered only by event_timestamp, then writes partitioned Parquet in overwrite mode. Results differ between runs. A retry sometimes leaves unexpected output. Explain causes and propose deterministic, replay-safe design.
+**Ask it directly:** “A daily pipeline calculates the latest customer state using row_number() over customer_id ordered only by event_timestamp, then writes partitioned Parquet in overwrite mode. Results differ between runs, and a retry sometimes leaves unexpected output. How would you investigate both symptoms and redesign the pipeline so that reruns are correct?”
 
-**Probes**
+**Follow-up probes (after the initial answer)**
 1. What happens when two records share a timestamp? How do you make ordering deterministic?
 2. Explain repartition, coalesce and directory partitionBy. What problem does each solve?
 3. Why is overwrite to a shared output location risky after partial failure? How do you publish a complete dataset?
@@ -325,9 +339,9 @@ A daily pipeline calculates latest customer state using row_number() over custom
 
 **Time: 8 minutes**
 
-A job uses Python UDFs to parse dates, normalize strings and calculate business flags. The developer says “Python is faster.” Unit tests pass locally, but production output has duplicates and null-handling differences. Explain how you review the code and what test layers you add.
+**Ask it directly:** “A job uses Python UDFs to parse dates, normalize strings, and calculate business flags. A developer says Python is faster. Unit tests pass locally, but production output has duplicates and null-handling differences. How would you review the implementation, verify the performance claim, and test whether your changes preserve the intended results?”
 
-**Probes**
+**Follow-up probes (after the initial answer)**
 1. When prefer native Spark SQL functions over Python UDFs? When might Pandas UDFs help, and what overhead remains?
 2. How can null semantics, ANSI casts, time zones and schema inference cause local/production differences?
 3. How do you test duplicate preservation, tie-breaking, schema, partition-independent results and failure recovery?
