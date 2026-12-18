@@ -2,11 +2,13 @@
 
 This file contains the interviewer answer guide, progressive follow-up answers, examples, evaluation signals, video-round answer key, scoring rubric and references for all PySpark/Spark questions. Candidate-facing prompts are in [PySpark — Interview Questions](../questions/pyspark-questions.md).
 
+Use these answers as a rubric, not a script requiring exact wording. Unless indicated otherwise, execution internals describe classic PySpark and examples target Spark 3.5+; confirm the deployed Spark version, API, cluster manager and connector. Examples with application-specific inputs or sink helpers are illustrative; validate them on the target runtime.
+
 <a id="q-spark-arch-001"></a>
 
 ## Q-SPARK-ARCH-001 — Explain a Spark Job from Action to Tasks
 
-[Back to question](../questions/pyspark-questions.md#q-spark-arch-001)
+[Back to question](../questions/pyspark-questions.md#q-spark-arch-001) · [Numbered follow-up answers](#q-spark-arch-001-follow-ups)
 
 ### Execution flow
 
@@ -22,7 +24,7 @@ At a high level:
 6. Executors process partitions, may spill data, exchange shuffle blocks, and report metrics/status.
 7. The driver coordinates completion and handles failures/retries according to Spark's execution model.
 
-A **job** is triggered by an action. A **stage** is a set of tasks separated by shuffle or other execution boundaries. A **task** is a unit of work operating on a partition. A **partition** is a logical chunk of distributed data, not a machine or executor.
+An action triggers execution and can submit **one or more Spark jobs** (for example, SQL broadcast preparation, subqueries, or adaptive execution may introduce additional jobs; some reads can also perform inference/listing work). A **stage** groups tasks that can be pipelined without a shuffle dependency; stages are normally separated by shuffles. A **task** is the unit of work for a stage partition, with possibly multiple attempts due to retry or speculation. A **partition** is a logical chunk of distributed data, not a machine or executor. A write can also involve task-side file writes and driver/committer coordination, distinct from query execution.
 
 ### Diagnosing
 
@@ -36,7 +38,7 @@ A strong candidate distinguishes logical transformations from physical execution
 
 ## Q-SPARK-PERF-001 — Diagnose a Slow Join and Data Skew
 
-[Back to question](../questions/pyspark-questions.md#q-spark-perf-001)
+[Back to question](../questions/pyspark-questions.md#q-spark-perf-001) · [Numbered follow-up answers](#q-spark-perf-001-follow-ups)
 
 ### First diagnose, then tune
 
@@ -59,10 +61,10 @@ for key in [
     "spark.sql.shuffle.partitions",
     "spark.sql.autoBroadcastJoinThreshold",
 ]:
-    print(key, spark.conf.get(key, "<not set>"))
+    print(key, spark.conf.get(key))
 ~~~
 
-These values are version-, distribution-, and session-dependent. Inspect the effective configuration rather than relying on remembered defaults. AQE can adapt parts of the physical plan using runtime statistics, but it cannot make every skew pattern cheap; for example, a single extremely large logical group may still dominate an aggregation or window. If changing settings, change one relevant variable at a time and compare the executed plan and stage metrics.
+These values are version-, distribution-, and session-dependent. Inspect the effective configuration rather than relying on remembered defaults. For keys unavailable in an older runtime, handle the missing configuration explicitly; avoid passing a string sentinel as the default for typed integer/boolean settings. AQE can adapt parts of the physical plan using runtime statistics, but it cannot make every skew pattern cheap; for example, a single extremely large logical group may still dominate an aggregation or window. If changing settings, change one relevant variable at a time and compare the executed plan and stage metrics.
 
 ### Join strategies
 
@@ -72,7 +74,7 @@ These values are version-, distribution-, and session-dependent. Inspect the eff
 - **Salting:** can distribute a hot key across multiple buckets, but requires careful treatment of the other side and can multiply rows if implemented incorrectly.
 - **Pre-aggregation/filtering:** reduce data before the join when semantics permit.
 
-Do not broadcast blindly. A relation that expands significantly after decoding can exhaust executor memory. Also consider concurrent broadcasts and cluster-wide memory.
+Do not broadcast blindly. A relation that expands significantly after decoding can exhaust memory during driver-side collection/build or on executors. Also consider driver result limits, concurrent broadcasts and cluster-wide memory. A broadcast join hint can influence planning but does not override join/operator support. Broadcast hash joins normally avoid the join-key shuffle on the streamed side; other upstream/downstream exchanges may remain.
 
 
 ### Worked skew example: salt only the hot keys
@@ -111,7 +113,7 @@ joined = fact_salted.join(
 ).drop("_salt")
 ~~~
 
-This example assumes transaction_id is stable and sufficiently distributed for the hot key. If it is not unique, hashing a stable row identifier (or a deterministic composite key) is preferable. The hot-key list must be small enough for the expression; for many hot keys, derive and join a skew-key table instead. Replication multiplies the hot dimension rows by salt_count, so choose the count based on measured skew and available parallelism. Validate row counts and join multiplicity against an unsalted reference on a representative fixture. Never salt just one side: that loses matches. For outer joins, null keys, or non-unique dimension keys, explicitly test preservation and multiplicity semantics.
+This example assumes transaction_id is stable and sufficiently distributed for the hot key. If it is not sufficiently distributed (including many null or repeated IDs within a hot key), hashing a stable row identifier (or a deterministic composite key) is preferable. The hot-key list must be small enough for the expression; for many hot keys, derive and join a skew-key table instead. Replication multiplies the hot dimension rows by salt_count, so choose the count based on measured skew and available parallelism. Validate row counts and join multiplicity against an unsalted reference on a representative fixture. For this hot-key inner-join pattern, assigning salt to fact rows without providing matching dimension rows for the same salt values loses matches. For outer joins, null keys, or non-unique dimension keys, explicitly test preservation and multiplicity semantics.
 
 ### Executor heartbeat timeout: diagnose before increasing the timeout
 
@@ -136,7 +138,7 @@ A strong candidate does not jump straight to “increase executors.” They form
 
 ## Q-SPARK-PERF-002 — Partition Sizing and Small Files
 
-[Back to question](../questions/pyspark-questions.md#q-spark-perf-002)
+[Back to question](../questions/pyspark-questions.md#q-spark-perf-002) · [Numbered follow-up answers](#q-spark-perf-002-follow-ups)
 
 ### Why small files hurt
 
@@ -172,7 +174,7 @@ prepared = events.repartition(240)  # distribute rows without forcing one partit
 )
 ~~~
 
-The numbers are illustrative, not target settings. maxRecordsPerFile limits rows, not bytes, so variable-width records can still produce differently sized files. partitionBy creates directory partitions; repartition controls the distribution of rows across tasks. Repartitioning by the same column does not guarantee exactly one file per date: multiple tasks can write files into the same directory. Too few shuffle partitions reduce parallelism; too many create small files and scheduling overhead. Check output file sizes, task counts, partition skew, and downstream scan metrics after a representative run.
+The numbers are illustrative, not target settings. maxRecordsPerFile limits rows, not bytes, so variable-width records can still produce differently sized files. partitionBy creates directory partitions; repartition controls the distribution of rows across tasks. For the round-robin repartition above, multiple tasks may write files into one date directory. Hash repartitioning by `event_date` itself normally places each distinct date in one shuffle partition, but may overload a hot date; writers can also roll multiple files per task (for example, `maxRecordsPerFile`), so there is no universal one-file-per-date guarantee. Too few shuffle partitions reduce parallelism; too many create small files and scheduling overhead. Check output file sizes, task counts, partition skew, and downstream scan metrics after a representative run.
 
 ### Table format context
 
@@ -186,7 +188,7 @@ Strong answers discuss both write throughput and downstream scan behavior. “Se
 
 ## Q-SPARK-TEST-001 — Unit Testing PySpark Transformations
 
-[Back to question](../questions/pyspark-questions.md#q-spark-test-001)
+[Back to question](../questions/pyspark-questions.md#q-spark-test-001) · [Numbered follow-up answers](#q-spark-test-001-follow-ups)
 
 ### Test the transformation contract
 
@@ -216,7 +218,7 @@ def test_normalize_customers(spark):
     ])
 ```
 
-The expected row representation may need to use `Row` objects or normalized tuples depending on the transformation.
+The expected row representation may need to use `Row` objects or normalized tuples depending on the transformation. The sorted comparison is suitable only for this tiny fixture with distinct, non-null leading keys; for general nullable/mixed/nested data and duplicate rows, use a multiset comparison or supported Spark test utility. `normalize_customers` represents the application transformation.
 
 
 ### A stronger pytest comparison pattern
@@ -253,6 +255,55 @@ def test_normalize_customers(spark):
 
 If the transformation intentionally changes nullability or metadata, assert the relevant schema contract explicitly rather than blindly comparing the entire schema object. Add tests for empty DataFrames, null join keys, duplicate source keys, timestamp ties, decimal precision/scale, and malformed casts. For nondeterministic logic, either make the contract deterministic or assert only the behavior the contract promises.
 
+### Worked interview fixture: join, null handling, and latest-record selection
+
+Ask the candidate to define the output grain and data contract first. One possible contract is one row per non-null customer ID, latest source sequence wins timestamp ties, exact duplicate source rows do not change results, a null amount stays null, and a left join to a unique customer dimension defaults a missing segment to "UNKNOWN". Conflicting values at the same customer/version are invalid upstream; duplicate dimension keys must fail a separate uniqueness check rather than silently multiply rows.
+
+~~~python
+from collections import Counter
+from pyspark.sql import Window, functions as F
+
+def customer_state(events, customers):
+    ordering = Window.partitionBy("customer_id").orderBy(
+        F.col("updated_at").desc_nulls_last(),
+        F.col("source_seq").desc(),
+    )
+    latest = (
+        events.filter(F.col("customer_id").isNotNull())
+        .withColumn("_rn", F.row_number().over(ordering))
+        .filter(F.col("_rn") == 1)
+        .drop("_rn")
+    )
+    return latest.join(customers, "customer_id", "left").select(
+        "customer_id", "amount",
+        F.coalesce("segment", F.lit("UNKNOWN")).alias("segment"),
+    )
+
+def test_customer_state(spark):
+    from datetime import datetime
+
+    timestamp = datetime(2024, 1, 1)
+    events = spark.createDataFrame(
+        [(1, timestamp, 1, 10), (1, timestamp, 2, 20),
+         (1, timestamp, 2, 20), (2, timestamp, 1, None),
+         (None, timestamp, 1, 99)],
+        "customer_id INT, updated_at TIMESTAMP, source_seq INT, amount INT",
+    )
+    customers = spark.createDataFrame(
+        [(1, "VIP")], "customer_id INT, segment STRING"
+    )
+    expected = Counter([(1, 20, "VIP"), (2, None, "UNKNOWN")])
+    for n in (1, 3):
+        actual = customer_state(events.repartition(n), customers)
+        assert actual.schema.simpleString() == "struct<customer_id:int,amount:int,segment:string>"
+        assert actual.schema["amount"].nullable
+        assert not actual.schema["segment"].nullable
+        assert Counter(tuple(row) for row in actual.collect()) == expected
+    assert customer_state(events.limit(0), customers).count() == 0
+~~~
+
+The test is intentionally small and verifies tie-breaking, exact duplicate suppression, left-join behavior, nulls, schema, and partition-independent logical output. Add separate tests for invalid conflicting source versions, non-unique dimension keys, empty right input, boundary timestamps, and the complete business-rule contract. On Spark 3.5+, built-in `assertDataFrameEqual` and schema helpers are useful alternatives; explicitly assert required nullability and metadata because helper defaults/options vary by release. For nested unhashable row values, normalize recursively or use an appropriate DataFrame comparison instead of a bare Counter.
+
 ### Unit versus integration
 
 Unit tests validate transformation semantics using a local Spark session and controlled data. Integration tests validate connector behavior, catalog access, file formats, permissions, table commits, and runtime configuration against isolated infrastructure.
@@ -267,7 +318,7 @@ Strong candidates test schema and semantics, understand nondeterministic row ord
 
 ## Q-SPARK-SQL-001 — Window Functions and Distributed Execution
 
-[Back to question](../questions/pyspark-questions.md#q-spark-sql-001)
+[Back to question](../questions/pyspark-questions.md#q-spark-sql-001) · [Numbered follow-up answers](#q-spark-sql-001-follow-ups)
 
 ### Logical operation
 
@@ -292,7 +343,7 @@ latest = (
 )
 ```
 
-The final ordering key should be stable and unique if deterministic selection is required. If a single customer has a huge number of rows, that key can create a skewed window partition.
+The final ordering keys together must form a total order over conflicting rows, using stable business/source precedence. The example assumes `event_id` is non-null and unique within each customer/timestamp tie and that descending event ID is a valid precedence rule; otherwise use a source sequence/version or quarantine the ambiguity. Match the actual update timestamp column name (here `source_updated_at`). If a single customer has a huge number of rows, that key can create a skewed window partition.
 
 ### Alternatives
 
@@ -307,7 +358,7 @@ A strong candidate understands the cost of repartitioning and sorting by keys, a
 
 ## Q-SPARK-PERF-003 — Diagnose Python UDF Overhead and Choose the Right Expression API
 
-[Back to question](../questions/pyspark-questions.md#q-spark-perf-003)
+[Back to question](../questions/pyspark-questions.md#q-spark-perf-003) · [Numbered follow-up answers](#q-spark-perf-003-follow-ups)
 
 ### Where the overhead comes from
 
@@ -321,11 +372,11 @@ Do not simplistically claim that every row causes a separate Py4J call. Py4J is 
 2. Reduce columns and rows before Python execution.
 3. If Python logic is necessary, evaluate a pandas UDF/vectorized approach for batch processing.
 4. Measure serialization, Python worker CPU, memory, and skew; do not assume Arrow eliminates all overhead.
-5. Keep UDFs deterministic and avoid hidden network calls or mutable external state inside executor functions.
+5. Keep UDFs deterministic where practical, declare genuinely nondeterministic functions appropriately, and avoid hidden network calls or mutable external state inside executor functions. Spark may eliminate or repeat UDF invocations and retry tasks, so a UDF is not a reliable exactly-once side-effect mechanism.
 
 Pandas UDFs use Arrow for columnar data exchange, reducing some serialization overhead compared with conventional row-oriented Python UDF execution. They still incur Python execution, conversion, memory, and worker scheduling costs.
 
-The setting `spark.sql.execution.arrow.pyspark.enabled` is relevant to Arrow-based conversions such as `toPandas()` and creating Spark DataFrames from Pandas. It is not a universal switch required to enable pandas UDFs; pandas UDFs use Arrow as part of their execution model.
+The setting `spark.sql.execution.arrow.pyspark.enabled` is relevant to Arrow-based conversions such as `toPandas()` and creating Spark DataFrames from Pandas. It is not a universal switch required to enable pandas UDFs; pandas UDFs use Arrow as part of their execution model. Separately, Spark 3.5+ supports Arrow-optimized scalar Python UDFs via `udf(..., useArrow=True)` or `spark.sql.execution.pythonUDF.arrow.enabled` when `useArrow` is unspecified. They still execute the scalar Python function row by row; Arrow batch transfer is not the same thing as Pandas vectorization. Test type coercion/null handling and benchmark the deployed version.
 
 ### Diagnose with evidence
 
@@ -344,18 +395,18 @@ A Python UDF can be justified for specialized libraries or logic that cannot rea
 
 ## Q-SPARK-STREAM-001 — Explain Exactly-Once Processing in Structured Streaming
 
-[Back to question](../questions/pyspark-questions.md#q-spark-stream-001)
+[Back to question](../questions/pyspark-questions.md#q-spark-stream-001) · [Numbered follow-up answers](#q-spark-stream-001-follow-ups)
 
 ### Exactly-once is an end-to-end property
 
-A checkpoint is essential for tracking progress and restoring streaming state, but it does not independently make an arbitrary source-to-sink pipeline exactly-once. Correctness depends on the combination of:
+A checkpoint is essential for tracking progress and restoring streaming state, but it does not independently make an arbitrary source-to-sink pipeline exactly-once. First ask which sink API is used: native Structured Streaming file sink, Kafka sink, transactional table sink, or custom `foreachBatch` append. These have different commit guarantees. Correctness depends on the combination of:
 - A source that can replay the required input consistently.
 - Durable offset/progress tracking and checkpoint state.
 - Deterministic or appropriately managed processing.
 - A sink that commits output transactionally or safely handles replay/idempotent writes.
 - A recovery protocol that coordinates output commits with batch completion.
 
-If a sink writes files and the driver fails before Spark records the batch as complete, Spark may replay the batch. If the sink appends the same logical output again, duplicates can result even though the checkpoint is present.
+If a custom/non-idempotent sink writes files and the driver fails before Spark records the batch as complete, Spark may replay the batch. If the sink appends the same logical output again, duplicates can result even though the checkpoint is present. Do not generalize this failure to all Spark file sinks.
 
 ### Example failure sequence
 
@@ -369,6 +420,8 @@ A safe design needs a batch identity and sink commit protocol. For example, a si
 
 ### Source and sink distinctions
 
+- Spark's built-in Structured Streaming file sink (`writeStream.format("parquet")`, Append mode) is documented as exactly-once in supported configurations. It uses committed-file metadata to avoid republishing a batch; consumers must respect the committed file view rather than blindly listing every physical object, including possible orphan files. Verify the checkpoint, storage/committer and consumer compatibility in production.
+- A plain `batch_df.write.mode("append").parquet(...)` inside `foreachBatch` is not that streaming file sink. `foreachBatch` has at-least-once semantics by default and needs sink-level idempotency; Kafka and foreach sinks are documented as at-least-once. Continuous Processing mode has different, at-least-once fault-tolerance semantics.
 - Replayable sources can provide records again after failure; an ephemeral or non-replayable source changes the guarantee.
 - Transactional sinks can atomically commit a batch and record its identity.
 - Idempotent sinks can accept a repeated batch without duplicating logical output.
@@ -398,8 +451,15 @@ A practical integration test should use a real streaming source and a temporary 
 ~~~python
 ### Illustrative pattern: the sink implementation must enforce uniqueness
 ### on (query_id, batch_id) or publish to a deterministic transactional table.
+def consume_partition(rows):
+    for _ in rows:
+        pass
+
+
 def write_batch_idempotently(batch_df, batch_id):
     if batch_already_committed(query_id, batch_id):
+        # Fully consume a stateful batch without repeating external side effects.
+        batch_df.foreachPartition(consume_partition)
         return
 
     staged = stage_batch(batch_df, query_id=query_id, batch_id=batch_id)
@@ -414,7 +474,7 @@ query = (
 )
 ~~~
 
-The functions above represent sink-specific operations and are deliberately not presented as a drop-in implementation. A check-then-write sequence without atomic uniqueness or a transaction has a race: two attempts can both observe "not committed." Use a transactional table commit, unique constraint/conditional object publication, or another sink-native idempotency primitive. A foreachBatch callback can be invoked again after failure, so test duplicate invocation with the same batch ID and simulate failure after the sink commit but before Spark records batch completion.
+The functions above represent sink-specific operations and are deliberately not presented as a drop-in implementation. `query_id` must be a durable identity for the logical query generation, not the attempt-specific run ID. In a stateful query, fully consume every micro-batch even when its external output is already committed; a partial or skipped batch can prevent Spark from completing state-store processing. The staging path must likewise consume all rows; use a transaction/conditional commit and handle empty batches. Test reused checkpoint, state recovery and crash after commit. A check-then-write sequence without atomic uniqueness or a transaction has a race: two attempts can both observe "not committed." Use a transactional table commit, unique constraint/conditional object publication, or another sink-native idempotency primitive. A foreachBatch callback can be invoked again after failure, so test duplicate invocation with the same batch ID and simulate failure after the sink commit but before Spark records batch completion.
 
 For a file-source integration test, write a bounded set of input files, start with a temporary checkpoint, wait for the available input to be processed using the trigger supported by the deployed Spark version, stop the query, restart with the same checkpoint, and assert final logical output. Keep the source files and checkpoint lifecycle controlled. A local test validates the protocol's behavior on that setup; it does not prove the production object store/catalog combination is transactional.
 
@@ -430,7 +490,7 @@ For a file-source integration test, write a bounded set of input files, start wi
 <a id="q-spark-mem-001"></a>
 ## Q-SPARK-MEM-001 — Diagnose Driver/Executor Memory Pressure and GC
 
-[Back to question](../questions/pyspark-questions.md#q-spark-mem-001)
+[Back to question](../questions/pyspark-questions.md#q-spark-mem-001) · [Numbered follow-up answers](#q-spark-mem-001-follow-ups)
 
 ### Diagnose from evidence
 
@@ -456,7 +516,7 @@ Executor pressure occurs while tasks process partitions. Causes include oversize
 
 Frequent young collections may indicate high short-lived allocation; long old-generation/full collections can indicate retained objects or heap pressure. G1 may improve pause behavior for some workloads, but measure first and validate against the deployed Spark/JDK distribution. CMS is obsolete and removed from modern JDKs. Tune JVM options only after examining GC logs and identifying the affected driver/executor process.
 
-JVM heap holds JVM/Spark objects. Spark unified memory manages execution/storage usage within its configured region. Memory overhead covers non-heap/container needs; Python workers and native libraries can consume it. Increasing executor heap alone may not fix a container kill caused by Python/native memory. Off-heap is not a universal fix. Defaults and deploy-mode behavior vary by Spark version and cluster manager.
+JVM heap holds JVM/Spark objects. Spark unified memory manages execution/storage usage within its configured region. Memory overhead accounts for non-heap/container needs; Python workers and native libraries can consume it. For Spark 3.5 on YARN/Kubernetes, the executor container allocation is approximately `spark.executor.memory` + `spark.executor.memoryOverhead` + configured `spark.memory.offHeap.size` + configured `spark.executor.pyspark.memory` (when set). Otherwise Python workers share overhead capacity. Driver-side Python memory from `toPandas` or `collect` is distinct from the driver JVM heap. Check cluster/client mode and actual process RSS, exit codes and limits. Increasing executor heap alone may not fix a container kill caused by Python/native memory. Off-heap is not a universal fix. Defaults and deploy-mode behavior vary by Spark version and cluster manager.
 
 | Evidence | Likely response |
 |---|---|
@@ -477,7 +537,7 @@ Weak: immediately increases memory or changes GC flags. Competent: distinguishes
 
 ## Runtime-version boundary for interviewers
 
-The core Spark explanations are deliberately version-aware rather than tied to one vendor runtime. Spark 3.5.10 is a useful reference for the existing 3.5-era examples; upstream Apache Spark 4.2.0 was released in December 2026, while AWS Glue 6.1 embeds Spark 4.1.3. EMR release labels and Spark distributions must be checked independently. Do not assume that the latest upstream Spark API, SQL behavior, UDF defaults, or state-store feature is available in Glue or a particular EMR release. Ask candidates to name the runtime they operated and verify behavior against that runtime's documentation and integration tests.
+The core Spark explanations are deliberately version-aware rather than tied to one vendor runtime. Use the runtime actually stated in the question or by the candidate, and distinguish APIs from implementation details. Spark 3.5.10 is a useful reference for the existing 3.5-era examples; upstream Apache Spark 4.2.0 was released in December 2026, while AWS Glue 6.1 embeds Spark 4.1.3. EMR release labels and Spark distributions must be checked independently. Do not assume that the latest upstream Spark API, SQL behavior, UDF defaults, or state-store feature is available in Glue or a particular EMR release. Ask candidates to name the runtime they operated and verify behavior against that runtime's documentation and integration tests.
 
 References: [Apache Spark 4.2.0 release notes](https://spark.apache.org/releases/spark-release-4-2-0.html); [AWS Glue 6.1 migration guide](https://docs.aws.amazon.com/glue/latest/dg/migrating-version-61.html).
 
@@ -506,9 +566,9 @@ The following sections map directly to the numbered prompts in the [Spark execut
 
 1. **Lazy versus eager operations:** Transformations such as `select`, `filter`, and many joins build a logical plan lazily. Actions such as `count`, `collect`, `show`, and writes trigger execution (some actions return limited data but still execute the required plan). Caching can mark data for persistence but is normally populated only when an action materializes it.
 2. **Stage boundaries:** A shuffle dependency (wide transformation), such as a repartition or many joins/aggregations, generally creates a stage boundary. Narrow dependencies can often be pipelined within a stage. The actual plan and AQE can alter the final stage structure.
-3. **Partition, task, stage, job:** A partition is a logical chunk of distributed data; a task is an execution attempt for a partition within a stage; a stage is a set of tasks separated by shuffle dependencies; a job is triggered by an action and may contain multiple stages. Retries/speculation mean a task can have more than one attempt.
+3. **Partition, task, stage, job:** A partition is a logical chunk of distributed data; a task is a unit of work for a partition within a stage; stages are separated by shuffle dependencies; an action can trigger one or more jobs, each potentially containing multiple stages. Retries/speculation mean a task can have more than one attempt.
 4. **Find the slowest stage:** In the Spark UI, inspect job/stage timelines, task duration distributions, input/output, shuffle read/write, spill, GC time, scheduler delay, failed/retried tasks, and executor distribution. A single long-tail task suggests skew or resource imbalance; uniformly slow tasks suggest broader scan, compute, or capacity constraints.
-5. **Shuffle join:** Spark redistributes rows by join key so matching keys can be processed together. This incurs network I/O, serialization, disk spill, and often sorting/aggregation. Inspect exchange nodes, shuffle bytes, skew, and whether broadcast or a different physical strategy is appropriate.
+5. **Shuffle join:** Spark redistributes rows by join key so matching keys can be processed together. This incurs serialization, shuffle writes/reads and often network I/O, sorting or hashing; memory pressure can cause spill, but not every shuffle spills. Inspect exchange nodes, shuffle bytes, skew, and whether broadcast or a different physical strategy is appropriate.
 
 <a id="q-spark-perf-001-follow-ups"></a>
 
@@ -570,11 +630,11 @@ The following sections map directly to the numbered prompts in the [Spark execut
 ### Q-SPARK-STREAM-001 — Follow-up answers
 
 1. **What checkpoint records:** It persists query progress and recovery metadata such as source offsets/committed batches and state-store information for stateful operators. It does not make arbitrary external sink writes transactional or guarantee end-to-end exactly-once semantics by itself.
-2. **Replay to non-transactional sink:** If output is written but the engine has not durably recorded batch completion, recovery can replay the batch and write the same rows again. A plain append sink may therefore duplicate output.
+2. **Replay to non-transactional sink:** If output is written but the engine has not durably recorded batch completion, recovery can replay the batch and write the same rows again. A custom plain append sink may therefore duplicate output. The built-in Structured Streaming file sink has its own commit metadata and documented exactly-once guarantee under supported conditions; do not confuse it with arbitrary append operations in `foreachBatch`.
 3. **Transactional/idempotent sink:** A sink that commits each micro-batch atomically with a stable batch/query identity can recognize retries and prevent duplicate effects. Verify the connector's actual guarantee and transaction scope; do not infer it from the word “exactly-once”. With `foreachBatch`, `batchId` is useful for detecting retries while resuming the same query from the same checkpoint, but it is not a globally unique business batch key: deleting/replacing the checkpoint creates a new query identity and can restart batch numbering. Use a durable logical pipeline/query generation plus a stable source-range or business-batch identity in the sink's idempotency/transaction key. Document how intentional replays and backfills are distinguished from accidental retries.
 4. **Output modes and watermark:** Append emits rows when they are final under the operator/watermark semantics; Update emits changed result rows; Complete emits the full result table and may retain all aggregate state. Watermarks bound certain event-time state and determine when results can be finalized/late data handled.
 5. **Data written, batch metadata not committed:** The batch may replay. The sink must deduplicate/transactionally commit by query and batch identity, or writes must be naturally idempotent (for example, deterministic upsert/replace of a batch partition).
-6. **Custom replay-safe sink:** Use the supported `foreachBatch` or DataSource V2 sink contract as appropriate. Write data and a durable batch marker atomically in the same transactional system where possible; otherwise use idempotent keys/upserts and a recoverable commit protocol. A separate non-atomic marker alone can still leave a crash window. For `foreachBatch`, key the idempotency record using a stable pipeline identity and source/business batch identity in addition to the Spark `batchId`; do not rely on `batchId` alone across checkpoint recreation, query replacement, or backfill.
+6. **Custom replay-safe sink:** Use the supported `foreachBatch` or DataSource V2 sink contract as appropriate; fully consume stateful micro-batches even if an external commit is already recorded. Write data and a durable batch marker atomically in the same transactional system where possible; otherwise use idempotent keys/upserts and a recoverable commit protocol. A separate non-atomic marker alone can still leave a crash window. For `foreachBatch`, key the idempotency record using a stable pipeline identity and source/business batch identity in addition to the Spark `batchId`; do not rely on `batchId` alone across checkpoint recreation, query replacement, or backfill.
 7. **Test driver failure:** Inject failure before write, during write, after data write but before sink commit marker, and after commit but before Spark records batch completion. Restart from the same checkpoint and assert no missing or duplicate business effects.
 
 <a id="q-spark-mem-001-follow-ups"></a>
@@ -584,7 +644,7 @@ The following sections map directly to the numbered prompts in the [Spark execut
 1. **Evidence:** Correlate Spark UI stage/task metrics, event logs, executor and driver logs, GC logs, container/pod termination reasons, physical plans, shuffle/spill, cached blocks, and peak execution memory. Compare task distributions and driver versus executor symptoms.
 2. **Driver exhaustion:** `collect()` and `toPandas()` move data to driver memory; large broadcasts consume memory on driver and executors; excessive task counts and large scheduling metadata can burden the driver. Bound results, aggregate before collecting, and size broadcasts using actual deserialized footprint.
 3. **Executor/container pressure:** Skew and oversized partitions create large per-task working sets; wide shuffles create buffers and spill; caching retains blocks; Python workers and native libraries add non-JVM memory. Diagnose partition sizes and process/container memory, not just JVM heap.
-4. **Memory areas:** JVM heap stores Java/Scala objects. Spark execution/storage memory is managed within Spark's unified memory model. Memory overhead is container memory outside the executor heap (including native/off-heap/Python needs depending on deployment). Python workers have separate process memory; off-heap is separately configured/allocated and is not interchangeable with heap.
+4. **Memory areas:** JVM heap stores Java/Scala objects. Spark execution/storage memory is managed within Spark's unified memory model. Memory overhead is a resource-budget component for non-heap needs (including Python worker memory when not separately configured on YARN/Kubernetes); configured Spark off-heap memory and separately configured PySpark memory add to the executor container request. Python workers have separate process memory; off-heap is separately configured/allocated and is not interchangeable with heap.
 5. **G1 GC:** G1 can be useful for large heaps and pause-time goals when supported by the deployed JDK/Spark setup, but it must be measured. It cannot fix excessive object allocation, skew, retained caches, or oversized partitions; changing collector flags without GC evidence may worsen performance.
 6. **When to unpersist/repartition/salt/redesign:** Unpersist when cached data is no longer reused. Repartition when measured imbalance or required parallelism justifies the shuffle. Salt only genuinely skewed associative aggregations/joins with a correct second aggregation/removal step; it is not generally safe for ordered per-key windows. Redesign when the data model or algorithm repeatedly creates unbounded state, massive shuffles, or driver collection.
 
@@ -595,11 +655,11 @@ The following sections map directly to the numbered prompts in the [Spark execut
 
 ## Q-SPARK-INT-001 — Explain PySpark Serialization, Py4J, and Python/JVM Boundaries
 
-[Back to question](../questions/pyspark-questions.md#q-spark-int-001)
+[Back to question](../questions/pyspark-questions.md#q-spark-int-001) · [Numbered follow-up answers](#q-spark-int-001-follow-ups)
 
 ### 1. Separate the mechanisms
 
-Py4J provides communication between the Python driver process and the JVM-based Spark driver. It is not accurate to say every DataFrame row is sent individually through Py4J. DataFrame operations are represented in Spark's JVM-side query planning/execution machinery; Python execution boundaries are introduced for Python UDFs and other Python-side operations.
+In classic PySpark, Py4J provides communication between the Python driver process and the JVM-based Spark driver. Spark Connect instead sends unresolved plans/commands over its client-server protocol (gRPC/Protocol Buffers) and does not expose the same local driver JVM/Py4J API; executor Python worker boundaries remain a separate mechanism. It is not accurate to say every DataFrame row is sent individually through Py4J. DataFrame operations are represented in Spark's JVM-side query planning/execution machinery; Python execution boundaries are introduced for Python UDFs and other Python-side operations.
 
 When Python code is executed on workers, Spark launches Python worker processes and transfers required task data and function/closure state using serialization protocols. The exact data path differs between RDD APIs, standard Python UDFs, pandas UDFs, and native SQL expressions.
 
@@ -650,7 +710,7 @@ normalized_udf = source.withColumn(
 )
 ~~~
 
-Before replacing one with the other, define semantics: both expressions above preserve NULL, trim surrounding whitespace, and lowercase the value. Locale-specific case rules, Unicode normalization, malformed values, and non-string input may require a more precise contract. Compare output schemas and row multisets on a fixture containing NULL, empty strings, mixed case, whitespace, and non-ASCII values. Inspect explain formatted output to confirm the Python evaluation node is absent from the native version.
+Before replacing one with the other, define semantics: both expressions above preserve NULL and lowercase the value, but they are not generally equivalent. Spark's default `trim` removes space characters (e.g., U+0020), while Python `str.strip()` also removes tabs, newlines and other whitespace. For an explicitly ASCII-space-only contract, change the Python reference to `value.strip(" ").lower()` (when not null); for a broader whitespace contract select a native expression matching that exact character set and test it. Unicode case mapping, normalization, malformed values and non-string input may also differ by runtime. Compare output schemas and row multisets on a fixture containing NULL, empty strings, mixed case, whitespace, and non-ASCII values. Inspect explain formatted output to confirm the Python evaluation node is absent from the native version.
 
 ### Worked example: keep executor closures small
 
@@ -717,8 +777,8 @@ These answers follow the numbered prompts in the [serialization and schema quest
 
 ### Q-SPARK-INT-001 — Follow-up answers
 
-1. **Py4J and row transfer:** Py4J bridges Python driver API calls to the JVM-side Spark driver. It does not normally make one Py4J call per DataFrame row. Distributed Python execution uses executor-side Python workers and serialized batches/records.
-2. **What a closure serializes:** Spark must ship the function and the referenced values it needs to execute tasks, subject to Python serialization and Spark's closure-cleaning behavior. Captured objects can include configuration, helper instances, class state, and nested references; inspect what is actually captured rather than assuming only the function body is sent.
+1. **Py4J and row transfer:** In classic PySpark, Py4J bridges Python driver API calls to the JVM-side Spark driver; Spark Connect uses a client-server protocol instead. It does not normally make one Py4J call per DataFrame row. Distributed Python execution uses executor-side Python workers and serialized batches/records.
+2. **What a closure serializes:** Spark must ship the function and the referenced values it needs to execute tasks, typically using Python cloudpickle for Python functions/closure state. This is distinct from JVM closure cleaning and JVM serializers; changing `spark.serializer` does not make an arbitrary Python closure picklable. Captured objects can include configuration, helper instances, class state, and nested references; inspect what is actually captured rather than assuming only the function body is sent.
 3. **Large object or SparkSession capture:** A large object increases task serialization and distribution cost and may be copied/retained by workers. SparkSession/SparkContext and driver-side handles are not ordinary worker resources and should not be captured for executor use; use supported broadcast/configuration patterns and create worker-side resources deliberately.
 4. **Pickle and limitations:** PySpark uses Python serialization mechanisms including pickle/cloudpickle for Python objects, closures, and some RDD/UDF data paths. Pickle is Python-specific, can be version/class dependent, is not a durable cross-language data contract, and should never deserialize untrusted input. DataFrame storage formats such as Parquet are separate from closure serialization.
 5. **Python UDF, pandas UDF, native expressions:** A regular Python UDF crosses into Python workers and commonly processes Python objects with serialization overhead. A pandas UDF uses Arrow batches and vectorized Pandas operations, reducing some per-row overhead but retaining transfer, conversion, and Python memory costs. Native SQL/DataFrame expressions remain in Spark's optimized engine and are generally preferred when semantics can be expressed there.
@@ -733,7 +793,7 @@ These answers follow the numbered prompts in the [serialization and schema quest
 
 ## Q-SPARK-STREAM-002 — Design a Stateful Structured Streaming Pipeline
 
-[Back to question](../questions/pyspark-questions.md#q-spark-stream-002)
+[Back to question](../questions/pyspark-questions.md#q-spark-stream-002) · [Numbered follow-up answers](#q-spark-stream-002-follow-ups)
 
 ### 1. Start with the event-time contract
 
@@ -747,7 +807,7 @@ A watermark is a progress estimate derived from observed event time and a config
 
 ### 2. Watermarking and aggregation
 
-A representative batch-mode query is:
+A representative Structured Streaming **micro-batch** query on Spark 3.5+ is shown below. Assume valid, nonfuture event timestamps; duplicate IDs identify the same logical event, and the maximum event-time difference among duplicate copies is strictly less than the chosen delay. The 45-minute delay is illustrative: use a safety margin if the business requires accepting events at the exact lateness boundary or duplicates with a larger timestamp distance. The example is an Append-mode pipeline, not bounded-duration batch processing.
 
 ~~~python
 from pyspark.sql import functions as F
@@ -813,7 +873,7 @@ query = (
 )
 ~~~
 
-The example parses the Kafka value with an explicit schema and filters records missing required identity/time fields. A production pipeline should route malformed JSON, invalid timestamps, and semantically invalid events to a quarantine path with reason codes and source metadata before stateful processing. The output path and checkpoint path must be durable and unique to this query.
+The example parses the Kafka value with an explicit schema and filters records missing required identity/time fields. It assumes Kafka connector availability and appropriate session time-zone/parser configuration. It does not implement future-event validation, quarantine, or a business-level permanent event-ID ledger; those must be added before production use. A production pipeline should route malformed JSON, invalid timestamps, and semantically invalid events to a quarantine path with reason codes and source metadata before stateful processing. The output path and checkpoint path must be durable and unique to this query.
 
 For event-time window aggregation, Spark can retain partial aggregates so late events can update older windows. With Append mode, a window is emitted only after Spark considers it final under the watermark. With Update mode, changed aggregate values can be emitted before finalization; the sink must support the resulting update semantics or the application must make writes idempotent. Complete mode retains the full result table and therefore does not permit watermark-based removal of aggregation state in the same way.
 
@@ -821,7 +881,7 @@ For watermark-based aggregation state cleanup, the watermark must be applied bef
 
 ### 3. The delay threshold is not a symmetric promise
 
-Spark's documented guarantee is one-sided: data arriving within the configured delay relative to the latest event time processed is guaranteed not to be dropped by the watermark. Data later than that threshold is not guaranteed to be dropped; it may or may not still be processed depending on execution progress and trigger boundaries.
+Spark's documented guarantee is one-sided: for supported aggregations, data arriving strictly within the configured delay relative to maximum observed event time is guaranteed not to be dropped for lateness by the watermark (assuming valid input, the appropriate operator, and its documented single/multiple-stream semantics). This guarantee is about Spark's event-time progress, not wall-clock arrival latency or duplicate filtering. Data later than that threshold is not guaranteed to be dropped; it may or may not still be processed depending on execution progress and trigger boundaries.
 
 Therefore:
 - Choose the delay from measured source-lateness distributions and the business correction policy.
@@ -835,7 +895,7 @@ Do not equate a 45-minute watermark with a hard event-time cutoff that is guaran
 
 If the source provides a stable event ID, use it as the deduplication key. With no watermark, Spark may need to retain identifiers indefinitely to suppress duplicates that could arrive at any future time. With a watermark and a defensible lateness bound, state can be bounded, but duplicates outside the guaranteed horizon may no longer be suppressed.
 
-`dropDuplicatesWithinWatermark` is available from Spark 3.5.0. It requires a watermark on the input stream and bounds duplicate suppression using the configured event-time horizon; the watermark delay should exceed the maximum event-time distance expected between duplicate deliveries. In Append mode, Spark 3.5 supports chaining non-map-like stateful operations such as deduplication followed by aggregation, subject to the documented restrictions. For older Spark versions, use the documented watermark-plus-`dropDuplicates` pattern supported by that release, or split stateful stages into separate queries when necessary. Verify API availability and exact semantics against the deployed runtime.
+`dropDuplicatesWithinWatermark` is available from Spark 3.5.0. It requires a watermark on the input stream and bounds duplicate suppression using the configured event-time horizon; the watermark delay should exceed the maximum event-time distance expected between duplicate deliveries. In Append mode, Spark 3.5 supports certain chains of stateful operations such as deduplication followed by aggregation, subject to the documented restrictions and validation of the actual query. Chaining multiple stateful operators is unsupported in Update and Complete mode in Spark 3.5. If the deployed version rejects the chain or its watermark propagation is unsuitable, split deduplication and aggregation into separately checkpointed streaming queries with a durable replay-safe intermediate sink; verify lateness semantics across that boundary. For older Spark versions, use the documented watermark-plus-`dropDuplicates` pattern with event time included in the deduplication key when duplicate copies carry the same timestamp (for example, `dropDuplicates(["event_id", "event_time"])`); this is not equivalent to deduplication by ID across changing timestamps. Otherwise use a supported bounded-state design or split the queries. For permanent ID uniqueness outside the horizon, use a durable ID ledger/upsert or reconciliation, not an unbounded in-memory set. Verify API availability and exact semantics against the deployed runtime.
 
 Deduplication is not a substitute for sink idempotency. A restarted query, a new checkpoint, or a downstream retry can still cause repeated effects unless the sink commit protocol is replay-safe.
 
@@ -843,7 +903,7 @@ Deduplication is not a substitute for sink idempotency. A restarted query, a new
 
 For a stream-stream join, both inputs generally need event-time constraints and watermarks so Spark can determine when old join state is no longer needed. Join conditions should bound the temporal relationship, not merely match a key forever.
 
-When a query has multiple input streams, Spark computes a global watermark from the input watermarks. The default policy uses the minimum, which is conservative: a slow or stalled input can delay state cleanup for the whole query. Choosing the maximum lets the fastest stream advance cleanup, but can cause records from a slower stream to be dropped more aggressively. Treat this as a correctness decision, not a tuning switch.
+When a query has multiple input streams, Spark computes a global watermark from the input watermarks. The default `min` policy uses the minimum, which is conservative: a slow or stalled input can delay state cleanup for the whole query. Stream-stream inner joins may run without temporal constraints, but without appropriate event-time constraints and watermark(s) their retained state may be unbounded. Outer joins require the relevant watermark/time constraint for correctness and supported output. Choosing the maximum lets the fastest stream advance cleanup, but can cause records from a slower stream to be dropped more aggressively. Treat this as a correctness decision, not a tuning switch.
 
 ### 6. State growth and observability
 
@@ -861,7 +921,7 @@ If state grows unexpectedly, inspect watermark progress, key cardinality, dedupl
 
 ### 7. Checkpoint and recovery discipline
 
-A checkpoint stores query progress and state needed for recovery. Treat it as durable state belonging to one logical query. Do not point two active queries at the same checkpoint directory, and do not delete it as a routine restart procedure.
+A checkpoint stores query progress and state needed for recovery. Deleting it is not necessarily a replay from the beginning: initial offsets/starting policy and source retention decide where a new query begins, so a new checkpoint can lead to replay, missing history, or both. Treat it as durable state belonging to one logical query. Do not point two active queries at the same checkpoint directory, and do not delete it as a routine restart procedure.
 
 Changes to sources, stateful operators, state schemas, or query semantics can be incompatible with an existing checkpoint. Plan such changes as a controlled migration: stop the old query, preserve its checkpoint for rollback/forensics, define the new query identity and state migration or replay strategy, and reconcile outputs. The exact compatibility rules depend on the operator and Spark version.
 
@@ -878,7 +938,7 @@ Build deterministic event fixtures with:
 - A source that pauses while the other stream continues.
 - A restart after output is written but before the batch is fully committed.
 
-Use a controllable streaming test source or a bounded file source with explicit timestamps. Assert emitted rows by output mode, duplicate behavior, watermark movement, and state cleanup. Add failure-injection tests for sink replay and checkpoint recovery. A local test validates logic; it does not prove production throughput or state-store sizing.
+Use a controllable streaming test source or a bounded file source with explicit timestamps. For example, place events at 10:01 and 10:08 in the 10:00–10:10 window, replay the same event ID, advance event-time progress using a later valid timestamp, and verify the final count and state cleanup only after the watermark has passed the window end. Use separate controlled triggers and inspect the recorded watermark; a no-input trigger can apply a previously computed watermark but does not advance event time on its own. Assert emitted rows by output mode, duplicate behavior, watermark movement, and state cleanup. Beyond the documented lateness guarantee, assert the policy/observed operator behavior rather than assuming all older events must be rejected. Add failure-injection tests for sink replay and checkpoint recovery. A local test validates logic; it does not prove production throughput or state-store sizing.
 
 ### 9. Evaluation signals
 
@@ -925,7 +985,7 @@ These answers follow the numbered prompts in the [stateful Structured Streaming 
 6. **Idle input and watermark progress:** Watermarks advance from observed event-time progress, not simply elapsed wall-clock time. An idle or stalled input can prevent progress and delay state cleanup; in multi-input queries the global watermark policy also matters. Monitor input rates, event-time maxima, watermark metrics, and state rows.
 7. **Two-stream joins and multiple watermarks:** Each input may have its own watermark and event-time constraints. Spark computes a global watermark according to `spark.sql.streaming.multipleWatermarkPolicy`, commonly defaulting to `min` so the slowest stream protects data but can retain state longer. Choosing `max` lets the faster stream drive progress and can aggressively drop data from the slower stream. Validate the exact release behavior and business lateness contract before changing it.
 8. **Metrics to monitor:** Track input rows/rates, processing rates and trigger duration, event-time watermark, state rows/bytes, rows updated/removed, state-store commit/restore latency, dropped-by-watermark rows where reported, batch failures/retries, and sink latency. Alert on growing state, stalled watermark, and processing falling behind input.
-9. **Checkpoint deletion/reuse/schema changes:** Deleting a checkpoint loses progress/state and can cause source replay and duplicate effects unless the sink is replay-safe. Reusing one checkpoint for a different query is unsafe because query identity, offsets, and state belong to that query. Stateful operator/schema changes may be incompatible; plan a controlled migration or new checkpoint with replay/reconciliation and preserve the old checkpoint for rollback/forensics.
+9. **Checkpoint deletion/reuse/schema changes:** Deleting a checkpoint loses progress/state; a new query may replay records or skip previously unprocessed data depending on initial offsets, source retention and configuration, and duplicate effects can occur unless the sink is replay-safe. Reusing one checkpoint for a different query is unsafe because query identity, offsets, and state belong to that query. Stateful operator/schema changes may be incompatible; plan a controlled migration or new checkpoint with replay/reconciliation and preserve the old checkpoint for rollback/forensics.
 10. **Boundary and recovery tests:** Drive deterministic event-time inputs just inside, at, and outside the configured lateness boundary; include duplicate IDs, empty batches, idle periods, restart from the same checkpoint, and failure injection. Assert output-mode behavior, duplicate suppression, watermark movement, state cleanup, and sink idempotency. Test with the exact Spark version because watermark and deduplication API behavior can be version-specific.
 
 
@@ -965,7 +1025,7 @@ Suggested pass bar: 15/20, with no score below 2 on execution, join diagnosis or
 ## Q-PYSPARK-VC-001 — Trace a DataFrame Action to Tasks
 [Back to question](../questions/pyspark-questions.md#q-pyspark-vc-001)
 
-**Expected answer:** DataFrame transformations are lazy; building the DataFrame constructs a logical plan. The terminal write is an action that triggers planning and execution. The driver coordinates planning and scheduling; executors run tasks on partitions. Stage boundaries commonly occur at shuffle exchanges. A filter is usually narrow and may be pushed toward the scan. A groupBy aggregation is wide and normally requires a shuffle, often with partial/map-side aggregation before the exchange. A file write is not automatically a transactional multi-file dataset commit.
+**Expected answer:** DataFrame transformations are lazy; building the DataFrame constructs a logical plan. The terminal write is an action that triggers planning and execution and may submit multiple Spark jobs. The driver coordinates planning and scheduling; executors run tasks on partitions. Stage boundaries commonly occur at shuffle exchanges. A filter is usually narrow and may be pushed toward the scan. A groupBy aggregation is wide and normally requires a shuffle, often with partial/map-side aggregation before the exchange. A batch file write is not automatically a transactional multi-file dataset commit; the actual output committer and publication/reader protocol determine visibility and recovery.
 
 **Answers to the probes**
 1. **Physical plan and runtime:** use explain("formatted") to inspect logical/physical operators and exchanges. In Spark UI, correlate the SQL/DataFrame execution with stages and tasks; inspect input/output, shuffle read/write, task-duration distribution, spill, GC, scheduler delay and executor metrics. Explain which operator or metric supports the diagnosis.
@@ -984,7 +1044,7 @@ Suggested pass bar: 15/20, with no score below 2 on execution, join diagnosis or
 
 **Expected answer:** Treat the 4 MB estimate as a hypothesis. Verify actual filtered/build-side size, statistics freshness, join type, physical plan and runtime metrics. One extreme task with high shuffle/spill suggests skew or a pathological partition, but prove it with task metrics and key-frequency distribution.
 
-After the failure injection, 900 MB is not automatically safe to broadcast, and a key representing 35% of fact rows is a strong skew signal. AQE can use runtime statistics to coalesce post-shuffle partitions, convert supported join strategies and split skewed sort-merge join partitions when relevant rules/configuration apply. AQE does not guarantee every skewed plan is fixed.
+After the candidate commits to an initial diagnosis, ask them to assess the teammate's broadcast/AQE proposal. After the failure injection, 900 MB is not automatically safe to broadcast, and a key representing 35% of fact rows is a strong skew signal. AQE can use runtime statistics to coalesce post-shuffle partitions, convert supported join strategies and split skewed sort-merge join partitions when relevant rules/configuration apply. AQE does not guarantee every skewed plan is fixed.
 
 **Answers to the probes**
 1. **Skew evidence:** compare median, p95 and maximum task duration; shuffle read bytes/records; spill; GC; input rows; and partition sizes. Inspect key-frequency distribution for hot keys. One or a few straggler tasks with disproportionate bytes/rows indicates skew more strongly than uniformly slow tasks.
@@ -1004,7 +1064,7 @@ After the failure injection, 900 MB is not automatically safe to broadcast, and 
 **Expected answer:** Classify the process and failure phase using exception/exit reason, driver and executor logs, Spark UI, container/runtime metrics and GC evidence. Do not infer the failing process from “out of memory” alone.
 
 **Answers to the probes**
-1. **Memory domains:** driver JVM heap covers planning, metadata, collected results and driver-side objects. Executor JVM heap covers task execution, joins, aggregation and cached blocks. Off-heap/native memory includes direct buffers, compression, networking and other native allocations. Python worker memory covers Python UDF objects and Python-side allocations; container memory overhead can include non-heap and Python processes depending on deployment/runtime.
+1. **Memory domains:** driver JVM heap covers planning, metadata, collected JVM results and driver-side JVM objects; collected Python rows and pandas results also consume Python-driver/native memory. Executor JVM heap covers task execution, joins, aggregation and cached blocks. Off-heap/native memory includes direct buffers, compression, networking and other native allocations. Python worker memory covers Python UDF objects and Python-side allocations; container memory overhead can include non-heap and Python processes depending on deployment/runtime.
 2. **Why toPandas() fails:** it collects the distributed result to the driver and materializes it as a local pandas DataFrame. Local representation can be much larger than compressed source data. Arrow can improve transfer efficiency but does not make the result distributed or remove driver-memory limits.
 3. **Cache risk and proof:** caching consumes executor storage memory (and possibly disk), can evict useful blocks, trigger recomputation/spill and compete with execution memory. Persist only when the same expensive result is reused enough to justify the cost. Verify reuse with Spark UI Storage/persisted RDD information, stage metrics and whether later actions read cached blocks rather than recomputing lineage.
 
@@ -1023,7 +1083,7 @@ After the failure injection, 900 MB is not automatically safe to broadcast, and 
 **Answers to the probes**
 1. **Timestamp ties:** ask the business/source owner what determines the winner. Add a stable, unique tie-breaker such as source sequence/version or event ID only if it represents valid precedence. If no meaningful ordering exists, surface the ambiguity rather than pretending the result is deterministic.
 2. **Partition operations:** repartition(n, cols...) redistributes data and generally shuffles; with columns it uses hash partitioning. Use repartitionByRange(...) when range partitioning is intended. Both can change execution parallelism. coalesce(n) usually reduces partitions with less data movement and does not increase parallelism in the normal DataFrame API use. partitionBy(...) on a write creates directory/table layout; it is not the same as execution partition count. High-cardinality directory partitioning can create many small files.
-3. **Safe publication:** a shared-path overwrite after partial failure can leave consumers with incomplete or mixed output depending on filesystem, committer and table format. Write to an isolated batch/version path, validate it, then publish a manifest/commit marker or use a transactional table format. Make retries batch-scoped and idempotent; do not assume multi-file object-store overwrite is universally atomic.
+3. **Safe publication:** a shared-path overwrite after partial failure can leave consumers with incomplete or mixed output depending on filesystem, committer and table format. Write to an isolated batch/version path, validate it, then atomically publish a manifest/commit marker understood by consumers (with a conditional/versioned update if concurrent publishers are possible) or use a transactional table format. Make retries batch-scoped and idempotent; do not assume multi-file object-store overwrite is universally atomic.
 
 **Red flags:** assumes Spark preserves input order; treats dropDuplicates as a deterministic latest-row rule; confuses compute repartitioning with directory partitioning; assumes multi-file overwrite is universally atomic.
 
@@ -1035,7 +1095,7 @@ After the failure injection, 900 MB is not automatically safe to broadcast, and 
 ## Q-PYSPARK-VC-005 — Replace Slow Python Logic and Test the Pipeline
 [Back to question](../questions/pyspark-questions.md#q-pyspark-vc-005)
 
-**Expected answer:** Prefer native Spark SQL/DataFrame expressions for built-in parsing, string/date operations, conditions and arithmetic. Catalyst can optimize native expressions and they avoid much Python/JVM boundary overhead. Python UDFs add serialization/execution overhead and may limit optimizer visibility. Pandas UDFs use Arrow/vectorized batches and can help for logic not expressible natively, but still require Python execution, batch-memory management and compatible type/null behavior.
+**Expected answer:** Prefer native Spark SQL/DataFrame expressions for built-in parsing, string/date operations, conditions and arithmetic. Catalyst can optimize native expressions and they avoid much Python/JVM boundary overhead. Python UDFs add serialization/execution overhead and may limit optimizer visibility. Pandas UDFs use Arrow/vectorized batches and can help for logic not expressible natively, but still require Python execution, batch-memory management and compatible type/null behavior. Arrow-optimized scalar UDFs are a separate option and are not automatically vectorized; test against the actual runtime.
 
 **Answers to the probes**
 1. **Native vs Python UDF:** use native functions when the operation is expressible in Spark SQL. Consider a Pandas UDF for genuinely vectorizable custom logic that cannot reasonably be expressed natively; benchmark it because Arrow transfer, Python execution, batch sizing and memory still matter. “Python is faster” is not a valid general rule.
@@ -1060,4 +1120,13 @@ One forgotten API detail is not decisive. Look for causal reasoning, safe assump
 - [Spark SQL guide](https://spark.apache.org/docs/3.5.7/sql-ref.html)
 - [Spark configuration reference](https://spark.apache.org/docs/3.5.7/configuration.html)
 
-Use the deployed Spark version when validating AQE defaults and supported optimizations.
+Additional validation references:
+- [Spark execution model and closures](https://spark.apache.org/docs/3.5.7/rdd-programming-guide.html)
+- [Spark 3.5 Structured Streaming — sinks, watermark guarantees, and unsupported operations](https://spark.apache.org/docs/3.5.7/structured-streaming-programming-guide.html)
+- [Spark 3.5 bounded streaming deduplication API](https://spark.apache.org/docs/3.5.7/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.dropDuplicatesWithinWatermark.html)
+- [Spark 3.5 scalar Python UDF API — useArrow](https://spark.apache.org/docs/3.5.7/api/python/reference/pyspark.sql/api/pyspark.sql.functions.udf.html)
+- [Spark 3.5 PySpark testing guide](https://spark.apache.org/docs/3.5.7/api/python/getting_started/testing_pyspark.html)
+- [Spark 3.5 trim API](https://spark.apache.org/docs/3.5.7/api/python/reference/pyspark.sql/api/pyspark.sql.functions.trim.html)
+- [Stateful foreachBatch consumption guidance (Databricks)](https://docs.databricks.com/aws/en/structured-streaming/foreach)
+
+Use the deployed Spark version when validating AQE defaults and supported optimizations. The examples are reviewed against documentation and are not certification of behavior on every managed runtime; execute representative correctness, failure-recovery and performance tests before production use.
